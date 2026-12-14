@@ -308,7 +308,7 @@ const MOODS={
  bend:(t)=>{const s=(1-cos(t*2))/2;T.bx=.5*s;T.hx=-.2*s;T.alx=T.arx=-1.5*s;T.alz=-.2;T.arz=.2;T.by=-.15*s;T.mouth='o';T.eye=.5},
  breathe:(t)=>{const s=(1-cos(t*1.3))/2;T.alz=-.3-2.6*s;T.arz=.3+2.6*s;T.by=s*.06;T.bsx=1+s*.03;T.eye=.15+.1*(1-s);T.mouth='smile';T.brow=0;T.hx=-.05*s},
  snack:(t,g)=>{const c=Math.max(0,(g-.7)/1.1),n=Math.min(3,Math.floor(c)),q=c%1,up=g<.7?eo(g/.7):(n>=3?0:(q<.3?1:1-eo((q-.3)/.2))),bit=Math.min(3,n+(q>.25&&c<3?1:0));
-  T.apple=true;T.appleK=1-.24*bit;T.arx=-1.3*up;T.arz=.28-.78*up;T.elfR=.1+2.1*up;T.hx=-.1*up;
+  T.apple=true;T.appleK=1-.24*bit;T.arx=-.9-.65*up;T.arz=-.1-.55*up;T.elfR=.5+.45*up;T.hx=.12*up;
   const chew=g>.9&&up<.6&&c<3.3;T.mouth=chew&&sin(g*18)>0?'o':'smile';T.hy=chew?sin(g*9)*.12:0;T.bsx=chew?1+sin(g*18)*.012:1;T.eye=chew?.6:1;
   T.say=g<.7?'¡Una manzanita!':c<3?'Ñam, ñam, ñam':'Rica y sana'},
  bubble:(t,g)=>{const [i,k]=ph(g,[.6,2.8,3.0,4.2]);
@@ -432,7 +432,7 @@ function frame(now){
  if(T.pan)P.food.forEach((f,i)=>{const h=Math.pow(Math.max(0,sin(t*4.2+i*1.1)),2);f.position.set(f.userData.p[0]+sin(t*2+i)*.03,.1+h*.75,f.userData.p[2]);f.rotation.set(t*5+i,t*4,0)});
  P.bic.forEach(m=>{const k=cur.bic;m.visible=k>.03;m.scale.setScalar(.01+k*(P.bicS||1.5)*(1+(T.bic?sin(t*30)*.03:0)))});
  {const sg=t-mstart,on=mood==='slip';P.peel.visible=on;if(on){const k=Math.min(1,Math.max(0,(sg-.8)/.9)),h=sin(k*Math.PI);P.peel.position.set(.1+.7*k,-2.5+h*1.3,.95+.75*k);P.peel.rotation.set(0,k*9,h*1.2)}}
- P.apple.visible=T.apple;if(T.apple)P.apple.scale.setScalar(.25+.75*T.appleK);
+ P.apple.visible=T.apple;if(T.apple)P.apple.scale.setScalar(.4+1.0*T.appleK);
  P.bubble.visible=T.bubble>.02;if(P.bubble.visible)P.bubble.scale.setScalar(Math.max(.02,T.bubble)*(1+sin(t*14)*.03));
  P.balls.forEach((b,i)=>{b.visible=T.balls;if(T.balls){const a=t*3.2+i*2.094,c=cos(a);b.position.set(sin(a)*1.0,-.95+(c>0?c*1.9:-c*.4),1.3)}});
  P.bellS.rotation.z=sin(t*20)*.5;P.panG.rotation.x=sin(t*9)*.06;

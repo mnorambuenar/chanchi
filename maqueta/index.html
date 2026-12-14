@@ -307,6 +307,9 @@ const FLAG={eff:0,apple:false,appleK:1,bubble:0,balls:false,lvl:1,say:'',wink:fa
 const cur={...DEF},T={...DEF,...FLAG},vel={};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),eo=k=>1-Math.pow(1-clamp(k,0,1),3),ph=(g,b)=>{let a=0;for(let i=0;i<b.length;i++){if(g<b[i])return[i,(g-a)/(b[i]-a)];a=b[i]}return[b.length,1]};
 const sin=Math.sin,cos=Math.cos,abs=Math.abs;
+// resorte [rigidez, amortiguacion] por articulacion: cabeza llega tarde al cuerpo, antebrazos tarde a los brazos
+const SPR={hx:[120,10],hy:[110,10],hz:[120,10],alx:[170,14],arx:[170,14],alz:[170,14],arz:[170,14],elbL:[140,12],elbR:[140,12],elfL:[140,12],elfR:[140,12],llx:[230,18],lrx:[230,18],eye:[260,22]};
+const prevT={...DEF},bf={...DEF};let pvy=0,ayS=0;
 const MOODS={
 
  march:(t)=>{const w=sin(t*6);T.llx=-1.15*Math.max(0,w);T.lrx=-1.15*Math.max(0,-w);T.alx=w*.7;T.arx=-w*.7;T.by=abs(w)*.07;T.mouth='o';T.sweat=true;T.brow=.4;T.elfL=T.elfR=1.4},
@@ -332,7 +335,7 @@ const MOODS={
   if(g<3.5){T.alx=-1.0;T.alz=-.9;T.elfL=.5;T.arx=-.6;T.arz=.1;T.elfR=1.2+sin(g*15)*.35;T.hx=.2+b*.15;T.rz=f*.08;T.mouth='big';T.eye=.15;T.llx=-.5*Math.max(0,f);T.by=abs(b)*.05;T.spark=g>2;T.say=g<1.5?'Guitarra invisible…':'¡Rock and roll!'}
   else{T.alz=-.5;T.arz=2.45;T.elbR=.5;T.hx=-.1;T.mouth='big';T.eye=.2;T.spark=true;T.by=.1;T.say='¡Gracias, Santiago!'}},
  juggle:(t,g)=>{T.balls=true;T.alx=T.arx=-.6;T.alz=-.6;T.arz=.6;T.elfL=T.elfR=1.5+sin(g*9)*.15;T.hx=-.12+sin(g*3)*.06;T.hz=sin(g*3)*.06;T.mouth='o';T.eye=.8;T.by=sin(g*6)*.02;T.say=g<4?'¡Malabares!':'¡Tachán!'},
- idle:(t)=>{T.by=sin(t*2)*.035;T.hz=sin(t*.9)*.05+sin(t*2.3)*.02;T.alz=-.28-sin(t*2)*.03;T.arz=.28+sin(t*2)*.03;T.rz=sin(t*.7)*.012+sin(t*1.9)*.006;T.bx=sin(t*1.1)*.012;T.hy=sin(t*.5)*.08},
+ idle:(t)=>{const ws=sin(t*.23)+.6*sin(t*.61+1);T.by=sin(t*2)*.035;T.hz=sin(t*.9)*.05+sin(t*2.3)*.02+sin(t*.31)*.03;T.alz=-.28-sin(t*2)*.03-ws*.02;T.arz=.28+sin(t*2)*.03-ws*.02;T.rz=sin(t*.7)*.012+sin(t*1.9)*.006+ws*.018;T.bx=sin(t*1.1)*.012;T.hy=sin(t*.5)*.08+sin(t*.17)*.1;T.hx=sin(t*.37)*.04;T.llx=Math.max(0,ws-.5)*.08;T.lrx=Math.max(0,-ws-.5)*.08},
  hello:(t,g)=>{const amp=eo(g/.45)*(1-eo((g-2.5)/.5));T.arz=.28+amp*1.75;T.elbR=amp*(.9+sin(g*10)*.55);T.hz=.12*amp;T.by=sin(t*3)*.03;T.eye=1.05;T.mouth=amp>.5?'big':'smile';T.hx=-.05*amp},
  jump:(t)=>{const ph=t*7.2,h=Math.max(0,sin(ph));T.by=h*.95;T.bsy=h>0?1.03:.95;T.bsx=h>0?.985:1.03;T.llx=T.lrx=h*.55;T.alz=-.95;T.arz=.95;T.alx=T.arx=-.15;
    T.mouth='o';T.sweat=true;T.brow=.4;T.rope=true;T.elfL=T.elfR=.9;T.ropeT=ph-Math.PI/2;T.hx=-.04},
@@ -408,7 +411,7 @@ function frame(now){
  if(!ok||!slot||!slot.isConnected)return;
  fitSize();
  const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
- if(mood!==lastMood){lastMood=mood;mstart=t}
+ if(mood!==lastMood){lastMood=mood;mstart=t;for(const k in DEF)bf[k]=prevT[k]}
  if(AUTO_OK.includes(S.baseMood)){
   if(!autoActive&&mood===S.baseMood){autoWait-=dt;if(autoWait<=0){let g;do{g=GEST[Math.floor(Math.random()*GEST.length)]}while(g===lastG);lastG=g;
     if(g==='walk'||g==='moon'){wtx=Math.max(-1.5,Math.min(1.5,(Math.random()<.5?-1:1)*(.6+Math.random()*1)));if(abs(wtx-wx)<.5)wtx=wx>0?-1.3:1.3}
@@ -420,7 +423,10 @@ function frame(now){
  if(walking)wx+=Math.sign(wtx-wx)*Math.min(abs(wtx-wx),dt*1.1);
  fy+=((walking&&mood==='walk'?Math.sign(wtx-wx)*.95:0)-fy)*(1-Math.exp(-dt*6));
  if(mood==='spin')sp+=dt*10;else{sp=((sp%TAU)+TAU)%TAU;if(sp>Math.PI)sp-=TAU;sp*=Math.exp(-dt*5)}
- Object.assign(T,DEF,FLAG);(MOODS[mood]||MOODS.idle)(t,t-mstart);
+ Object.assign(T,DEF,FLAG);const g0=t-mstart,tw=t+.12*sin(t*.37)+.07*sin(t*.91+1);(MOODS[mood]||MOODS.idle)(tw,g0);
+ if(g0<.3){const k=g0/.3,sm=k*k*(3-2*k);for(const key in DEF)T[key]=bf[key]+(T[key]-bf[key])*sm}
+ if(g0<.28&&mood!=='breathe'){const a=sin(g0/.28*Math.PI);T.by-=.07*a;T.bsy-=.03*a;T.hx+=.05*a}
+ {const a=.08*sin(t*.53),b=.08*sin(t*.53+1.7);T.llx*=1+a;T.lrx*=1-b;T.alx*=1+b;T.arx*=1-a}
  if(S.screen==='work'){const calm=mood==='breathe'||mood==='stretch',e=calm?workEff*.35:workEff,ps=calm?0:workPush;
   T.eff=Math.min(1,e+ps*.35);T.brow=Math.max(T.brow,.15+.4*(e*.6+ps*.4));T.eye=Math.min(T.eye,1-.45*(e*.4+ps*.6));
   if(!calm&&ps>.3)T.mouth=sin(t*8)>0?'big':'o';
@@ -428,18 +434,21 @@ function frame(now){
   T.rz+=sin(t*47)*.014*ps;T.hx+=sin(t*31)*.02*ps;
   if(workSay)T.say=workSay}
  const say=T.say||(autoActive&&SAY[mood]?pv(SAY[mood]):'');if(say!==curSay){curSay=say;setCaption(say)}
- for(const key in DEF){const v0=vel[key]||0,v=v0+((T[key]-cur[key])*190-v0*16)*dt;vel[key]=v;cur[key]+=v*dt}cur.eye=Math.max(.02,cur.eye);cur.bic=Math.max(0,cur.bic);
+ for(const key in DEF)prevT[key]=T[key];
+ for(const key in DEF){const q=SPR[key],K=q?q[0]:190,C=q?q[1]:16,v0=vel[key]||0,v=v0+((T[key]-cur[key])*K-v0*C)*dt;vel[key]=v;cur[key]+=v*dt}cur.eye=Math.max(.02,cur.eye);cur.bic=Math.max(0,cur.bic);
  ptr.x=ptr.y=0;
- nextBlink-=dt;if(nextBlink<0){blink=.13;nextBlink=2+Math.random()*3}if(blink>0)blink-=dt;
+ nextBlink-=dt;if(nextBlink<0){blink=.12+Math.random()*.05;nextBlink=Math.random()<.18?.28:1.6+Math.random()*4.4}if(blink>0)blink-=dt;
  const bl=blink>0?.08:1,P=pig;
  const sc=T.rope?.8:.9;P.root.scale.setScalar(sc);P.root.position.y=(1-sc)*2.2*.0-(sc<.9?.15:0);
  P.root.position.x=wx;P.root.rotation.y=-.2+sin(t*.6)*.07+fy+sp;P.root.rotation.z=cur.rz;
- P.body.position.y=cur.by;P.body.rotation.x=cur.bx;const br=1+sin(t*(1.9+T.eff*6))*(.01+T.eff*.02);P.body.scale.set(cur.bsx*br,cur.bsy*(2-br),cur.bsx*br);
- P.head.rotation.set(cur.hx-(vel.by||0)*.02+ptr.y*.22,cur.hy+ptr.x*.5,cur.hz);
- P.armL.rotation.set(cur.alx,0,cur.alz);P.armR.rotation.set(cur.arx,0,cur.arz);P.foreL.rotation.set(-cur.elfL,0,-cur.elbL);P.foreR.rotation.set(-cur.elfR,0,cur.elbR);
+ P.body.position.y=cur.by;P.body.rotation.x=cur.bx;const br=1+sin(t*(1.9+T.eff*6))*(.01+T.eff*.02);const svy=vel.by||0,ay=dt>0?(svy-pvy)/dt:0;pvy=svy;ayS+=(ay-ayS)*.3;const ssy=1+clamp(abs(svy)*.014,0,.07)-clamp(ayS*.0006,0,.08),ssx=1/Math.sqrt(ssy);
+ P.body.scale.set(cur.bsx*br*ssx,cur.bsy*(2-br)*ssy,cur.bsx*br*ssx);
+ P.head.rotation.set(cur.hx-(vel.by||0)*.02+ptr.y*.22,cur.hy+ptr.x*.5,cur.hz-(vel.rz||0)*.04);
+ const dA=clamp(svy*.03,-.22,.22);P.armL.rotation.set(cur.alx,0,cur.alz+dA);P.armR.rotation.set(cur.arx,0,cur.arz-dA);P.foreL.rotation.set(-cur.elfL,0,-cur.elbL);P.foreR.rotation.set(-cur.elfR,0,cur.elbR);
  P.legL.rotation.x=cur.llx;P.legR.rotation.x=cur.lrx;P.legL.scale.y=P.legR.scale.y=cur.legS;
  P.snout.scale.setScalar(1+(T.sniff?sin(t*22)*.06:sin(t*3.1)*.012));const dr=clamp((vel.by||0)*.09,-.35,.35);P.earL.rotation.z=.62+dr+sin(t*1.7)*.04+(mood==='jump'||mood==='cheer'?sin(t*14)*.14:0);P.earR.rotation.z=-.62-dr-sin(t*1.7+1)*.04-(mood==='jump'||mood==='cheer'?sin(t*14)*.14:0);P.earL.rotation.x=.95+dr*.5;P.earR.rotation.x=.95+dr*.5;
  P.tail.rotation.z=sin(t*5)*(.3+clamp(abs(vel.by||0)*.08,0,.4))+sin(t*2.3)*.1;
+ {const ld=clamp((T.hy-cur.hy)*.1,-.05,.05);for(const e of [P.eyeL,P.eyeR]){const b=e.userData.b0||(e.userData.b0=e.position.clone());e.position.x=b.x+ld}}
  P.eyeL.scale.y=cur.eye*bl*(T.wink?.08:1);P.eyeR.scale.y=cur.eye*bl;
  P.browL.rotation.z=-cur.brow;P.browR.rotation.z=cur.brow;P.browL.position.y=P.browR.position.y=onHead(.5,.36,.015).p.y+cur.browY;
  P.mSmile.visible=T.mouth==='smile';P.mO.visible=T.mouth==='o';P.mBig.visible=T.mouth==='big';

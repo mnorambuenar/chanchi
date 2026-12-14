@@ -990,6 +990,13 @@ function render(){clearInterval(timer);rollDay();save();if(S.screen!=='work'){wo
 setInterval(save,3000);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 setInterval(tickNotifs,20000);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* Si el teléfono sirvió una copia vieja (caché del WebView), compara con el servidor y recarga una vez */
+async function checkFresh(){if(!location.protocol.startsWith('http'))return;
+ try{const r=await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}),lm=Date.parse(r.headers.get('last-modified')||''),mine=Date.parse(document.lastModified);
+  if(lm&&mine&&lm>mine+1000&&sessionStorage.getItem('chanchi.rl')!==String(lm)){sessionStorage.setItem('chanchi.rl',String(lm));
+   try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
+   location.replace(location.pathname+'?u='+lm)}}catch(e){}}
+checkFresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkFresh()});
 load();rollDay();recompute();refreshPerm().then(scheduleNative);
 window.__chanchi={S,go,genMenu,syncMenu,swapMeal,shopMap,recipesFor,CAT,setMood,render,get ok(){return ok},get mood(){return mood},get wx(){return wx}};
 render();

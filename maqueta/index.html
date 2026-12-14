@@ -873,7 +873,7 @@ V.alerts=()=>`<div class="screen"><div><div class="eyebrow">Avisos</div><h1>Chan
  <button class="btn" id="sim">Probar un aviso</button>
  <div class="card"><div class="eyebrow">Instalar en tu teléfono</div><p class="note" style="margin-top:6px">${STANDALONE?'✅ Ya la tienes instalada.':IOS?'Toca Compartir y luego “Agregar a pantalla de inicio”.':installEv?'Queda como una app más, con su propio ícono.':'En el menú del navegador (⋮) elige “Instalar app” o “Agregar a pantalla de inicio”.'}</p>${!STANDALONE&&installEv?'<button class="btn sm" id="install" style="margin-top:8px">Instalar</button>':''}</div>
  ${healthCard()}
- <button class="btn sec" id="reset">Borrar mis datos y empezar de nuevo</button></div>${tabs()}`;
+ <button class="btn sec" id="reset">Borrar mis datos y empezar de nuevo</button><p class="note" style="text-align:center">Versión de la app: ${esc(document.lastModified)}</p></div>${tabs()}`;
 
 /* ---------- cocina: partes dinámicas ---------- */
 function renderChips(){const el=$('#chips');if(!el)return;const q=norm(S.q);

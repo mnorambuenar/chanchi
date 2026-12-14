@@ -207,6 +207,28 @@ En la app se muestran los 11 datos ✅ conectados (1 al 10 y el 12), con el pref
 
 ---
 
+## 6b. Curiosidades (13)
+
+Datos que sorprenden, verificados el 14 de diciembre de 2026. Están conectados (constante `CURI`): salen en un aviso al día y pesan cerca de 4 de cada 10 frases del mazo de Chanchi. Los apaga el interruptor «Datos interesantes» de Avisos. Cada uno lleva su fuente y sus límites.
+
+1. **Hábito en 66 días.** Promedio de 66 días hasta que un comportamiento nuevo se vuelve automático, con un rango de 18 a 254; «21 días» es un mito. Lally et al., 2010 (Eur J Soc Psychol), vía UCL: https://www.ucl.ac.uk/news/2009/aug/how-long-does-it-take-form-habit y https://blogs.ucl.ac.uk/bsh/2012/06/29/busting-the-21-days-habit-formation-myth/. Límite: el automatismo fue autorreportado y 96 personas; no leí el artículo completo.
+2. **10.000 pasos.** Probablemente viene del nombre de un podómetro japonés de 1965 («Manpo-kei», «medidor de 10.000 pasos»). Lee et al., JAMA Intern Med 2019: https://jamanetwork.com/journals/jamainternalmedicine/fullarticle/2734709/. Redacté «probablemente» porque el propio artículo dice «likely».
+3. **7.500 pasos.** En unas 16.000 mujeres mayores, el beneficio sobre la mortalidad se estabilizó cerca de 7.500 pasos. Mismo estudio y https://news.harvard.edu/gazette/story/2019/06/for-older-women-just-7500-steps-a-day-lowers-mortality/. Límite: solo mujeres mayores; un reanálisis posterior encontró beneficio hasta cerca de 10.000, por eso la frase dice «no hace falta llegar» y no «más no sirve».
+4. **Cuerpo y agua.** Hasta 60 % del cuerpo adulto; cerebro y corazón ~73 %, huesos ~31 %. USGS: https://www.usgs.gov/special-topics/water-science-school/science/water-you-water-and-human-body. Límite: el 73 % viene de un estudio de 1945; es una aproximación.
+5. **Naturaleza.** Casi 20.000 adultos en Inglaterra: ≥120 min por semana en la naturaleza, más probabilidad de reportar buena salud y bienestar. White et al., 2019 (Sci Rep): https://pmc.ncbi.nlm.nih.gov/articles/PMC6565732. Límite: es una asociación, y la frase lo dice.
+6. **Caminar y creatividad.** En un experimento, la producción creativa subió 60 % en promedio al caminar. Oppezzo y Schwartz, 2014: https://news.stanford.edu/2014/04/24/walking-vs-sitting-042414/. Límite: ayuda a generar ideas, no a problemas de una sola respuesta; la frase lo aclara.
+7. **Año de las Legumbres.** 2016 fue el Año Internacional de las Legumbres (ONU, resolución 68/231) y el 10 de febrero es el Día Mundial desde 2019 (resolución 73/251): https://www.fao.org/world-pulses-day/en.
+8. **Glúteo mayor.** El músculo más grande y fuerte del cuerpo, según la Cleveland Clinic: https://my.clevelandclinic.org/health/body/gluteal-muscles-glutes. Límite: StatPearls solo lo llama el más grande de los tres glúteos; que sentadillas y estocadas lo trabajan es de anatomía general.
+9. **Cerebro y energía.** ~2 % del cuerpo, ~20 % de la energía en reposo (Smithsonian da 20–25 %): https://humanorigins.si.edu/education/fun-facts/our-big-hungry-brain y Harvard BioNumbers.
+10. **Huesos al nacer.** 275 a 300 según cómo se cuenten (parte es cartílago); 206 en el adulto. Cleveland Clinic: https://health.clevelandclinic.org/how-many-bones-does-a-baby-have. Límite: el número de recién nacido no es único, por eso la frase dice «según cómo se cuenten».
+11. **Cerdos y joystick.** Cuatro cerdos aprendieron una tarea de cursor con joystick. Croney y Boysen, 2021 (Front Psychol): https://pmc.ncbi.nlm.nih.gov/articles/PMC7928376. Límite: muestra de 4 animales, y los autores señalan limitaciones de destreza.
+12. **Cerdos y sudor.** Tienen pocas glándulas sudoríparas útiles para refrescarse; el revolcarse en barro enfría. Fuentes: https://extension.missouri.edu/news/pigs-cant-sweat-to-cool-off-give-them-help-on-hot-days y https://4hanimalscience.rutgers.edu. Límite: sí tienen glándulas, pocas funcionales; un estudio de 2011 propone que no sudan porque se revuelcan, y no al revés; la frase dice «pocas», no «ninguna».
+13. **Sueño y limpieza del cerebro.** En ratones, el espacio entre células subió más de 60 % al dormir y la eliminación de desechos fue más rápida. Xie et al., Science 2013: https://www.nih.gov/news-events/news-releases/brain-may-flush-out-toxins-during-sleep. Límite: solo en ratones; la frase lo aclara y dice que en personas falta confirmarlo.
+
+No usé: «el corazón late 100.000 veces al día» (no encontré la fuente de la AHA; es un cálculo aproximado) ni los números de huesos por mano o pie (sin fuente).
+
+---
+
 ## 7. Avisos (notificaciones)
 
 Corto: caben en 1 o 2 líneas del teléfono. Cada tipo tiene varias versiones para que no se repitan.
@@ -237,7 +259,9 @@ Corto: caben en 1 o 2 líneas del teléfono. Cada tipo tiene varias versiones pa
 - Hoy no tiene que ser perfecto. Solo moverse un poco.
 - Tu racha está en {N} días. No la dejes sola.
 
-**Datos** (se toman de la lista conectada de la sección 6, con el prefijo «Dato: »; solo los ✅)
+**Curiosidades** (sección 6b, prefijo «Curioso: »): hay una al día en todas las frecuencias (es el segundo aviso del día). Rotan por día del mes.
+
+**Datos** (se toman de la lista conectada de la sección 6, con el prefijo «Dato: »; solo los ✅): salen solo con 5 avisos al día.
 
 **Noche**
 - Hora de bajar el ritmo. ¿Un estiramiento suave antes de dormir?
@@ -275,7 +299,8 @@ Así cada gesto no dice siempre lo mismo.
 | Beso volado | ¿Me llamabas? · Mmm… · ¡Muac! · Para ti, con cariño. / No te enamores, po. / Es gratis, no más. |
 | Cansado (al terminar cardio) | ¡Uf…! · Uf… uf… · Dame un segundito… · Glu, glu, glu… · Cansado… pero feliz |
 | Beber agua | Una aguita, que se pasa. |
-| Moonwalk | Moonwalk a la chilena |
+| Moonwalk | Moonwalk a la chilena · (al llegar, con giro y puntillas) ¡Y giro! · ¡Moonwalk a la chilena! |
+| Cocinar (salteando, en la pantalla Cocinar) | ¡Ya huele rico! · Un salteadito rápido. · Ojo con la sartén. |
 | Músculos | ¡Mira estos músculos! |
 
 ---

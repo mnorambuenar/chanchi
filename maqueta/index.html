@@ -284,7 +284,7 @@ try{
   const lens=sx=>{const g=new THREE.Group(),{p,n}=onHead(sx*.5,.1,.13);g.position.copy(p);g.lookAt(p.clone().add(n));g.add(sph(.25,M.dark,[0,0,0],[1.18,.86,.28],28));pig.head.add(g);return g};
   const br=new THREE.Group(),{p:bp,n:bn}=onHead(0,.14,.12);br.position.copy(bp);br.lookAt(bp.clone().add(bn));const bm=mesh(new THREE.CapsuleGeometry(.03,.26,6,10),M.dark);bm.rotation.z=Math.PI/2;br.add(bm);pig.head.add(br);
   pig.shades=[lens(-1),lens(1),br];pig.shades.forEach(o=>o.visible=false);
-  const apM=mat(0xd2493c,{roughness:.8,side:THREE.DoubleSide}),apr=new THREE.Group();apr.add(mesh(new THREE.SphereGeometry(1.07,40,24,Math.PI/2-.62,1.24,.7,1.45),apM,[0,-1,0],[1.04,1.08,.96]));
+  const apM=mat(0xb83a30,{roughness:.8,side:THREE.DoubleSide}),apr=new THREE.Group();apr.add(mesh(new THREE.SphereGeometry(1.07,40,24,Math.PI/2-.62,1.24,.7,1.45),apM,[0,-1,0],[1.04,1.08,.96]));
   const sp=mesh(new THREE.TorusGeometry(.53,.035,8,48),apM,[0,-.07,.02],[1.04,1,.96]);sp.rotation.x=Math.PI/2;apr.add(sp);apr.visible=false;pig.body.add(apr);pig.apron=apr}
  pig.dr=[0,1,2,3,4].map(()=>{const d=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),M.drop);d.visible=false;pig.head.add(d);return d});pig.blush=pig.head.children.filter(o=>o.userData&&o.userData.blush);
  if(!pig.bic){pig.bicS=1.35;pig.bic=[pig.armL,pig.armR].map((a,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.2,24,18),M.skin);m.position.set(i?.15:-.15,-.4,.04);m.visible=false;m.castShadow=true;a.add(m);return m})}pig.root.traverse(o=>{if(o.isMesh&&!o.material.map){o.castShadow=true;o.receiveShadow=true}});
@@ -319,6 +319,8 @@ const prevT={...DEF},bf={...DEF};let pvy=0,ayS=0,shK=0;
 // atuendo por contexto: colores objetivo de los materiales compartidos (sirve para el GLB y el modelo en codigo)
 const OC=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,new THREE.Color(v)]));
 const OUT={casa:OC({tank:0xf6f1e8,shorts:0x5f9d96,trim:0x3f8b83,band:0xffffff}),gym:OC({tank:0x2f9bd6,shorts:0x27323f,trim:0xd3ea5a,band:0xd3ea5a}),cocina:OC({tank:0xf6f1e8,shorts:0x5f9d96,trim:0x3f8b83,band:0xffffff})};
+const specs=g=>{const up=eo(g/.45)*(1-eo((g-.75)/.35)),w=clamp(1-(g-1)/.2,0,1)*up;T.shades=g>.55;
+ if(w>0){T.arx+=(-1.5-T.arx)*w;T.arz+=(-.4-T.arz)*w;T.elfR+=(1.45-T.elfR)*w;T.elbR+=(0-T.elbR)*w;T.hx+=.08*w}};
 const MOODS={
 
  march:(t)=>{const w=sin(t*6);T.llx=-1.15*Math.max(0,w);T.lrx=-1.15*Math.max(0,-w);T.alx=w*.7;T.arx=-w*.7;T.by=abs(w)*.07;T.mouth='o';T.sweat=true;T.brow=.4;T.elfL=T.elfR=1.4},
@@ -351,14 +353,14 @@ const MOODS={
   else if(i===1){const p=sin(g*7.5);T.bx=.4;T.hx=-.1;T.alx=T.arx=-.4;T.alz=-.15;T.arz=.15;T.by=-.12+p*.025;T.legS=.94;T.bsy=1+p*.03;T.bsx=1-p*.02;T.mouth=p>0?'big':'o';T.eye=.3;T.sweat=true;T.say=g<2.6?'Uf… uf…':'Dame un segundito…'}
   else if(i===2){const e=eo(Math.min(1,k*4));T.glass=true;T.glassUp=1;T.arx=-1.5*e;T.arz=.28-.88*e;T.elfR=.1+.35*e;T.hx=-.1*(1-e)-.32*e;T.bx=.4*(1-e);T.gt=.7*e;T.eye=.12;T.mouth='o';T.lvl=1-.75*k;T.sweat=true;T.say='Glu, glu, glu…'}
   else{MOODS.cheer(t);T.say=g<9.5?'Cansado… pero feliz':''}},
- strut:(t)=>{const w=sin(t*5);T.shades=true;T.llx=w*.5;T.lrx=-w*.5;T.alx=-w*.2;T.arx=w*.2;T.alz=-.2;T.arz=.62;T.elfR=1.7;T.rz=w*.08;T.bx=-.05;T.hx=-.12;T.hz=-w*.05;T.by=abs(sin(t*5))*.05;T.brow=.12;T.eye=.75;T.mouth='smile'},
+ strut:(t,g)=>{const w=sin(t*5);T.llx=w*.5;T.lrx=-w*.5;T.alx=-w*.2;T.arx=w*.2;T.alz=-.2;T.arz=.62;T.elfR=1.7;T.rz=w*.08;T.bx=-.05;T.hx=-.12;T.hz=-w*.05;T.by=abs(sin(t*5))*.05;T.brow=.12;T.eye=.75;T.mouth='smile';specs(g)},
  kiss:(t,g)=>{const [i,k]=ph(g,[.7,1.5,2.4]);
   if(i===0){T.hz=.14*eo(k);T.wink=k>.4;T.eye=.9;T.brow=.15;T.say='¿Me llamabas?'}
   else if(i===1){const e=eo(k);T.arx=-.9-.65*e;T.arz=-.1-.55*e;T.elfR=.5+.45*e;T.hz=.14;T.wink=true;T.mouth='o';T.hx=.05;T.say='Mmm…'}
   else if(i===2){const e=eo(k);T.arx=-1.55+.35*e;T.arz=-.65+1.6*e;T.elfR=.95-.6*e;T.hz=.14;T.wink=true;T.spark=true;T.by=.06*sin(k*Math.PI);T.say='¡Muac!'}
   else{T.hz=.1;T.wink=(g-2.4)<.5;T.brow=.15;T.say=pv(['Para ti, con cariño.','No te enamores, po.','Es gratis, no más.'])}},
- pose:(t,g)=>{const e=eo(g/.5);T.shades=g>.45;T.arz=.28+2.0*e;T.elbR=1.6*e;T.alz=-.28-.4*e;T.elfL=.1+1.5*e;T.rz=.12*e;T.hz=-.1*e;T.hx=-.16*e;T.bx=-.06*e;T.llx=-.1*e;T.lrx=.12*e;T.eye=1-.25*e;T.brow=.28-.16*e;T.by=sin(t*1.6)*.02;T.wink=g>2.8},
- hips:(t,g)=>{const w=sin(g*6.5);T.shades=g>.5;T.alz=-.7;T.arz=.7;T.elbL=T.elbR=-.9;T.elfL=T.elfR=.1;T.rz=w*.12;T.bx=cos(g*6.5)*.05-.02;T.hz=-w*.1;T.by=abs(w)*.045;T.llx=w*.12;T.lrx=-w*.12;T.mouth='big';T.eye=.4;T.brow=.1},
+ pose:(t,g)=>{const gg=Math.max(0,g-1.1),e=eo(gg/.5);T.arz=.28+2.0*e;T.elbR=1.6*e;T.alz=-.28-.4*e;T.elfL=.1+1.5*e;T.rz=.12*e;T.hz=-.1*e;T.hx=-.16*e;T.bx=-.06*e;T.llx=-.1*e;T.lrx=.12*e;T.eye=1-.25*e;T.brow=.28-.16*e;T.by=sin(t*1.6)*.02;T.wink=gg>2.8;specs(g)},
+ hips:(t,g)=>{const gg=Math.max(0,g-1.1),w=sin(gg*6.5);T.alz=-.7;T.arz=.7;T.elbL=T.elbR=-.9;T.elfL=T.elfR=.1;T.rz=w*.12;T.bx=cos(gg*6.5)*.05-.02;T.hz=-w*.1;T.by=abs(w)*.045;T.llx=w*.12;T.lrx=-w*.12;T.mouth='big';T.eye=.4;T.brow=.1;specs(g)},
  idle:(t)=>{const ws=sin(t*.23)+.6*sin(t*.61+1);T.by=sin(t*2)*.035;T.hz=sin(t*.9)*.05+sin(t*2.3)*.02+sin(t*.31)*.03;T.alz=-.28-sin(t*2)*.03-ws*.02;T.arz=.28+sin(t*2)*.03-ws*.02;T.rz=sin(t*.7)*.012+sin(t*1.9)*.006+ws*.018;T.bx=sin(t*1.1)*.012;T.hy=sin(t*.5)*.08+sin(t*.17)*.1;T.hx=sin(t*.37)*.04-.03;T.llx=Math.max(0,ws-.5)*.08;T.lrx=Math.max(0,-ws-.5)*.08},
  hello:(t,g)=>{const amp=eo(g/.45)*(1-eo((g-2.5)/.5));T.arz=.28+amp*1.75;T.elbR=amp*(.9+sin(g*10)*.55);T.hz=.12*amp;T.by=sin(t*3)*.03;T.eye=1.05;T.mouth=amp>.5?'big':'smile';T.hx=-.05*amp},
  jump:(t)=>{const ph=t*7.2,h=Math.max(0,sin(ph));T.by=h*.95;T.bsy=h>0?1.03:.95;T.bsx=h>0?.985:1.03;T.llx=T.lrx=h*.55;T.alz=-.95;T.arz=.95;T.alx=T.arx=-.15;
@@ -391,7 +393,10 @@ const MOODS={
   else if(i===4){const b=abs(sin(g*7));T.by=b*.3;T.alz=-1.1;T.arz=1.1;T.alx=T.arx=-.7;T.elbL=T.elbR=1.7;T.elfL=T.elfR=0;T.bic=1;T.bsx=1.05;T.mouth='big';T.eye=.3;T.spark=true;T.llx=sin(g*7)*.2;T.lrx=-sin(g*7)*.2;T.say='¡Los 5 minutos de gym!'}
   else if(k<.45){const e=eo(k/.45);T.bx=.4*e;T.hx=.3*e;T.alx=T.arx=-.2;T.alz=-.2;T.arz=.2;T.sweat=true;T.mouth='o';T.eye=.5;T.say='Uf… ya po…'}
   else{T.bx=.5;T.hx=.2;T.alz=-.9;T.arz=.9;T.mouth='big';T.spark=true;T.by=-.05;T.say='¡Gracias, gracias!'}},
- moon:(t,g)=>{const w=sin(g*7);T.llx=w*.35;T.lrx=-w*.35;T.alz=-.5;T.arz=.5;T.hz=sin(g*3.5)*.06;T.by=abs(w)*.03;T.eye=.55;T.hx=-.05},
+ moon:(t,g)=>{const w=sin(g*7);T.llx=w*.4;T.lrx=-w*.4;T.alz=-.45;T.arz=.45;T.elfL=T.elfR=.5;T.bx=-.04;T.hz=sin(g*3.5)*.05;T.by=.04+abs(w)*.04;T.eye=.55;T.hx=-.04},
+ moonend:(t,g)=>{const [i,k]=ph(g,[.9]);
+  if(i===0){const e=eo(k*2);T.alz=-.3;T.arz=.3;T.elfL=T.elfR=1.2;T.by=.2*e;T.llx=T.lrx=.22*e;T.mouth='big';T.eye=.4;T.say='¡Y giro!'}
+  else{const e=eo((g-.9)*4);T.by=.22;T.llx=T.lrx=.25;T.arz=.3+2.2*e;T.elbR=.3*e;T.alz=-.3-.6*e;T.hz=.12*e;T.eye=.55;T.mouth='smile';T.spark=true;T.say='¡Moonwalk a la chilena!'}},
  hiccup:(t,g)=>{const h=(g*1.3)%1,k=Math.exp(-h*8);T.by=k*.25;T.hx=-k*.2;T.mouth=k>.3?'o':'smile';T.bsy=1+k*.04;T.say=k>.3?'¡Hic!':'…'},
  scratch:(t,g)=>{T.arz=2.55+sin(g*14)*.12;T.hz=-.12;T.eye=.7;T.hx=.05},
  belly:(t,g)=>{const w=sin(g*7);T.arx=-.75+w*.12;T.arz=-1.0;T.alx=-.75+sin(g*7+1)*.12;T.alz=1.0;T.bsx=1+w*.015;T.mouth='big';T.eye=.2;T.hz=sin(g*3.5)*.05},
@@ -423,9 +428,9 @@ const MOODS={
 let autoWait=2.2,autoActive=false,autoUntil=0,lastG='',wx=0,wtx=0,fy=0,lastMood='',mstart=0,sp=0,curSay='';
 const AUTO_OK=['idle','oh'],TAU=Math.PI*2;
 const GEST=['look','hello','stretch','sniff','yawn','hop','dance','drink','walk','moon','slip','snack','bubble','shiver','guitar','juggle','sneeze','spin','flex','hiccup','scratch','belly','peek','nap','karate'];
-const DUR={snack:4.6,bubble:4.2,shiver:3.6,guitar:4.4,juggle:5,look:3.4,hello:3.2,stretch:3.8,sniff:2.8,yawn:3.6,hop:2.3,dance:4.2,drink:4.6,walk:6,moon:6,slip:5.4,sneeze:3.6,spin:1.6,dizzy:2.6,flex:7,hiccup:3.4,scratch:3.2,belly:3.2,peek:3,nap:5.4,karate:5.2,strut:6,kiss:3.8,pose:3.8,hips:3.6};
-const NEXT={spin:'dizzy'},SWAG=['strut','kiss','pose','hips'];
-const SAY={"look": ["¿Qué habrá por ahí?", "¿Escuchaste eso?", "Ojo con las ardillas."], "hello": ["¡Hola, po!", "¡Eeeh, hola!", "¡Aquí estoy, aquí estoy!"], "stretch": ["Estirando… crac, crac", "Mi espalda dice hola", "Ahhh, qué rico."], "sniff": ["Mmm, huele a once…", "¿Sopaipillas?", "Huele a pan recién hecho."], "yawn": ["Uf, qué sueñito…", "Aaaah… me dormí con los ojos abiertos."], "hop": ["¡Salto porque sí!", "Estaba muy quieto.", "¡Hop, hop!"], "dance": ["¡Un bailecito!", "Esta canción la conozco.", "¡Que suene la cumbia!"], "drink": ["Una aguita, que se pasa."], "walk": ["Voy a dar una vuelta.", "Estiro las patitas.", "Ya vuelvo."], "moon": ["Moonwalk a la chilena"], "spin": ["¡Pirueta!", "¡Miren, no me caí!", "Triple giro, casi."], "flex": ["¡Mira estos músculos!"], "scratch": ["¿Dónde dejé las llaves?", "Me pica la oreja.", "Yo sé que tenía algo que hacer…"], "belly": ["¡Qué rico estuvo el almuerzo!", "Una sopaipilla más y reviento.", "Estoy lleno de felicidad."], "peek": ["¿Me estabas mirando?", "Te vi.", "¿Jugamos a las escondidas?"], "karate": ["¡Hiyaaa!", "Cinturón verde de ensaladas.", "Chanchi Ninja."], "hiccup": ["¡Hic!", "Me asusté solo.", "Tomé el agua muy rápido."], "nap": ["Zzz…", "¡Ya, ya, estoy despierto!", "No estaba durmiendo, estaba pensando."], "shiver": ["Brrr… qué frío", "¿Quién abrió la ventana?", "Necesito una chaqueta de chancho."], "guitar": ["¡Rock and roll!", "¡Gracias, Santiago!", "Esta es mi canción favorita."], "strut": ["Pasarela de Chanchi.", "Mírenme, mírenme.", "Camino así de natural."], "pose": ["Portada de revista.", "Mi lado bueno es este.", "Click, click… no se muevan."], "hips": ["¡Con ritmo, po!", "Esto no se enseña, se nace.", "Mueve el esqueleto."]};
+const DUR={snack:4.6,bubble:4.2,shiver:3.6,guitar:4.4,juggle:5,look:3.4,hello:3.2,stretch:3.8,sniff:2.8,yawn:3.6,hop:2.3,dance:4.2,drink:4.6,walk:6,moon:6,slip:5.4,sneeze:3.6,spin:1.6,dizzy:2.6,flex:7,hiccup:3.4,scratch:3.2,belly:3.2,peek:3,nap:5.4,karate:5.2,strut:6,kiss:3.8,pose:4.9,hips:4.7,moonend:3.6,cook:4.6};
+const NEXT={spin:'dizzy',moon:'moonend'},SWAG=['strut','kiss','pose','hips'];
+const SAY={"look": ["¿Qué habrá por ahí?", "¿Escuchaste eso?", "Ojo con las ardillas."], "hello": ["¡Hola, po!", "¡Eeeh, hola!", "¡Aquí estoy, aquí estoy!"], "stretch": ["Estirando… crac, crac", "Mi espalda dice hola", "Ahhh, qué rico."], "sniff": ["Mmm, huele a once…", "¿Sopaipillas?", "Huele a pan recién hecho."], "yawn": ["Uf, qué sueñito…", "Aaaah… me dormí con los ojos abiertos."], "hop": ["¡Salto porque sí!", "Estaba muy quieto.", "¡Hop, hop!"], "dance": ["¡Un bailecito!", "Esta canción la conozco.", "¡Que suene la cumbia!"], "drink": ["Una aguita, que se pasa."], "walk": ["Voy a dar una vuelta.", "Estiro las patitas.", "Ya vuelvo."], "moon": ["Moonwalk a la chilena"], "spin": ["¡Pirueta!", "¡Miren, no me caí!", "Triple giro, casi."], "flex": ["¡Mira estos músculos!"], "scratch": ["¿Dónde dejé las llaves?", "Me pica la oreja.", "Yo sé que tenía algo que hacer…"], "belly": ["¡Qué rico estuvo el almuerzo!", "Una sopaipilla más y reviento.", "Estoy lleno de felicidad."], "peek": ["¿Me estabas mirando?", "Te vi.", "¿Jugamos a las escondidas?"], "karate": ["¡Hiyaaa!", "Cinturón verde de ensaladas.", "Chanchi Ninja."], "hiccup": ["¡Hic!", "Me asusté solo.", "Tomé el agua muy rápido."], "nap": ["Zzz…", "¡Ya, ya, estoy despierto!", "No estaba durmiendo, estaba pensando."], "shiver": ["Brrr… qué frío", "¿Quién abrió la ventana?", "Necesito una chaqueta de chancho."], "guitar": ["¡Rock and roll!", "¡Gracias, Santiago!", "Esta es mi canción favorita."], "strut": ["Pasarela de Chanchi.", "Mírenme, mírenme.", "Camino así de natural."], "pose": ["Portada de revista.", "Mi lado bueno es este.", "Click, click… no se muevan."], "cook": ["¡Ya huele rico!", "Un salteadito rápido.", "Ojo con la sartén."], "hips": ["¡Con ritmo, po!", "Esto no se enseña, se nace.", "Mueve el esqueleto."]};
 let workEff=0,workPush=0,workSay='';
 let mood='idle',moodTimer=null,t=0,last=performance.now(),blink=0,nextBlink=2;
 function setMood(m,ms){autoActive=false;mood=m;clearTimeout(moodTimer);if(ms)moodTimer=setTimeout(()=>{mood=S.baseMood},ms)}
@@ -437,16 +442,16 @@ function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
  if(mood!==lastMood){lastMood=mood;mstart=t;for(const k in DEF)bf[k]=prevT[k]}
  if(AUTO_OK.includes(S.baseMood)){
-  if(!autoActive&&mood===S.baseMood){autoWait-=dt;if(autoWait<=0){let g;do{g=(S.notif.swag!==false&&Math.random()<.14)?SWAG[Math.floor(Math.random()*SWAG.length)]:GEST[Math.floor(Math.random()*GEST.length)]}while(g===lastG);lastG=g;
+  if(!autoActive&&mood===S.baseMood){autoWait-=dt;if(autoWait<=0){let g;do{g=(S.screen==='cook'&&Math.random()<.6)?'cook':(S.notif.swag!==false&&Math.random()<.14)?SWAG[Math.floor(Math.random()*SWAG.length)]:GEST[Math.floor(Math.random()*GEST.length)]}while(g===lastG);lastG=g;
     if(g==='walk'||g==='moon'||g==='strut'){wtx=Math.max(-1.5,Math.min(1.5,(Math.random()<.5?-1:1)*(.6+Math.random()*1)));if(abs(wtx-wx)<.5)wtx=wx>0?-1.3:1.3}
     mood=g;autoActive=true;autoUntil=t+DUR[g]}}
   else if(autoActive){const wk=mood==='walk'||mood==='moon'||mood==='strut',arrived=wk&&abs(wtx-wx)<.03;
-   if(t>autoUntil||arrived){const nx=NEXT[mood];if(nx&&!arrived){mood=nx;autoUntil=t+DUR[nx]}else{autoActive=false;mood=S.baseMood;autoWait=2.5+Math.random()*4}}}
+   if(t>autoUntil||arrived){const nx=NEXT[mood];if(nx&&(!arrived||mood==='moon')){mood=nx;autoUntil=t+DUR[nx]}else{autoActive=false;mood=S.baseMood;autoWait=2.5+Math.random()*4}}}
  }
  const walking=(mood==='walk'||mood==='moon'||mood==='strut')&&abs(wtx-wx)>.03;
- if(walking)wx+=Math.sign(wtx-wx)*Math.min(abs(wtx-wx),dt*(mood==='strut'?.8:1.1));
- fy+=((walking&&(mood==='walk'||mood==='strut')?Math.sign(wtx-wx)*.95:0)-fy)*(1-Math.exp(-dt*6));
- if(mood==='spin')sp+=dt*10;else{sp=((sp%TAU)+TAU)%TAU;if(sp>Math.PI)sp-=TAU;sp*=Math.exp(-dt*5)}
+ if(walking)wx+=Math.sign(wtx-wx)*Math.min(abs(wtx-wx),dt*(mood==='strut'?.8:mood==='moon'?.65:1.1));
+ fy+=((walking?(mood==='moon'?-1:(mood==='walk'||mood==='strut')?1:0)*Math.sign(wtx-wx)*.95:0)-fy)*(1-Math.exp(-dt*6));
+ if(mood==='spin')sp+=dt*10;else if(mood==='moonend'&&t-mstart<.9)sp+=dt*7;else{sp=((sp%TAU)+TAU)%TAU;if(sp>Math.PI)sp-=TAU;sp*=Math.exp(-dt*5)}
  Object.assign(T,DEF,FLAG);const g0=t-mstart,tw=t+.12*sin(t*.37)+.07*sin(t*.91+1);(MOODS[mood]||MOODS.idle)(tw,g0);
  if(g0<.3){const k=g0/.3,sm=k*k*(3-2*k);for(const key in DEF)T[key]=bf[key]+(T[key]-bf[key])*sm}
  if(g0<.28&&mood!=='breathe'){const a=sin(g0/.28*Math.PI);T.by-=.07*a;T.bsy-=.03*a;T.hx+=.05*a}
@@ -458,7 +463,7 @@ function frame(now){
   T.rz+=sin(t*47)*.014*ps;T.hx+=sin(t*31)*.02*ps;
   if(workSay)T.say=workSay}
  const ctx=S.screen==='work'||S.screen==='train'||S.screen==='done'?'gym':S.screen==='cook'?'cocina':'casa';
- if(ctx==='gym'){T.cap=false;T.band=true}T.apron=ctx==='cocina';
+ if(ctx==='gym'){T.cap=false;T.band=true}T.apron=ctx==='cocina';if(ctx==='cocina'){T.chef=true;T.cap=false}
  {const oc=OUT[ctx],kk=1-Math.exp(-dt*5);for(const k in oc)M[k].color.lerp(oc[k],kk)}
  shK+=((T.shades?1:0)-shK)*(1-Math.exp(-dt*14));
  const say=T.say||(autoActive&&SAY[mood]?pv(SAY[mood]):'');if(say!==curSay){curSay=say;setCaption(say)}
@@ -507,7 +512,7 @@ requestAnimationFrame(frame);
 /* =====================================================
    APP (misma lógica que la versión anterior, estilo nuevo)
    ===================================================== */
-const S={screen:'tour',tour:0,ob:0,name:'',goals:[],mins:'20 min',equip:[],diet:[],freq:'3',water:0,waterDay:'',streak:0,wg:'8',best:0,grace:1,log:[],seen:null,done:false,age:'',health:[],notif:{night:true,tips:true,facts:true,swag:true},fired:{},wkey:'',cooked:false,week:null,ing:[],cat:'verduras',q:'',tipIdx:0,baseMood:'idle',rid:null,exi:0,demo:/[?&]demo/.test(location.search),filter:'todas',tipTimer:null,sug:0,menu:null,ctab:'week'};
+const S={screen:'tour',tour:0,ob:0,name:'',goals:[],mins:'20 min',equip:[],diet:[],freq:'3',water:0,waterDay:'',streak:0,wg:'8',best:0,grace:1,log:[],seen:null,done:false,age:'',health:[],notif:{night:true,tips:true,facts:true,swag:true,cal:false},fired:{},wkey:'',cooked:false,week:null,ing:[],cat:'verduras',q:'',tipIdx:0,baseMood:'idle',rid:null,exi:0,demo:/[?&]demo/.test(location.search),filter:'todas',tipTimer:null,sug:0,menu:null,ctab:'week',kg:''};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],app=$('#app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
@@ -540,6 +545,7 @@ const WORK_LAST=["¡Último! Dale con todo lo que tengas.", "¡Falta poquito! Ya
 const WORK_CAT={"cardio": ["¡Ritmo, ritmo!", "Más rápido… ¡o más tranquilo, como tú puedas!", "Esto es un bailecito disfrazado.", "¡Cómo sudamos, po!"], "fuerza": ["Firme el abdomen.", "Controla, sin apuro.", "Eso, así de bien."], "estirar": ["Suelta los hombros.", "Sin dolor, solo estira.", "Respira hondo… eso."], "respirar": ["Inhala por la nariz…", "…y suelta por la boca.", "Qué rico ese aire."]};
 const PUSH=["¡Un poco más!", "¡Tú puedes!", "¡No pares ahora!", "¡Supérate!"];
 const STOP=["Está bien. Algo es algo, y hoy contó.", "Sin drama. Mañana seguimos, o más rato si quieres."];
+const CURI=["Curioso: crear un hábito nuevo toma en promedio 66 días, aunque va de 18 a 254 según la persona. Lo de los «21 días» es un mito.", "Curioso: la meta de los 10.000 pasos probablemente viene del nombre de un podómetro japonés de 1965, el «Manpo-kei», que significa «medidor de 10.000 pasos».", "Curioso: no hace falta llegar a 10.000 pasos. En un estudio de Harvard con mujeres mayores, el beneficio se estabilizó cerca de los 7.500 pasos al día.", "Curioso: hasta un 60 % de tu cuerpo adulto es agua. El cerebro y el corazón rondan el 73 %, y los huesos, cerca del 31 % (USGS).", "Curioso: en un estudio con casi 20.000 adultos en Inglaterra, quienes pasaban 2 horas o más por semana en la naturaleza decían sentirse mejor. Es una asociación, no una prueba.", "Curioso: en un experimento de Stanford, caminar subió la creatividad un 60 % en promedio frente a estar sentado. Sirve para sacar ideas, no para problemas de una sola respuesta.", "Curioso: la ONU declaró 2016 el Año Internacional de las Legumbres, y desde 2019 cada 10 de febrero es el Día Mundial de las Legumbres.", "Curioso: el glúteo mayor es el músculo más grande y fuerte del cuerpo. Las sentadillas y las estocadas lo hacen trabajar.", "Curioso: tu cerebro pesa cerca del 2 % del cuerpo, pero usa alrededor del 20 % de la energía en reposo.", "Curioso: un recién nacido tiene entre 275 y 300 huesos, según cómo se cuenten, y un adulto 206: muchos se van fusionando al crecer.", "Curioso: unos cerdos aprendieron a mover un cursor en una pantalla con un joystick para ganar premios (estudio de 2021 con 4 cerdos). ¡Orgullo chancho!", "Curioso: los cerdos tienen pocas glándulas sudoríparas que sirvan para refrescarse; por eso les gusta revolcarse en el barro.", "Curioso: mientras duermes, el espacio entre las células del cerebro se agranda y ayuda a eliminar desechos más rápido. Se midió en ratones: en personas falta confirmarlo."];
 const GREET={"m": ["¡Buenos días! ¿Un vaso de agua para partir?", "Buen día, po. Hoy puede ser poquito, no tiene que ser perfecto.", "Mañanita. Estírate un poco antes del café."], "d": ["¡Buen provecho! ¿Qué hay para almorzar? Dime qué tienes y vemos.", "Hora de almuerzo. Harta verdura y una legumbre, ¿ya?", "¿Almorzaste ya o te estoy interrumpiendo?"], "t": ["Tarde de pausa activa: ¿dos minutos de estiramiento?", "Se viene la once. Yo ya estoy pensando en la marraqueta.", "¿Cómo va el día? Un ratito de movimiento no le hace mal a nadie."], "n": ["¡Buenas noches! Una rutina suave para bajar revoluciones, ¿te tinca?", "A esta hora se puede estirar tranquilo. Sin apuro.", "Hoy ya hiciste lo que pudiste. Mañana seguimos."], "mad": ["¿Tú despierto a esta hora? Yo también, pero porque soy chancho.", "Es tarde, po. Mejor a dormir; mañana nos movemos."]};
 const STREAKL={"1": "¡Partiste! Eso ya es lo más difícil.", "3": "¡3 días seguidos! Ya hay hábito en camino.", "7": "¡Una semana completa! Estoy emocionado, en serio.", "14": "¡Dos semanas! Esto ya es parte de tu vida.", "30": "¡Un mes! Te mereces un aplauso de cuerpo entero."};
 const GRACE=["Ayer no pudiste, y no pasa nada. Usé tu día de gracia, la racha sigue.", "Un día de descanso también es parte del plan. Seguimos hoy."];
@@ -598,6 +604,11 @@ const howHtml=x=>{const h=HOW[x.id];if(!h)return'';return `<ol class="how">${h[0
 const stepsOf=r=>r.steps.map(([id,sec])=>({id,n:EXS[id][0],mood:EXS[id][1],sec}));
 const secOf=st=>S.demo?Math.max(6,Math.round(st.sec/5)):st.sec;
 const routine=id=>ROUTINES.find(r=>r.id===id);
+const MET={marcha:3.5,trote:7,carrera:9,jacks:7,saltos:8,sentadillas:5,silla:3.5,estocadas:4.5,giros:3,boxeo:5.5,circulos:2.5,puntas:3,tocar:2.3,lateral:2.3,respirar:1.5,baile:5};
+const kgNum=()=>{const v=parseFloat(String(S.kg).replace(',','.'));return v>=30&&v<=250?v:0};
+const kcalOf=rid=>{const r=routine(rid);if(!r)return 0;const kg=kgNum()||70;return Math.round(r.steps.reduce((a,[id,sec])=>a+((MET[id]||3)-1)*3.5*kg/200*sec/60,0)/5)*5};
+const kcalWeek=()=>{const d=new Date();d.setDate(d.getDate()-todayIdx());const mk=fmt(d);return (S.log||[]).filter(l=>l.date>=mk).reduce((a,l)=>a+kcalOf(l.rid),0)};
+const kcalTot=()=>(S.log||[]).reduce((a,l)=>a+kcalOf(l.rid),0);
 
 /* ---- plan semanal ---- */
 const DAYS=['L','M','X','J','V','S','D'],DAYN=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
@@ -759,9 +770,9 @@ const ring=(p,size=64)=>{const r=size/2-6,c=2*Math.PI*r;return `<svg width="${si
 
 
 /* ---- progreso y logros ---- */
-const KEY='chanchi.v1',SAVE=['done','name','goals','mins','equip','diet','age','health','freq','wg','water','waterDay','streak','best','grace','log','cooked','week','wkey','ing','notif','fired','sug','tipIdx','menu'];
+const KEY='chanchi.v1',SAVE=['done','name','goals','mins','equip','diet','age','health','freq','wg','water','waterDay','streak','best','grace','log','cooked','week','wkey','ing','notif','fired','sug','tipIdx','menu','kg'];
 function save(){try{const o={};SAVE.forEach(k=>o[k]=S[k]);o.seen=S.seen?[...S.seen]:null;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
-function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;SAVE.forEach(k=>{if(d[k]!==undefined&&d[k]!==null)S[k]=d[k]});S.notif=Object.assign({night:true,tips:true,facts:true,swag:true},d.notif);['goals','equip','diet','health','ing','log'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});S.seen=Array.isArray(d.seen)?new Set(d.seen):null;if(S.done)S.screen='home'}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;SAVE.forEach(k=>{if(d[k]!==undefined&&d[k]!==null)S[k]=d[k]});S.notif=Object.assign({night:true,tips:true,facts:true,swag:true,cal:false},d.notif);['goals','equip','diet','health','ing','log'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});S.seen=Array.isArray(d.seen)?new Set(d.seen):null;if(S.done)S.screen='home'}catch(e){}}
 function recompute(){const set=new Set((S.log||[]).map(l=>l.date));let d=new Date(),n=0,used=0,pend=0;if(!set.has(fmt(d)))d.setDate(d.getDate()-1);
  for(let i=0;i<400;i++){if(set.has(fmt(d))){n++;used+=pend;pend=0}else{if(pend>=1||used>=1)break;pend=1}d.setDate(d.getDate()-1)}
  S.streak=n;S.best=Math.max(S.best||0,n);S.grace=used?0:1}
@@ -794,7 +805,7 @@ function pendingYesterday(){const i=todayIdx()-1;if(i<0||!S.week)return null;con
 function doneExtra(){const L=[],st=weekStats();if((S.log||[]).length===1)L.push(FIRSTRUT);if(st.sess&&st.sd>=st.sess)L.push(rnd(WEEKDONE));return L.map(x=>`<div class="bubble" style="text-align:left">${esc(x)}</div>`).join('')}
 let sayDeck=[],lastSay='';
 function nextSay(){if(!sayDeck.length){const h=new Date().getHours(),g=GREET[h<6?'mad':h<12?'m':h<16?'d':h<20?'t':'n'],rn=(todayPlan()||{}).rid;
-  const pool=[...g,...TIPS,...FACTS,...NT.food,...NT.move.filter(x=>rn||!x.includes('{r}')).map(x=>x.replace('{r}',rn?routine(rn).n:'')),...NT.mood.filter(x=>S.streak>0||!x.includes('{N}')).map(x=>x.replace('{N}',S.streak))];
+  const pn=(a,n)=>a.slice().sort(()=>Math.random()-.5).slice(0,n),pool=[...g,...CURI,...pn(TIPS,4),...pn(FACTS,4),...pn(NT.food,2),...NT.move.filter(x=>rn||!x.includes('{r}')).map(x=>x.replace('{r}',rn?routine(rn).n:'')),...NT.mood.filter(x=>S.streak>0||!x.includes('{N}')).map(x=>x.replace('{N}',S.streak))];
   for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
   sayDeck=pool}
  let x=sayDeck.pop();if(x===lastSay&&sayDeck.length)x=sayDeck.pop();lastSay=x;return x}
@@ -872,23 +883,25 @@ V.prog=()=>{checkAch();ensureLog();const st=weekStats(),n=ACH.filter(achDone).le
  return `<div class="screen"><div><div class="eyebrow">Tu avance</div><h1>Progreso</h1></div>${stage('xs')}
  <div class="bubble">${S.streak>=3?`¡${S.streak} días seguidos! Vas con todo.`:'Cada rutina suma, aunque sea poquito.'}</div>
  <div class="tiles"><div class="tile"><b>🔥 ${S.streak} días</b><span>racha actual · mejor ${S.best}</span></div><div class="tile"><b>${S.log.length} rutinas</b><span>${totalMin()} min en total</span></div></div>
- <div class="card"><div class="row"><div class="grow"><div class="eyebrow">Esta semana</div><b>${st.sd} de ${st.sess} sesiones</b> <span class="note">· ${st.done}/${st.plan} min</span></div>${ring(st.plan?st.done/st.plan:0,50)}</div><div style="margin-top:10px">${weekStrip()}</div>
+ ${S.notif.cal?`<div class="card"><div class="eyebrow">Energía que gastaste (estimada)</div><div class="row" style="margin-top:6px"><b class="grow">≈ ${kcalWeek()} kcal esta semana</b><span class="note">≈ ${kcalTot()} en total</span></div><p class="note" style="margin-top:6px">Cálculo aproximado ${kgNum()?'con tu peso ('+kgNum()+' kg)':'para una persona promedio de 70 kg'}: puede variar bastante. No es una meta ni sirve para compensar comidas. Puedes apagarlo en Avisos.</p></div>`:''}
+  <div class="card"><div class="row"><div class="grow"><div class="eyebrow">Esta semana</div><b>${st.sd} de ${st.sess} sesiones</b> <span class="note">· ${st.done}/${st.plan} min</span></div>${ring(st.plan?st.done/st.plan:0,50)}</div><div style="margin-top:10px">${weekStrip()}</div>
   <p class="note" style="margin-top:10px">${S.grace?'Tienes <b>'+S.grace+' día de gracia</b>: si faltas un día, tu racha no se rompe.':'Hoy no tienes días de gracia disponibles.'}</p></div>
  <div class="row"><h2 class="grow">Logros</h2><span class="mini big">${n} de ${ACH.length}</span></div>
  <div class="achs">${ACH.map(a=>{const ok=achDone(a),v=Math.min(a.v(),a.m()),m=a.m();return `<div class="ach ${ok?'on':''}"><div class="medal">${a.e}</div><b>${a.n}</b><span>${ok?'¡Conseguido!':a.d}</span>${ok?'':`<div class="bar"><i style="width:${v/m*100}%"></i></div><em>${v}/${m}</em>`}</div>`}).join('')}</div>
- <div class="card"><div class="eyebrow">Últimas sesiones</div>${hist.length?hist.map(l=>`<div class="row" style="padding:8px 0;border-top:1px solid rgba(36,50,42,.07)"><span class="grow">${esc(routine(l.rid).n)}</span><span class="note">${l.min} min · ${whenLbl(l.date)}</span></div>`).join(''):'<p class="note" style="margin-top:6px">Aún no hay sesiones. ¡Parte con una corta!</p>'}</div></div>${tabs()}`};
+ <div class="card"><div class="eyebrow">Últimas sesiones</div>${hist.length?hist.map(l=>`<div class="row" style="padding:8px 0;border-top:1px solid rgba(36,50,42,.07)"><span class="grow">${esc(routine(l.rid).n)}</span><span class="note">${l.min} min${S.notif.cal?' · ≈'+kcalOf(l.rid)+' kcal':''} · ${whenLbl(l.date)}</span></div>`).join(''):'<p class="note" style="margin-top:6px">Aún no hay sesiones. ¡Parte con una corta!</p>'}</div></div>${tabs()}`};
 const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent),NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),STANDALONE=NATIVE||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 let nativePerm='default';const LN=()=>Capacitor.Plugins.LocalNotifications;
 let installEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(S.screen==='alerts')render()});
 const permState=()=>NATIVE?nativePerm:'Notification' in window?Notification.permission:'no';
 async function refreshPerm(){if(!NATIVE)return;try{const r=await LN().checkPermissions();nativePerm=r.display==='granted'?'granted':r.display==='denied'?'denied':'default'}catch(e){}}
 const permText=()=>({no:'Tu navegador no permite avisos.',default:'Desactivados.',granted:'Activados ✅',denied:'Bloqueados: actívalos en los ajustes del navegador.'}[permState()]);
-function dayNotifs(off=0){const T={2:['10:30','19:00'],3:['09:30','13:00','19:00'],5:['08:30','11:00','13:30','17:00','20:00']}[S.freq]||['09:30','13:00','19:00'],dn=new Date().getDate()+off,o=[],ord=['water','move','tip','fact','mood','food'],wi=todayIdx()+off,pl=S.week&&wi<7?S.week[wi]:null,rn=pl&&pl.rid?routine(pl.rid).n:null;
- T.forEach((h,i)=>{let k=ord[i%ord.length];if(k==='tip'&&!S.notif.tips)k='water';if(k==='fact'&&!S.notif.facts)k='food';const pf=a=>a[(dn+i)%a.length];
+function dayNotifs(off=0){const T={2:['10:30','19:00'],3:['09:30','13:00','19:00'],5:['08:30','11:00','13:30','17:00','20:00']}[S.freq]||['09:30','13:00','19:00'],dn=new Date().getDate()+off,o=[],ord=['water','curio','move','mood','tip','fact'],wi=todayIdx()+off,pl=S.week&&wi<7?S.week[wi]:null,rn=pl&&pl.rid?routine(pl.rid).n:null;
+ T.forEach((h,i)=>{let k=ord[i%ord.length];if(k==='tip'&&!S.notif.tips)k='water';if(k==='fact'&&!S.notif.facts)k='food';if(k==='curio'&&!S.notif.facts)k='food';const pf=a=>a[(dn+i)%a.length];
   if(k==='water')o.push({h,i:'💧',t:pf(NT.water)});
   else if(k==='move')o.push({h,i:'🏃',t:pf(NT.move.filter(x=>rn||!x.includes('{r}'))).replace('{r}',rn||'')});
   else if(k==='tip')o.push({h,i:'💡',t:pf(TIPS)});
   else if(k==='fact')o.push({h,i:'✨',t:pf(FACTS)});
+   else if(k==='curio')o.push({h,i:'🤓',t:pf(CURI)});
   else if(k==='mood')o.push({h,i:'🙂',t:pf(NT.mood.filter(x=>S.streak>0||!x.includes('{N}'))).replace('{N}',S.streak)});
   else o.push({h,i:'🍲',t:pf(NT.food)})});
  if(!S.notif.night){o.unshift({h:'07:45',i:'☀️',t:'¡Buen día! ¿Estiramos un poquito antes de partir?'});o.push({h:'22:15',i:'🌙',t:NT.night[dn%2]})}
@@ -908,7 +921,7 @@ V.alerts=()=>`<div class="screen"><div><div class="eyebrow">Avisos</div><h1>Chan
  <div class="card"><div class="row"><div class="grow"><b>Avisos del teléfono</b><br><span class="note" id="pst">${permText()}</span></div>${permState()==='default'?'<button class="btn sm" id="perm">Activar</button>':''}</div>
   <p class="note" style="margin-top:8px">${NATIVE?'Los avisos quedan programados en tu teléfono (los próximos 7 días) y llegan aunque la app esté cerrada.':'Por ahora los avisos llegan mientras la app esté abierta. Para recibirlos con la app cerrada hace falta un servidor: es el siguiente paso.'}</p>${IOS&&!STANDALONE?'<p class="note" style="margin-top:6px">En iPhone los avisos solo funcionan con la app instalada en la pantalla de inicio (iOS 16.4 o más).</p>':''}</div>
  <div class="card"><div class="eyebrow">¿Cuántos avisos al día?</div><div class="chips" style="margin-top:8px">${['2','3','5'].map(v=>`<button class="chip ${S.freq===v?'on':''}" data-fq="${v}">${v} al día</button>`).join('')}</div></div>
- ${swRow('night','Silencio de noche (22:00–08:00)')}${swRow('tips','Consejos de salud')}${swRow('facts','Datos interesantes')}${swRow('swag','Gestos con desplante (guiños y pasarela) 😎')}
+ ${swRow('night','Silencio de noche (22:00–08:00)')}${swRow('tips','Consejos de salud')}${swRow('facts','Datos interesantes')}${swRow('swag','Gestos con desplante (guiños y pasarela) 😎')}${swRow('cal','Mostrar calorías estimadas en Progreso')}${S.notif.cal?`<div class="card"><div class="eyebrow">Tu peso (opcional)</div><input class="txt" id="kg" type="number" inputmode="decimal" min="30" max="250" placeholder="Ej: 68" value="${esc(S.kg)}" style="margin-top:8px"><p class="note" style="margin-top:6px">Solo sirve para afinar la estimación. Se guarda en este teléfono y no sale de aquí. Si lo dejas vacío uso 70 kg.</p></div>`:''}
  <div class="card"><div class="eyebrow">Así será tu día</div>${dayNotifs().map(n=>`<div class="row" style="margin-top:10px;align-items:flex-start"><b style="min-width:42px;color:var(--soft)">${n.h}</b><span>${n.i} ${esc(n.t)}</span></div>`).join('')}</div>
  <button class="btn" id="sim">Probar un aviso</button>
  <div class="card"><div class="eyebrow">Instalar en tu teléfono</div><p class="note" style="margin-top:6px">${STANDALONE?'✅ Ya la tienes instalada.':IOS?'Toca Compartir y luego “Agregar a pantalla de inicio”.':installEv?'Queda como una app más, con su propio ícono.':'En el menú del navegador (⋮) elige “Instalar app” o “Agregar a pantalla de inicio”.'}</p>${!STANDALONE&&installEv?'<button class="btn sm" id="install" style="margin-top:8px">Instalar</button>':''}</div>
@@ -1006,7 +1019,7 @@ function afterRender(){
   $('#basic').onclick=()=>{STAPLES.forEach(n=>{if(!S.ing.some(x=>norm(x)===norm(n)))S.ing.push(n)});renderChips();renderTray()};
   $('#clear').onclick=()=>{S.ing=[];renderChips();renderTray();$('#res').innerHTML=''};
   $('#cookgo').onclick=showRecipes}}
- if(S.screen==='alerts'){$$('[data-sw]').forEach(x=>x.onclick=()=>{const k=x.dataset.sw;S.notif[k]=!S.notif[k];save();scheduleNative();render()});
+ if(S.screen==='alerts'){const kgi=$('#kg');if(kgi)kgi.oninput=e=>{S.kg=e.target.value;save()};$$('[data-sw]').forEach(x=>x.onclick=()=>{const k=x.dataset.sw;S.notif[k]=!S.notif[k];save();scheduleNative();render()});
   $$('[data-fq]').forEach(x=>x.onclick=()=>{S.freq=x.dataset.fq;save();scheduleNative();render()});
   $('#sim').onclick=()=>fireNotif(dayNotifs()[Math.floor(Math.random()*dayNotifs().length)]);
   const pm=$('#perm');if(pm)pm.onclick=async()=>{try{if(NATIVE){await LN().requestPermissions();await refreshPerm();await scheduleNative()}else await Notification.requestPermission()}catch(e){}render()};

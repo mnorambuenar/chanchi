@@ -1,6 +1,6 @@
 # Frases de Chanchi — borrador para revisar
 
-Estas frases ya están conectadas a la app (constantes al inicio del bloque de contenido de `maqueta/index.html`). Si cambias algo aquí, hay que pasarlo también al código. No están conectados: la pausa entre ejercicios (no existe esa pantalla), los datos 13 a 18 y el dato 11 de la sección 6 (sin respaldo palabra por palabra), y la frase "Se pasó de 8" del agua (la meta tiene tope).
+Estas frases ya están conectadas a la app (constantes al inicio del bloque de contenido de `maqueta/index.html`). Si cambias algo aquí, hay que pasarlo también al código. No están conectados: la pausa entre ejercicios (no existe esa pantalla), los datos 11 y 13 a 18 de la sección 6 (sin respaldo palabra por palabra), y la frase "Se pasó de 8" del agua (la meta tiene tope). Las frases de la sección 9 sobre el menú de la semana viven dentro de las pantallas del código, no en las constantes.
 
 **Reglas de tono que usé** (dime si quieres cambiar alguna):
 - Chileno suave: "po", "bacán", "al tiro", "once", "feria", sin pasarme de modismos.
@@ -35,10 +35,16 @@ Estas frases ya están conectadas a la app (constantes al inicio del bloque de c
 - Este es el final, y lo vas a clavar.
 
 **Mientras dura un ejercicio** (frases cortas que cambian cada ~10 segundos)
-- Cardio: "¡Ritmo, ritmo!" · "Más rápido… ¡o más tranquilo, como tú puedas!" · "Esto es un bailecito disfrazado."
+- Cardio: "¡Ritmo, ritmo!" · "Más rápido… ¡o más tranquilo, como tú puedas!" · "Esto es un bailecito disfrazado." · "¡Cómo sudamos, po!"
 - Fuerza: "Firme el abdomen." · "Controla, sin apuro." · "Eso, así de bien."
 - Estiramiento: "Suelta los hombros." · "Sin dolor, solo estira." · "Respira hondo… eso."
 - Respiración: "Inhala por la nariz…" · "…y suelta por la boca." · "Qué rico ese aire."
+
+**Empujoncito** (cuando Chanchi ya está sudando y esforzándose, cambia cada ~10 segundos)
+- ¡Un poco más!
+- ¡Tú puedes!
+- ¡No pares ahora!
+- ¡Supérate!
 
 **Si el usuario se detiene a la mitad** (botón Salir)
 - Está bien. Algo es algo, y hoy contó.
@@ -51,6 +57,8 @@ Estas frases ya están conectadas a la app (constantes al inicio del bloque de c
 ---
 
 ## 2. Saludos por hora (al abrir la app)
+
+En Inicio, después del primer mensaje (el estado del día o el saludo), la burbuja rota cada 10 segundos un mazo mezclado de saludos, consejos, datos conectados y frases de avisos de comida, movimiento y ánimo, sin repetir hasta agotarlo.
 
 **Mañana (6–11)**
 - ¡Buenos días! ¿Un vaso de agua para partir?
@@ -174,18 +182,18 @@ Estas frases ya están conectadas a la app (constantes al inicio del bloque de c
 
 ✅ = verificado en fuente oficial (detalle al final). ⚠️ = afirmación general que no pude respaldar palabra por palabra.
 
-1. ✅ Moverse un poquito siempre cuenta: cada movimiento suma para la salud (OMS, 2020).
+1. ✅ Moverse un poquito siempre cuenta; cada movimiento suma para la salud (OMS).
 2. ✅ La OMS recomienda a los adultos entre 150 y 300 minutos de actividad aeróbica moderada por semana (o 75 a 150 si es intensa).
 3. ✅ La OMS también recomienda fortalecer los músculos, de todos los grupos principales, 2 o más días por semana.
 4. ✅ Caminar cuenta como actividad física. No necesitas gimnasio.
-5. ✅ Según las Guías Alimentarias de Chile, conviene comer legumbres al menos 2 veces por semana. Lentejas, porotos y garbanzos son económicos y nutritivos.
-6. ✅ Las mismas guías recomiendan comer pescado al menos 2 veces por semana, cocido, al horno o al vapor, y evitar las frituras.
+5. ✅ Según las Guías Alimentarias de Chile, conviene comer legumbres al menos 2 veces por semana. Son económicas y nutritivas.
+6. ✅ Las guías chilenas recomiendan comer pescado al menos 2 veces por semana.
 7. ✅ Las guías chilenas apuntan a 5 porciones de frutas y verduras al día: 3 de verduras y 2 de frutas.
-8. ✅ Las guías chilenas sugieren de 6 a 8 vasos de agua al día, y que el agua no se reemplace por jugos o bebidas. En Chile el agua de la llave es potable.
-9. ✅ Combinar legumbres con cereales (por ejemplo lentejas con arroz) mejora la calidad de la proteína, según las guías chilenas.
-10. ✅ Comer sin pantallas ayuda a reconocer cuándo estás satisfecho, y disfrutar más los sabores (guías chilenas).
-11. ✅ Las guías chilenas sugieren preferir las frutas enteras y con cáscara cuando se pueda.
-12. ✅ Los adultos deberían dormir 7 o más horas por noche, según la Academia Estadounidense de Medicina del Sueño y la Sociedad de Investigación del Sueño (consenso de 2015).
+8. ✅ Las guías chilenas sugieren de 6 a 8 vasos de agua al día, sin reemplazarla por jugos o bebidas.
+9. ✅ Combinar legumbres con cereales, como lentejas con arroz, mejora la calidad de la proteína (guías chilenas).
+10. ✅ Las guías chilenas recomiendan comer sin pantallas.
+11. ⚠️ Las guías chilenas sugieren preferir las frutas enteras y con cáscara cuando se pueda. (No conectado: no quedó registrado que la fuente lo diga así.)
+12. ✅ Los adultos deberían dormir 7 o más horas por noche (consenso de las sociedades de medicina del sueño, 2015).
 13. ⚠️ La fibra de frutas, verduras y legumbres ayuda a la digestión.
 14. ⚠️ Estirar antes de dormir ayuda a relajar el cuerpo.
 15. ⚠️ Los músculos se fortalecen en el descanso, no solo durante el ejercicio.
@@ -194,6 +202,8 @@ Estas frases ya están conectadas a la app (constantes al inicio del bloque de c
 18. ⚠️ Beber agua durante el día ayuda a mantener energía y concentración.
 
 Los números 13 a 18 son afirmaciones generales de sentido común, no citas de una guía puntual. Si quieres máxima rigurosidad, tacha o suaviza esas seis.
+
+En la app se muestran los 11 datos ✅ conectados (1 al 10 y el 12), con el prefijo «Dato: ». Se les quitaron detalles que no quedaron respaldados palabra por palabra: cómo cocinar el pescado, que el agua de la llave es potable y lo de reconocer la saciedad.
 
 ---
 
@@ -227,10 +237,7 @@ Corto: caben en 1 o 2 líneas del teléfono. Cada tipo tiene varias versiones pa
 - Hoy no tiene que ser perfecto. Solo moverse un poco.
 - Tu racha está en {N} días. No la dejes sola.
 
-**Datos** (usar solo los ✅ o ya verificados)
-- 💡 Dato: caminar 30 minutos al día cuenta como actividad física.
-- 💡 Dato: moverse poquito es mejor que quedarse quieto.
-- 💡 Dato: las legumbres son baratas, llenan y son lo mejor de la cocina chilena.
+**Datos** (se toman de la lista conectada de la sección 6, con el prefijo «Dato: »; solo los ✅)
 
 **Noche**
 - Hora de bajar el ritmo. ¿Un estiramiento suave antes de dormir?
@@ -262,6 +269,9 @@ Así cada gesto no dice siempre lo mismo.
 | Karate | ¡Hiyaaa! · Cinturón verde de ensaladas. · Chanchi Ninja. |
 | Frío | Brrr… qué frío · ¿Quién abrió la ventana? · Necesito una chaqueta de chancho. |
 | Guitarra | ¡Rock and roll! · ¡Gracias, Santiago! · Esta es mi canción favorita. |
+| Beber agua | Una aguita, que se pasa. |
+| Moonwalk | Moonwalk a la chilena |
+| Músculos | ¡Mira estos músculos! |
 
 ---
 
@@ -295,6 +305,18 @@ Así cada gesto no dice siempre lo mismo.
 - ¡Buen provecho! Y no me olvides ni un pedacito.
 - Rico y sano, la mejor mezcla.
 
+**Con lo que tengo: casos especiales**
+- Solo líquidos o despensa: Eso es para tomar o para darle sabor, no alcanza para un plato. Suma una verdura, una proteína o un cereal.
+- Hay una bebida posible, pero no un plato: Con eso no sale un plato, pero sí algo para tomar. Suma una verdura, una proteína o un cereal si quieres cocinar.
+- Faltan ingredientes para una receta completa: Solo con eso no alcanza para algo completo, pero mira estas ideas: te faltan un par de ingredientes.
+- Marcó bebida o jugo de caja: Las bebidas y los jugos de caja traen harta azúcar. Mejor agua, té o fruta entera: las guías chilenas sugieren no reemplazar el agua por jugos o bebidas. (⚠️ la parte de que "traen harta azúcar" es de sentido común, sin cita.)
+- Al abrir Despensa o Líquidos: Esto sirve para acompañar o darle sabor. Para armar un plato suma verduras, proteínas o cereales.
+
+**Mi semana (menú)**
+- Armé tu semana con desayuno, almuerzo, colación y cena, mezclando legumbres, pescado y verduras como recomiendan las guías chilenas. Si algo no te tinca, apreta «Cambiar».
+- Al cambiar una comida: Listo, cambié esa comida. / No tengo otra opción con tus restricciones.
+- Recordatorio fijo: Suma fruta y verdura a diario.
+
 ---
 
 ## Pendientes que necesito de ti
@@ -303,7 +325,7 @@ Así cada gesto no dice siempre lo mismo.
 2. ¿Qué frases te sobran o suenan forzadas?
 3. ¿El chiste de "¡Gracias, Santiago!" te hace gracia o lo cambiamos?
 4. ¿Quieres que Chanchi hable más en la rutina, o prefieres mensajes más escasos?
-5. Los datos de la sección 6 ya están verificados. Los números 13 a 18 son generales: ¿los dejo, los suavizo o los saco?
+5. Los datos 1 al 10 y el 12 de la sección 6 están verificados y conectados. El 11 y los números 13 a 18 no están conectados: ¿los dejo fuera, los suavizo o los verifico?
 
 ---
 

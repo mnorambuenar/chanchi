@@ -1,11 +1,13 @@
 # Chanchito — app de vida sana para Chile (propuesta v0.1)
 
-Estado: ideas + investigación inicial. Nada de código todavía.
+Estado (14-dic-2026): ya hay una app funcionando (PWA en GitHub Pages y APK Android con Capacitor). Este documento es la propuesta e investigación original; las secciones 5 y 7 quedaron superadas por la sección 0. Lo vigente está en `CLAUDE.md` y en la skill `chanchito`.
 
 ## 0. Decisiones tomadas (entrevista, dic-2026)
 - Uso privado con amigos, sin tiendas: se aloja en un repositorio y se actualiza solo.
-- Dispositivos: mezcla de Android e iPhone → **PWA** (web instalable) en GitHub Pages en vez de Expo/tiendas. Nota: los avisos con la app cerrada requieren Web Push (en iPhone solo si la app se agrega a la pantalla de inicio, iOS 16.4+) y un pequeño servidor que los envíe; las notificaciones locales programadas de la sección 5 no aplican a una PWA.
-- Funciones sociales: retos y racha del grupo (requiere un backend pequeño).
+- Dispositivos: mezcla de Android e iPhone → **PWA** (web instalable) en GitHub Pages en vez de Expo/tiendas. Nota: los avisos con la app cerrada requieren Web Push (en iPhone solo si la app se agrega a la pantalla de inicio, iOS 16.4+) y un pequeño servidor que los envíe; ese servidor no existe todavía.
+- Android: además hay un APK propio (Capacitor) que carga la web publicada y programa avisos locales nativos 7 días hacia adelante; se actualiza solo al abrir la app.
+- Funciones sociales: se planeaban retos y racha del grupo (requiere un backend pequeño), pero el 14-dic-2026 el usuario decidió dejarlo **individual por ahora**; no está construido.
+- Datos del usuario: solo en el teléfono (`localStorage`), sin servidor.
 - Tono del chanchito: bromista y chileno.
 - Primero funcionando: rutinas y animación del chanchito.
 - Maqueta en `maqueta/index.html`.
@@ -16,9 +18,11 @@ Un chanchito entrenador que te conoce, te arma un plan simple (ejercicio en casa
 ## 2. Mascota: ojo con la imagen de referencia
 La foto es un personaje 3D con aspecto de producto con derechos (probablemente de una serie/stickers). **No lo copiaría**: una app en tiendas con un personaje calcado arriesga rechazo o reclamo. Propuesta: personaje original con la misma "vibra" (regordete, cachetes rosados, expresivo, gorrito), con diseño propio (otro gorro, otra ropa, otra paleta). Se puede generar un set de poses/expresiones propio (saltando la cuerda, bebiendo agua, cocinando, durmiendo, celebrando).
 
-Nombres tentativos (hay que revisar disponibilidad en tiendas y registro INAPI): *Chanchi*, *Don Chancho*, *Chanchito Fit*, *Pachanchi*, *Cochinito Sano*. Tono: chileno cercano pero no caricaturesco ("¡Vamos po!", "una aguita ahora"), sin garabatos ni sobre-uso de modismos.
+Nombre elegido: **Chanchi**. Alternativas que se barajaron (hay que revisar disponibilidad y registro INAPI si algún día se publica): *Don Chancho*, *Chanchito Fit*, *Pachanchi*, *Cochinito Sano*. Tono: chileno cercano pero no caricaturesco ("¡Vamos po!", "una aguita ahora"), sin garabatos ni sobre-uso de modismos.
 
 ## 3. Funciones (de menos a más)
+
+Implementado a la fecha: onboarding (nombre, metas, tiempo, equipo, restricciones, edad, salud, meta de agua y frecuencia de avisos; no pide sexo, estatura ni peso), plan semanal con rutinas en casa y racha con día de gracia, recetas con lo que hay en casa, menú semanal con lista de compras, avisos, seguimiento de agua, logros y la versión express para días sin ganas. Sin implementar: evolución del chanchito, retos, foto del plato, sellos "ALTO EN", clima y contexto local.
 
 **MVP (lo que haría primero)**
 1. Onboarding conversacional (el chanchito pregunta): edad, sexo, estatura, peso, objetivo (bajar peso / más energía / mantenerse), nivel de actividad, tiempo disponible, espacio y equipo en casa, alergias/intolerancias, condiciones (hipertensión, diabetes, embarazo, lesiones), presupuesto, horarios.
@@ -48,7 +52,7 @@ Nombres tentativos (hay que revisar disponibilidad en tiendas y registro INAPI):
 - **Adherencia:** un estudio citado indica que solo 5,6% de adolescentes cumplía 3 o más recomendaciones de las guías: hay mercado y necesidad reales, pero también muestra que dar información no basta; hace falta hábito y motivación.
 - **Notificaciones:** iOS permite como máximo 64 notificaciones locales pendientes por app (el orden en que se descartan no está claro en las fuentes). Android 12+ exige el permiso `SCHEDULE_EXACT_ALARM` para horas exactas. Para el chanchito no necesitamos hora exacta: bastan ventanas aproximadas.
 
-## 5. Decisiones técnicas propuestas
+## 5. Decisiones técnicas propuestas (superadas: se usó web + Capacitor, ver sección 0; solo siguen vigentes el banco propio de consejos y que los datos queden en el dispositivo)
 
 | Tema | Propuesta | Por qué |
 |---|---|---|
@@ -66,18 +70,17 @@ Nombres tentativos (hay que revisar disponibilidad en tiendas y registro INAPI):
 - **IA:** puede inventar recetas poco seguras (alérgenos, cocción). Validar contra las alergias declaradas y avisar.
 - **Marca/personaje:** ver sección 2.
 
-## 7. Siguiente paso sugerido
+## 7. Siguiente paso sugerido (histórico: ya se hicieron los pasos 1 a 3, con web en vez de Expo)
 1. Aprobar concepto y nombre de trabajo.
 2. Prototipo clickeable (onboarding + pantalla del chanchito + "tengo X") para validar el tono.
 3. MVP en Expo con notificaciones locales y banco de consejos.
 4. Probar con 5–10 personas reales antes de pensar en tiendas.
 
 ## 8. Cuaderno de NotebookLM
-Pendiente: la sesión de NotebookLM está vencida (requiere `nlm login`). Fuentes ya identificadas para cargar:
+La investigación profunda con NotebookLM ya se hizo (sección 9). Fuentes identificadas:
 - https://www.minsal.cl/guias-alimentarias/
 - https://www.minsal.cl/ministerio-de-salud-presenta-actualizacion-de-las-guias-alimentarias-para-chile/
 - https://www.paho.org/es/noticias/26-11-2020-cada-movimiento-cuenta-para-mejorar-salud-dice-oms
-- https://docs.expo.dev/versions/latest/sdk/notifications/
 - Informe ENS 2016-2017 (MINSAL) — por ubicar
 
 ## 9. Hallazgos de la investigación profunda (NotebookLM, dic-2026)
@@ -98,6 +101,7 @@ Esto actualiza las secciones 3 a 5: **la propuesta de Expo y de notificaciones l
 - Probar todo en un iPhone y un Android reales antes de invitar al grupo.
 
 **Pendiente de verificar en fuentes originales**
-- Versión vigente de las Guías Alimentarias (la norma es de 2022, pero el MINSAL muestra material 2026).
 - Cifras epidemiológicas de Chile (ENS 2016-2017), que hoy vienen de prensa.
-- Frecuencia de fuerza muscular de la OMS (≥2 días/semana).
+- Ley chilena de protección de datos personales (antes de guardar datos de salud en servidores).
+
+Ya verificado (ver `FRASES.md`, fuentes): fuerza muscular ≥2 días/semana (OMS 2020, BJSM) y los mensajes de las Guías Alimentarias, leídos en el rotafolio del MINSAL de 2026 (no menciona el número de la norma técnica).

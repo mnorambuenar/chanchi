@@ -194,7 +194,7 @@ function buildPig(){
  // gota de sudor
  const sweat=sph(.1,M.drop,[0,0,0],[.8,1.2,.7],16);sweat.visible=false;head.add(sweat);
  // accesorios
- const glass=new THREE.Group();glass.add(mesh(new THREE.CylinderGeometry(.2,.16,.42,24,1,true),M.glass));glass.add(mesh(new THREE.CylinderGeometry(.18,.155,.28,24),M.water,[0,-.06,0]));glass.position.set(0,.3,.18);glass.scale.setScalar(1.25);glass.visible=false;
+ const glass=new THREE.Group();glass.add(mesh(new THREE.CylinderGeometry(.2,.16,.42,24,1,true),M.glass));glass.add(mesh(new THREE.CylinderGeometry(.18,.155,.28,24),M.water,[0,-.06,0]));glass.position.set(0,.3,.18);glass.scale.setScalar(1.9);glass.visible=false;
  const glassH=new THREE.Group();glassH.position.set(0,-.95,.05);glassH.add(glass);armR.add(glassH);
  const panO=new THREE.Group();panO.position.set(0,-.92,0);const panG=new THREE.Group();panO.add(panG);
  panG.add(mesh(new THREE.CylinderGeometry(.55,.48,.12,32),M.pan,[0,0,.62]));panG.add(mesh(new THREE.CylinderGeometry(.06,.06,.7,12),M.wood,[0,0,.15]).rotateX(Math.PI/2));panO.visible=false;armL.add(panO);
@@ -224,7 +224,7 @@ function pigFromGLB(gltf){
  [[-.45,.5,0],[.45,.5,0],[0,.62,.12],[0,.55,-.35],[-.2,.85,0],[.25,.85,.05]].forEach(p=>chef.add(sph(.45,M.chef,p,[1,.9,1],28)));
  chef.visible=false;head.add(chef);
  const sweat=sph(.1,M.drop,[0,0,0],[.8,1.2,.7],16);sweat.visible=false;head.add(sweat);
- const glass=new THREE.Group();glass.add(mesh(new THREE.CylinderGeometry(.2,.16,.42,24,1,true),M.glass));glass.add(mesh(new THREE.CylinderGeometry(.18,.155,.28,24),M.water,[0,-.06,0]));glass.position.set(0,.3,.18);glass.scale.setScalar(1.25);glass.visible=false;
+ const glass=new THREE.Group();glass.add(mesh(new THREE.CylinderGeometry(.2,.16,.42,24,1,true),M.glass));glass.add(mesh(new THREE.CylinderGeometry(.18,.155,.28,24),M.water,[0,-.06,0]));glass.position.set(0,.3,.18);glass.scale.setScalar(1.9);glass.visible=false;
  const glassH=new THREE.Group();glassH.position.set(0,-.45,.05);glassH.add(glass);foreR.add(glassH);
  const panO=new THREE.Group();panO.position.set(0,-.42,0);const panG=new THREE.Group();panO.add(panG);
  panG.add(mesh(new THREE.CylinderGeometry(.55,.48,.12,32),M.pan,[0,0,.62]));panG.add(mesh(new THREE.CylinderGeometry(.06,.06,.7,12),M.wood,[0,0,.15]).rotateX(Math.PI/2));panO.visible=false;foreL.add(panO);
@@ -260,6 +260,9 @@ try{
   const stem=new THREE.Mesh(new THREE.CylinderGeometry(.04,.07,.4,8),brn);stem.position.set(0,.2,0);stem.rotation.z=.7;pl.add(stem);
   pl.scale.setScalar(1.7);pl.visible=false;pl.position.set(.1,-2.5,.95);pig.root.add(pl);pig.peel=pl}
  scene.add(pig.yoga);pig.yoga.position.set(0,-2.34,0);pig.yoga.scale.setScalar(.9);
+ {const bub=new THREE.Mesh(new THREE.SphereGeometry(.6,28,20),new THREE.MeshPhysicalMaterial({color:0xbfe3ff,emissive:0x5aa9ff,emissiveIntensity:.18,transparent:true,opacity:.5,side:THREE.DoubleSide,roughness:.05,metalness:0,clearcoat:1,iridescence:1}));bub.position.set(0,-.35,1.7);bub.visible=false;pig.head.add(bub);pig.bubble=bub;
+  const ap=new THREE.Group();ap.add(new THREE.Mesh(new THREE.SphereGeometry(.2,18,14),new THREE.MeshStandardMaterial({color:0xd63a3a,roughness:.4})));const lf=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshStandardMaterial({color:0x4f9a4a}));lf.scale.set(1.6,.4,.8);lf.position.set(.07,.22,0);ap.add(lf);const stm=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.1,6),new THREE.MeshStandardMaterial({color:0x5b3a22}));stm.position.y=.21;ap.add(stm);ap.position.set(0,-.4,.22);ap.visible=false;pig.foreR.add(ap);pig.apple=ap;
+  pig.balls=[0xe0453a,0xf2c230,0x4a8fd6].map(c=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),new THREE.MeshStandardMaterial({color:c,roughness:.4}));b.visible=false;pig.root.add(b);return b})}
  if(!pig.bic){pig.bicS=1.35;pig.bic=[pig.armL,pig.armR].map((a,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.2,24,18),M.skin);m.position.set(i?.15:-.15,-.4,.04);m.visible=false;m.castShadow=true;a.add(m);return m})}pig.root.traverse(o=>{if(o.isMesh&&!o.material.map){o.castShadow=true;o.receiveShadow=true}});
 }catch(e){ok=false;console.warn('WebGL no disponible',e)}
 
@@ -281,8 +284,8 @@ function mountPig(el){
 addEventListener('pointermove',e=>{if(!slot)return;const r=slot.getBoundingClientRect();ptr.tx=Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/(innerWidth*.45)));ptr.ty=Math.max(-1,Math.min(1,(e.clientY-(r.top+r.height/3))/(innerHeight*.45)))});
 
 /* ---------- poses ---------- */
-const DEF={elbL:0,elbR:0,elfL:.1,elfR:.1,bic:0,bx:0,by:0,bsy:1,bsx:1,rz:0,hx:0,hy:0,hz:0,alx:0,alz:-.28,arx:0,arz:.28,llx:0,lrx:0,legS:1,eye:1,brow:.28,browY:0,tilt:0};
-const FLAG={say:'',wink:false,sniff:false,mouth:'smile',cap:true,chef:false,glass:false,pan:false,bell:false,rope:false,sweat:false,spark:false,ropeT:0,glassUp:0};
+const DEF={gt:0,elbL:0,elbR:0,elfL:.1,elfR:.1,bic:0,bx:0,by:0,bsy:1,bsx:1,rz:0,hx:0,hy:0,hz:0,alx:0,alz:-.28,arx:0,arz:.28,llx:0,lrx:0,legS:1,eye:1,brow:.28,browY:0,tilt:0};
+const FLAG={apple:false,appleK:1,bubble:0,balls:false,lvl:1,say:'',wink:false,sniff:false,mouth:'smile',cap:true,chef:false,glass:false,pan:false,bell:false,rope:false,sweat:false,spark:false,ropeT:0,glassUp:0};
 const cur={...DEF},T={...DEF,...FLAG},vel={};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),eo=k=>1-Math.pow(1-clamp(k,0,1),3),ph=(g,b)=>{let a=0;for(let i=0;i<b.length;i++){if(g<b[i])return[i,(g-a)/(b[i]-a)];a=b[i]}return[b.length,1]};
 const sin=Math.sin,cos=Math.cos,abs=Math.abs;
@@ -297,12 +300,30 @@ const MOODS={
  calf:(t)=>{const s=(1-cos(t*4))/2;T.by=s*.2;T.llx=T.lrx=-.12*s;T.alz=-.5-.5*s;T.arz=.5+.5*s;T.mouth='o';T.eye=.8},
  bend:(t)=>{const s=(1-cos(t*2))/2;T.bx=.5*s;T.hx=-.2*s;T.alx=T.arx=-1.5*s;T.alz=-.2;T.arz=.2;T.by=-.15*s;T.mouth='o';T.eye=.5},
  breathe:(t)=>{const s=(1-cos(t*1.3))/2;T.alz=-.3-2.6*s;T.arz=.3+2.6*s;T.by=s*.06;T.bsx=1+s*.03;T.eye=.15+.1*(1-s);T.mouth='smile';T.brow=0;T.hx=-.05*s},
+ snack:(t,g)=>{const c=Math.max(0,(g-.7)/1.1),n=Math.min(3,Math.floor(c)),q=c%1,up=g<.7?eo(g/.7):(n>=3?0:(q<.3?1:1-eo((q-.3)/.2))),bit=Math.min(3,n+(q>.25&&c<3?1:0));
+  T.apple=true;T.appleK=1-.24*bit;T.arx=-1.3*up;T.arz=.28-.78*up;T.elfR=.1+2.1*up;T.hx=-.1*up;
+  const chew=g>.9&&up<.6&&c<3.3;T.mouth=chew&&sin(g*18)>0?'o':'smile';T.hy=chew?sin(g*9)*.12:0;T.bsx=chew?1+sin(g*18)*.012:1;T.eye=chew?.6:1;
+  T.say=g<.7?'¡Una manzanita!':c<3?'Ñam, ñam, ñam':'Rica y sana'},
+ bubble:(t,g)=>{const [i,k]=ph(g,[.6,2.8,3.0,4.2]);
+  if(i===0){T.hx=-.15*eo(k);T.mouth='o';T.say='Hago una burbuja…'}
+  else if(i===1){T.bubble=eo(k);T.mouth='o';T.eye=.55;T.hx=-.05;T.hz=sin(g*3)*.04;T.say=k<.5?'Mmm…':'Mmm… más…'}
+  else if(i===2){T.spark=true;T.eye=1.3;T.mouth='big';T.by=.2;T.alz=-1.2;T.arz=1.2;T.say='¡POP!'}
+  else{T.sweat=true;T.eye=.9;T.mouth='o';T.hx=.08;T.say='…me asusté'}},
+ shiver:(t,g)=>{const s=sin(t*38);T.alz=.55;T.arz=-.55;T.alx=T.arx=-.3;T.elfL=T.elfR=1.9;T.rz=s*.03;T.hx=.12;T.eye=.55;T.mouth='o';T.llx=s*.06;T.lrx=-s*.06;T.by=s*.012;T.sweat=true;T.say=g<1.8?'Brrr… qué frío':'¿Quién abrió la ventana?'},
+ guitar:(t,g)=>{const b=sin(g*7.5),f=sin(g*3.75);
+  if(g<3.5){T.alx=-1.0;T.alz=-.9;T.elfL=.5;T.arx=-.6;T.arz=.1;T.elfR=1.2+sin(g*15)*.35;T.hx=.2+b*.15;T.rz=f*.08;T.mouth='big';T.eye=.15;T.llx=-.5*Math.max(0,f);T.by=abs(b)*.05;T.spark=g>2;T.say=g<1.5?'Guitarra invisible…':'¡Rock and roll!'}
+  else{T.alz=-.5;T.arz=2.45;T.elbR=.5;T.hx=-.1;T.mouth='big';T.eye=.2;T.spark=true;T.by=.1;T.say='¡Gracias, Santiago!'}},
+ juggle:(t,g)=>{T.balls=true;T.alx=T.arx=-.6;T.alz=-.6;T.arz=.6;T.elfL=T.elfR=1.5+sin(g*9)*.15;T.hx=-.12+sin(g*3)*.06;T.hz=sin(g*3)*.06;T.mouth='o';T.eye=.8;T.by=sin(g*6)*.02;T.say=g<4?'¡Malabares!':'¡Tachán!'},
  idle:(t)=>{T.by=sin(t*2)*.035;T.hz=sin(t*.9)*.05+sin(t*2.3)*.02;T.alz=-.28-sin(t*2)*.03;T.arz=.28+sin(t*2)*.03;T.rz=sin(t*.7)*.012+sin(t*1.9)*.006;T.bx=sin(t*1.1)*.012;T.hy=sin(t*.5)*.08},
  hello:(t,g)=>{const amp=eo(g/.45)*(1-eo((g-2.5)/.5));T.arz=.28+amp*1.75;T.elbR=amp*(.9+sin(g*10)*.55);T.hz=.12*amp;T.by=sin(t*3)*.03;T.eye=1.05;T.mouth=amp>.5?'big':'smile';T.hx=-.05*amp},
  jump:(t)=>{const ph=t*7.2,h=Math.max(0,sin(ph));T.by=h*.95;T.bsy=h>0?1.03:.95;T.bsx=h>0?.985:1.03;T.llx=T.lrx=h*.55;T.alz=-.95;T.arz=.95;T.alx=T.arx=-.15;
    T.mouth='o';T.sweat=true;T.brow=.4;T.rope=true;T.elfL=T.elfR=.9;T.ropeT=ph-Math.PI/2;T.hx=-.04},
  squat:(t)=>{const s=(1-cos(t*4.2))/2;T.legS=1-.42*s;T.by=-.95*(1-T.legS);T.bsy=1-.05*s;T.alx=T.arx=-1.35*s;T.alz=-.2;T.arz=.2;T.hx=.12*s;T.mouth='o';T.sweat=true;T.brow=.4},
- drink:(t)=>{const sip=(1+sin(t*2.2))/2;T.arx=-2.2;T.arz=-.45;T.glass=true;T.glassUp=1;T.hx=-.18*sip;T.mouth=sip>.55?'big':'smile';T.by=sin(t*2)*.02;T.eye=sip>.55?.25:1},
+ drink:(t,g)=>{const [i,k]=ph(g,[.8,2.9,3.7,4.6]);T.glass=true;T.glassUp=1;
+  if(i===0){const e=eo(k);T.arx=-1.5*e;T.arz=.28-.88*e;T.elfR=.1+.35*e;T.hx=.05*e;T.mouth='smile';T.say='¡Una aguita!'}
+  else if(i===1){T.arx=-1.5;T.arz=-.6;T.elfR=.45;T.gt=.7;T.hx=-.32;T.eye=.12;T.mouth='o';T.bsy=1+.03*Math.max(0,sin(g*8));T.lvl=1-.75*k;T.say='Glu, glu, glu…'}
+  else if(i===2){const e=eo(k);T.arx=-1.5*(1-e*.8);T.arz=-.6+.6*e;T.elfR=.45;T.mouth='big';T.eye=.3;T.spark=true;T.lvl=.25;T.say='¡Ahhh, qué rica!'}
+  else{T.arx=-.3;T.elfR=1.0;T.wink=true;T.mouth='smile';T.lvl=.25;T.say='Hidratado y feliz'}},
  cook:(t)=>{T.chef=true;T.cap=false;T.pan=true;T.alx=-1.3+sin(t*9)*.12;T.alz=-.35;T.arz=.5+sin(t*3)*.15;T.hz=sin(t*2.5)*.08;T.mouth='o';T.browY=.05;T.brow=.1;T.by=abs(sin(t*3))*.05},
  cheer:(t)=>{T.by=abs(sin(t*6.5))*.45;T.alz=-2.7-sin(t*13)*.18;T.arz=2.7+sin(t*13)*.18;T.elbL=T.elbR=.6+sin(t*13)*.35;T.mouth='big';T.spark=true;T.brow=.1;T.eye=.3;T.bsy=1+sin(t*13)*.015},
  bell:(t)=>{T.arx=-1.5;T.arz=-.2;T.bell=true;T.hz=sin(t*18)*.05;T.by=sin(t*3)*.03},
@@ -356,8 +377,8 @@ const MOODS={
 };
 let autoWait=2.2,autoActive=false,autoUntil=0,lastG='',wx=0,wtx=0,fy=0,lastMood='',mstart=0,sp=0,curSay='';
 const AUTO_OK=['idle','oh'],TAU=Math.PI*2;
-const GEST=['look','hello','stretch','sniff','yawn','hop','dance','drink','walk','moon','slip','sneeze','spin','flex','hiccup','scratch','belly','peek','nap','karate'];
-const DUR={look:3.4,hello:3.2,stretch:3.8,sniff:2.8,yawn:3.6,hop:2.3,dance:4.2,drink:2.8,walk:6,moon:6,slip:5.4,sneeze:3.6,spin:1.6,dizzy:2.6,flex:7,hiccup:3.4,scratch:3.2,belly:3.2,peek:3,nap:5.4,karate:5.2};
+const GEST=['look','hello','stretch','sniff','yawn','hop','dance','drink','walk','moon','slip','snack','bubble','shiver','guitar','juggle','sneeze','spin','flex','hiccup','scratch','belly','peek','nap','karate'];
+const DUR={snack:4.6,bubble:4.2,shiver:3.6,guitar:4.4,juggle:5,look:3.4,hello:3.2,stretch:3.8,sniff:2.8,yawn:3.6,hop:2.3,dance:4.2,drink:4.6,walk:6,moon:6,slip:5.4,sneeze:3.6,spin:1.6,dizzy:2.6,flex:7,hiccup:3.4,scratch:3.2,belly:3.2,peek:3,nap:5.4,karate:5.2};
 const NEXT={spin:'dizzy'};
 const SAY={look:'¿Qué habrá por ahí?',hello:'¡Hola, po!',stretch:'Estirando… crac, crac',sniff:'Mmm, huele a once…',yawn:'Uf, qué sueñito…',hop:'¡Salto porque sí!',dance:'¡Un bailecito!',drink:'Una aguita, que se pasa.',walk:'Voy a dar una vuelta.',moon:'Moonwalk a la chilena',spin:'¡Pirueta!',flex:'¡Mira estos músculos!',scratch:'¿Dónde dejé las llaves?',belly:'¡Qué rico estuvo el almuerzo!',peek:'¿Me estabas mirando?',karate:'¡Hiyaaa!'};
 let mood='idle',moodTimer=null,t=0,last=performance.now(),blink=0,nextBlink=2;
@@ -400,10 +421,13 @@ function frame(now){
  P.capG.visible=T.cap;P.chef.visible=T.chef;P.glass.visible=T.glass;P.panO.visible=T.pan;P.bellO.visible=T.bell;
  // accesorios que mantienen su orientación en el mundo
  const inv2=(o,a,f)=>{o.quaternion.copy(a.quaternion).multiply(f.quaternion).invert()};
- inv2(P.glassH,P.armR,P.foreR);inv2(P.bellO,P.armR,P.foreR);inv2(P.panO,P.armL,P.foreL);
+ inv2(P.glassH,P.armR,P.foreR);inv2(P.bellO,P.armR,P.foreR);inv2(P.panO,P.armL,P.foreL);P.glassH.rotateX(-cur.gt);{const w=P.glass.children[1],lv=Math.max(.05,T.lvl);w.scale.y=lv;w.position.y=-.2+.14*lv}
  if(T.pan)P.food.forEach((f,i)=>{const h=Math.pow(Math.max(0,sin(t*4.2+i*1.1)),2);f.position.set(f.userData.p[0]+sin(t*2+i)*.03,.1+h*.75,f.userData.p[2]);f.rotation.set(t*5+i,t*4,0)});
  P.bic.forEach(m=>{const k=cur.bic;m.visible=k>.03;m.scale.setScalar(.01+k*(P.bicS||1.5)*(1+(T.bic?sin(t*30)*.03:0)))});
  {const sg=t-mstart,on=mood==='slip';P.peel.visible=on;if(on){const k=Math.min(1,Math.max(0,(sg-.8)/.9)),h=sin(k*Math.PI);P.peel.position.set(.1+.7*k,-2.5+h*1.3,.95+.75*k);P.peel.rotation.set(0,k*9,h*1.2)}}
+ P.apple.visible=T.apple;if(T.apple)P.apple.scale.setScalar(.25+.75*T.appleK);
+ P.bubble.visible=T.bubble>.02;if(P.bubble.visible)P.bubble.scale.setScalar(Math.max(.02,T.bubble)*(1+sin(t*14)*.03));
+ P.balls.forEach((b,i)=>{b.visible=T.balls;if(T.balls){const a=t*3.2+i*2.094,c=cos(a);b.position.set(sin(a)*1.0,-.95+(c>0?c*1.9:-c*.4),1.3)}});
  P.bellS.rotation.z=sin(t*20)*.5;P.panG.rotation.x=sin(t*9)*.06;
  // gota de sudor
  P.sweat.visible=T.sweat;if(T.sweat){const f=(t*1.3)%1;const p=onHead(-.95,.35,.05).p;P.sweat.position.set(p.x,p.y-f*.5,p.z);P.sweat.scale.setScalar(.8*(1-f*.3))}
@@ -641,7 +665,7 @@ function afterRender(){
    else{S[o.key]=v;$$('.chip').forEach(x=>x.classList.toggle('on',x===c))}});
   $('#onext').onclick=()=>{if(S.ob<OB.length-1){S.ob++;render()}else{S.week=null;S.rid=null;go('plan')}};
   const b=$('#back');if(b)b.onclick=()=>{S.ob--;render()}}
- if(S.screen==='home'){$('#plus').onclick=()=>{if(S.water<8){S.water++;paintWater();setMood('drink',2200)}};$('#minus').onclick=()=>{if(S.water>0){S.water--;paintWater()}}}
+ if(S.screen==='home'){$('#plus').onclick=()=>{if(S.water<8){S.water++;paintWater();setMood('drink',4600)}};$('#minus').onclick=()=>{if(S.water>0){S.water--;paintWater()}}}
  if(S.screen==='train'){
   $('#start').onclick=()=>{S.exi=0;go('work')};
   $('#shuffle').onclick=()=>{const l=ranked().filter(x=>x.id!==S.rid);S.sug++;S.rid=l[S.sug%l.length].id;render()};

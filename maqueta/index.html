@@ -81,6 +81,13 @@ input.txt:focus{border-color:var(--green)}
 .cat{flex:none;border:1px solid rgba(36,50,42,.14);background:rgba(255,255,255,.6);border-radius:16px;padding:8px 12px;font:inherit;font-size:12px;font-weight:650;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:70px}
 .cat span{font-size:22px;line-height:1}.cat.on{background:var(--green);color:#fff;border-color:var(--green)}
 .tray{display:flex;flex-wrap:wrap;gap:6px}.tray .chip{padding:6px 11px;font-size:13px}
+.achs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ach{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.ach .medal{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;background:rgba(36,50,42,.08);filter:grayscale(1);opacity:.55}
+.ach.on .medal{background:linear-gradient(145deg,#ffe9a8,#f2c765);filter:none;opacity:1;box-shadow:0 4px 12px rgba(214,160,40,.35)}
+.ach b{font-size:14px}.ach span{font-size:12px;color:var(--soft);line-height:1.3}.ach em{font-size:11px;color:var(--soft);font-style:normal}
+.ach .bar{width:100%;height:6px}
+.card.stat[data-go]{cursor:pointer}
 </style>
 </head>
 <body>
@@ -444,7 +451,7 @@ requestAnimationFrame(frame);
 /* =====================================================
    APP (misma lógica que la versión anterior, estilo nuevo)
    ===================================================== */
-const S={screen:'tour',tour:0,ob:0,name:'',goals:[],mins:'20 min',equip:[],diet:[],freq:'3',water:3,streak:3,week:null,ing:[],cat:'verduras',q:'',tipIdx:0,baseMood:'idle',rid:null,exi:0,demo:true,filter:'todas',tipTimer:null,sug:0};
+const S={screen:'tour',tour:0,ob:0,name:'',goals:[],mins:'20 min',equip:[],diet:[],freq:'3',water:3,streak:3,best:3,grace:1,log:null,seen:null,cooked:false,week:null,ing:[],cat:'verduras',q:'',tipIdx:0,baseMood:'idle',rid:null,exi:0,demo:true,filter:'todas',tipTimer:null,sug:0};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],app=$('#app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
@@ -553,9 +560,9 @@ function recipesFor(){const have=new Set(S.ing.map(norm));
 /* ---------- utilidades de UI ---------- */
 const stage=(cls='')=>`<div class="stage ${cls}" id="hero"></div>`;
 const go=s=>{S.screen=s;render()};
-const ICON={home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',train:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',cook:'<path d="M4 3v7a3 3 0 0 0 3 3v8M7 3v7M10 3v7a3 3 0 0 1-3 3M17 3c-2 2-3 5-3 8h3v10"/>',alerts:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>'};
+const ICON={home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',train:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',cook:'<path d="M4 3v7a3 3 0 0 0 3 3v8M7 3v7M10 3v7a3 3 0 0 1-3 3M17 3c-2 2-3 5-3 8h3v10"/>',prog:'<path d="M6 20V11M12 20V4M18 20v-6"/>',alerts:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>'};
 const DROP='<svg viewBox="0 0 24 24"><path d="M12 2.7s6 6.4 6 10.6a6 6 0 0 1-12 0c0-4.2 6-10.6 6-10.6z"/></svg>';
-function tabs(){const t=[['home','Inicio'],['train','Entrenar'],['cook','Cocinar'],['alerts','Avisos']];
+function tabs(){const t=[['home','Inicio'],['train','Entrenar'],['cook','Cocinar'],['prog','Progreso'],['alerts','Avisos']];
  return `<nav class="tabs">${t.map(x=>`<button class="tab ${S.screen===x[0]?'on':''}" data-go="${x[0]}"><svg viewBox="0 0 24 24">${ICON[x[0]]}</svg>${x[1]}</button>`).join('')}</nav>`}
 let faceImg=null;
 function faceURL(){if(faceImg||!ok)return faceImg;
@@ -569,6 +576,25 @@ function showToast(n){const f=faceURL(),d=document.createElement('div');d.classN
  d.innerHTML=`<div class="avatar">${f?`<img src="${f}" alt="Chanchi">`:'🐷'}</div><div><b>Chanchi</b> <span class="note">· ahora</span><br>${n.i} ${esc(n.t)}</div>`;$('#phone').appendChild(d);setTimeout(()=>d.remove(),4500)}
 const weekStrip=(clickable)=>{const ti=todayIdx();return `<div class="week">${S.week.map((w,i)=>`<div class="day ${w.rid?'plan':''} ${w.done?'done':''} ${i===ti?'today':''}"><i>${w.done?'✓':w.rid?'●':''}</i>${DAYS[i]}</div>`).join('')}</div>`};
 const ring=(p,size=64)=>{const r=size/2-6,c=2*Math.PI*r;return `<svg width="${size}" height="${size}" style="transform:rotate(-90deg)"><circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="rgba(36,50,42,.12)" stroke-width="7" fill="none"/><circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="#3f7d6f" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.min(1,p))}"/></svg>`};
+
+
+/* ---- progreso y logros ---- */
+function ensureLog(){if(S.log)return;if(!S.week)genPlan();S.log=[];S.week.forEach((w,i)=>{if(w.done&&w.rid)S.log.push({rid:w.rid,min:routine(w.rid).min,when:DAYN[i]})})}
+const totalMin=()=>{ensureLog();return S.log.reduce((a,l)=>a+l.min,0)};
+const ACH=[
+ {id:'first',e:'🥇',n:'Primera rutina',d:'Termina tu primera rutina',v:()=>(ensureLog(),S.log.length),m:()=>1},
+ {id:'three',e:'🔥',n:'Calentando motores',d:'Completa 3 rutinas',v:()=>(ensureLog(),S.log.length),m:()=>3},
+ {id:'streak',e:'📆',n:'Constante',d:'Racha de 3 días',v:()=>S.best,m:()=>3},
+ {id:'week',e:'🏅',n:'Semana redonda',d:'Cumple todas las sesiones de la semana',v:()=>weekStats().sd,m:()=>weekStats().sess},
+ {id:'var',e:'🎲',n:'Probador',d:'Haz 5 rutinas distintas',v:()=>(ensureLog(),new Set(S.log.map(l=>l.rid)).size),m:()=>5},
+ {id:'min',e:'⏱️',n:'100 minutos',d:'Suma 100 minutos de movimiento',v:()=>Math.min(100,totalMin()),m:()=>100},
+ {id:'water',e:'💧',n:'Hidratado',d:'Toma 8 vasos en un día',v:()=>S.water,m:()=>8},
+ {id:'chef',e:'👨‍🍳',n:'Chef Chanchi',d:'Pide una receta en Cocinar',v:()=>S.cooked?1:0,m:()=>1}
+];
+const achDone=a=>a.v()>=a.m();
+function checkAch(){if(!S.seen){S.seen=new Set(ACH.filter(achDone).map(a=>a.id));return}
+ const nu=ACH.filter(a=>achDone(a)&&!S.seen.has(a.id));if(!nu.length)return;nu.forEach(a=>S.seen.add(a.id));
+ showToast({i:'🏆',t:'¡Logro desbloqueado: '+nu[0].n+'!'});setMood('cheer',2600)}
 
 /* ---------- pantallas ---------- */
 const V={};
@@ -593,7 +619,7 @@ V.plan=()=>{genPlan();const st=weekStats(),n=st.sess,ti=todayIdx();
  <button class="btn" data-go="home">Empezar mi semana</button></div>`};
 V.home=()=>{const tp=todayPlan(),r=tp.rid?routine(tp.rid):null,st=weekStats();
  return `<div class="screen">
- <div class="row"><div class="grow"><div class="eyebrow">Hoy</div><h1>Hola${S.name?', '+esc(S.name):''}</h1></div><div class="card stat" style="padding:8px 14px">🔥 ${S.streak}</div></div>
+ <div class="row"><div class="grow"><div class="eyebrow">Hoy</div><h1>Hola${S.name?', '+esc(S.name):''}</h1></div><div class="card stat" data-go="prog" style="padding:8px 14px">🔥 ${S.streak}</div></div>
  ${stage('xs')}
  <div class="bubble" id="say">${esc(TIPS[S.tipIdx%TIPS.length])}</div>
  <div class="card"><div class="eyebrow">Rutina de hoy</div>${r?`<div class="row" style="margin-top:6px"><div class="grow"><b style="font-size:17px">${esc(r.n)}</b><br><span class="note">${r.min} min · ${LVL[r.lvl]}</span></div><button class="btn sm" data-go="train">${tp.done?'Repetir':'Empezar'}</button></div>`:`<div class="row" style="margin-top:6px"><div class="grow"><b style="font-size:17px">Día de descanso</b><br><span class="note">Una caminata libre también cuenta.</span></div><button class="btn sec sm" data-go="train">Ver rutinas</button></div>`}</div>
@@ -622,6 +648,15 @@ V.cook=()=>`<div class="screen"><div><div class="eyebrow">Cocina</div><h1>¿Qué
  <div class="card"><div class="row"><b class="grow">Tu canasta <span id="cnt2" class="note"></span></b><button class="chip" id="basic" style="padding:6px 12px;font-size:12px">Lo de siempre</button><button class="chip" id="clear" style="padding:6px 12px;font-size:12px">Limpiar</button></div><div class="tray" id="tray" style="margin-top:8px"></div><div id="bal" class="chips" style="margin-top:10px"></div></div>
  <button class="btn" id="cookgo">¿Qué cocino?</button><div id="res" style="display:flex;flex-direction:column;gap:12px"></div>
  <p class="note">Maqueta: las recetas son de ejemplo. La versión real usará IA con tus restricciones.</p></div>${tabs()}`;
+V.prog=()=>{checkAch();ensureLog();const st=weekStats(),n=ACH.filter(achDone).length,hist=S.log.slice().reverse().slice(0,6);
+ return `<div class="screen"><div><div class="eyebrow">Tu avance</div><h1>Progreso</h1></div>${stage('xs')}
+ <div class="bubble">${S.streak>=3?`¡${S.streak} días seguidos! Vas con todo.`:'Cada rutina suma, aunque sea poquito.'}</div>
+ <div class="tiles"><div class="tile"><b>🔥 ${S.streak} días</b><span>racha actual · mejor ${S.best}</span></div><div class="tile"><b>${S.log.length} rutinas</b><span>${totalMin()} min en total</span></div></div>
+ <div class="card"><div class="row"><div class="grow"><div class="eyebrow">Esta semana</div><b>${st.sd} de ${st.sess} sesiones</b> <span class="note">· ${st.done}/${st.plan} min</span></div>${ring(st.plan?st.done/st.plan:0,50)}</div><div style="margin-top:10px">${weekStrip()}</div>
+  <p class="note" style="margin-top:10px">${S.grace?'Tienes <b>'+S.grace+' día de gracia</b>: si faltas un día, tu racha no se rompe.':'Hoy no tienes días de gracia disponibles.'}</p></div>
+ <div class="row"><h2 class="grow">Logros</h2><span class="mini big">${n} de ${ACH.length}</span></div>
+ <div class="achs">${ACH.map(a=>{const ok=achDone(a),v=Math.min(a.v(),a.m()),m=a.m();return `<div class="ach ${ok?'on':''}"><div class="medal">${a.e}</div><b>${a.n}</b><span>${ok?'¡Conseguido!':a.d}</span>${ok?'':`<div class="bar"><i style="width:${v/m*100}%"></i></div><em>${v}/${m}</em>`}</div>`}).join('')}</div>
+ <div class="card"><div class="eyebrow">Últimas sesiones</div>${hist.length?hist.map(l=>`<div class="row" style="padding:8px 0;border-top:1px solid rgba(36,50,42,.07)"><span class="grow">${esc(routine(l.rid).n)}</span><span class="note">${l.min} min · ${l.when}</span></div>`).join(''):'<p class="note" style="margin-top:6px">Aún no hay sesiones. ¡Parte con una corta!</p>'}</div></div>${tabs()}`};
 V.alerts=()=>`<div class="screen"><div><div class="eyebrow">Avisos</div><h1>Chanchi te avisa</h1></div>${stage('sm')}
  <div class="card"><div class="row"><span class="grow">Silencio de noche (22:00–08:00)</span><div class="sw on" data-sw></div></div></div>
  <div class="card"><div class="row"><span class="grow">Consejos de salud</span><div class="sw on" data-sw></div></div></div>
@@ -648,7 +683,7 @@ function showRecipes(){const {plates,drinks}=recipesFor(),el=$('#res'),R=o=>{con
  if(!S.ing.length){el.innerHTML='<div class="bubble">Marca al menos un alimento.</div>';return}
  const hasP=S.ing.some(n=>['proteinas','legumbres'].includes(catOf(n))),hasV=S.ing.some(n=>['verduras','frutas'].includes(catOf(n)));
  setMood('cook');el.innerHTML='<div class="bubble">Mmm, déjame pensar…</div>';
- setTimeout(()=>{setMood('cheer',1500);
+ setTimeout(()=>{setMood('cheer',1500);if(plates.length||drinks.length){S.cooked=true;checkAch()}
   el.innerHTML=(plates.length?plates.map(R).join(''):'<div class="bubble">Con eso no se me ocurre un plato. Agrega una verdura, una proteína o un cereal.</div>')+(drinks.length?`<div class="eyebrow">Para tomar</div>${drinks.map(R).join('')}`:'')+(plates.length&&(!hasP||!hasV)?`<div class="bubble">Para un plato más equilibrado te falta ${!hasV?'una verdura o fruta':'una proteína o legumbre'}.</div>`:'')},1400)}
 
 /* ---------- eventos ---------- */
@@ -663,7 +698,7 @@ function afterRender(){
   $$('.chip').forEach(c=>c.onclick=()=>{const v=c.dataset.v;
    if(o.multi){let a=S[o.key];const i=a.indexOf(v);if(i>=0)a.splice(i,1);else{if(o.excl){if(v===o.excl)a.length=0;else{const j=a.indexOf(o.excl);if(j>=0)a.splice(j,1)}}a.push(v)}$$('.chip').forEach(x=>x.classList.toggle('on',a.includes(x.dataset.v)))}
    else{S[o.key]=v;$$('.chip').forEach(x=>x.classList.toggle('on',x===c))}});
-  $('#onext').onclick=()=>{if(S.ob<OB.length-1){S.ob++;render()}else{S.week=null;S.rid=null;go('plan')}};
+  $('#onext').onclick=()=>{if(S.ob<OB.length-1){S.ob++;render()}else{S.week=null;S.rid=null;S.log=null;S.seen=null;S.best=S.streak;go('plan')}};
   const b=$('#back');if(b)b.onclick=()=>{S.ob--;render()}}
  if(S.screen==='home'){$('#plus').onclick=()=>{if(S.water<8){S.water++;paintWater();setMood('drink',4600)}};$('#minus').onclick=()=>{if(S.water>0){S.water--;paintWater()}}}
  if(S.screen==='train'){
@@ -682,12 +717,12 @@ function afterRender(){
   $('#cookgo').onclick=showRecipes}
  if(S.screen==='alerts'){$$('[data-sw]').forEach(s=>s.onclick=()=>s.classList.toggle('on'));$('#sim').onclick=()=>showToast(NOTIFS[Math.floor(Math.random()*NOTIFS.length)])}
 }
-function paintWater(){$$('.drops svg').forEach((s,i)=>s.classList.toggle('on',i<S.water));const n=$('.stepper .note');if(n)n.textContent=S.water+'/8'}
+function paintWater(){$$('.drops svg').forEach((s,i)=>s.classList.toggle('on',i<S.water));const n=$('.stepper .note');if(n)n.textContent=S.water+'/8';checkAch()}
 let timer=null;
 function runEx(){clearInterval(timer);const st=stepsOf(routine(S.rid)),e=st[S.exi],total=secOf(e);let left=total;const arc=$('#arc'),cnt=$('#cnt');$('#stop').onclick=()=>{clearInterval(timer);go('train')};
  arc.style.transition='stroke-dashoffset 1s linear';
  timer=setInterval(()=>{left--;cnt.textContent=Math.max(left,0);arc.style.strokeDashoffset=415*(1-left/total);
-  if(left<=0){clearInterval(timer);if(S.exi<st.length-1){S.exi++;render()}else{S.streak++;const w=todayPlan();if(w)w.done=true;go('done')}}},1000)}
+  if(left<=0){clearInterval(timer);if(S.exi<st.length-1){S.exi++;render()}else{S.streak++;S.best=Math.max(S.best,S.streak);ensureLog();const w=todayPlan();if(w)w.done=true;S.log.push({rid:S.rid,min:routine(S.rid).min,when:'Hoy'});go('done');checkAch()}}},1000)}
 function render(){clearInterval(timer);app.innerHTML=(V[S.screen]||V.home)();afterRender()}
 window.__chanchi={S,go,setMood,render,get ok(){return ok},get mood(){return mood},get wx(){return wx}};
 render();

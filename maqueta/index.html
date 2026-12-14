@@ -701,6 +701,12 @@ function healthCard(){const L=[];
  return `<div class="card"><div class="eyebrow">Aviso de salud</div>${L.map(x=>`<p class="note" style="margin-top:6px">${esc(x)}</p>`).join('')}</div>`}
 function pendingYesterday(){const i=todayIdx()-1;if(i<0||!S.week)return null;const w=S.week[i],t=S.week[todayIdx()];return w&&w.rid&&!w.done&&t&&t.rid!==w.rid&&!t.done?w.rid:null}
 function doneExtra(){const L=[],st=weekStats();if((S.log||[]).length===1)L.push(FIRSTRUT);if(st.sess&&st.sd>=st.sess)L.push(rnd(WEEKDONE));return L.map(x=>`<div class="bubble" style="text-align:left">${esc(x)}</div>`).join('')}
+let sayDeck=[],lastSay='';
+function nextSay(){if(!sayDeck.length){const h=new Date().getHours(),g=GREET[h<6?'mad':h<12?'m':h<16?'d':h<20?'t':'n'],rn=(todayPlan()||{}).rid;
+  const pool=[...g,...TIPS,...FACTS,...NT.food,...NT.move.filter(x=>rn||!x.includes('{r}')).map(x=>x.replace('{r}',rn?routine(rn).n:'')),...NT.mood.filter(x=>S.streak>0||!x.includes('{N}')).map(x=>x.replace('{N}',S.streak))];
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  sayDeck=pool}
+ let x=sayDeck.pop();if(x===lastSay&&sayDeck.length)x=sayDeck.pop();lastSay=x;return x}
 function moodLine(){const h=new Date().getHours(),t=fmt(new Date()),L=S.log||[],ld=L.length?L[L.length-1].date:null,days=ld?Math.round((new Date(t)-new Date(ld))/864e5):0,y=new Date();y.setDate(y.getDate()-1);
  const doneToday=L.some(l=>l.date===t);
  if(ld&&days>=3)return rnd(BACK);
@@ -844,7 +850,7 @@ function baseMoodFor(){switch(S.screen){case'tour':return TOUR[S.tour].m;case'ob
 function afterRender(){
  $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
  const hero=$('#hero');S.baseMood=baseMoodFor();mood=S.baseMood;autoActive=false;autoWait=2+Math.random()*2;if(!AUTO_OK.includes(S.baseMood))wx=wtx=0;
- if(hero){mountPig(hero);clearInterval(S.tipTimer);if(S.screen==='home')S.tipTimer=setInterval(()=>{S.tipIdx++;const e=$('#say');if(e)e.textContent=TIPS[S.tipIdx%TIPS.length]},9000)}
+ if(hero){mountPig(hero);clearInterval(S.tipTimer);if(S.screen==='home')S.tipTimer=setInterval(()=>{const e=$('#say');if(e)e.textContent=nextSay()},10000)}
  if(S.screen==='tour'){$('#next').onclick=()=>{if(S.tour<TOUR.length-1){S.tour++;render()}else go('ob')};$('#skip').onclick=()=>go('ob')}
  if(S.screen==='ob'){const o=OB[S.ob];
   if(o.type==='text')$('#txt').oninput=e=>S.name=e.target.value;

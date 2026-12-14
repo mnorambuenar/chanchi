@@ -470,7 +470,7 @@ requestAnimationFrame(frame);
 /* =====================================================
    APP (misma lógica que la versión anterior, estilo nuevo)
    ===================================================== */
-const S={screen:'tour',tour:0,ob:0,name:'',goals:[],mins:'20 min',equip:[],diet:[],freq:'3',water:0,waterDay:'',streak:0,wg:'8',best:0,grace:1,log:[],seen:null,done:false,age:'',health:[],notif:{night:true,tips:true,facts:true},fired:{},wkey:'',cooked:false,week:null,ing:[],cat:'verduras',q:'',tipIdx:0,baseMood:'idle',rid:null,exi:0,demo:/[?&]demo/.test(location.search),filter:'todas',tipTimer:null,sug:0};
+const S={screen:'tour',tour:0,ob:0,name:'',goals:[],mins:'20 min',equip:[],diet:[],freq:'3',water:0,waterDay:'',streak:0,wg:'8',best:0,grace:1,log:[],seen:null,done:false,age:'',health:[],notif:{night:true,tips:true,facts:true},fired:{},wkey:'',cooked:false,week:null,ing:[],cat:'verduras',q:'',tipIdx:0,baseMood:'idle',rid:null,exi:0,demo:/[?&]demo/.test(location.search),filter:'todas',tipTimer:null,sug:0,menu:null,ctab:'week'};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],app=$('#app');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
@@ -692,7 +692,7 @@ const ring=(p,size=64)=>{const r=size/2-6,c=2*Math.PI*r;return `<svg width="${si
 
 
 /* ---- progreso y logros ---- */
-const KEY='chanchi.v1',SAVE=['done','name','goals','mins','equip','diet','age','health','freq','wg','water','waterDay','streak','best','grace','log','cooked','week','wkey','ing','notif','fired','sug','tipIdx'];
+const KEY='chanchi.v1',SAVE=['done','name','goals','mins','equip','diet','age','health','freq','wg','water','waterDay','streak','best','grace','log','cooked','week','wkey','ing','notif','fired','sug','tipIdx','menu'];
 function save(){try{const o={};SAVE.forEach(k=>o[k]=S[k]);o.seen=S.seen?[...S.seen]:null;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
 function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;SAVE.forEach(k=>{if(d[k]!==undefined&&d[k]!==null)S[k]=d[k]});S.notif=Object.assign({night:true,tips:true,facts:true},d.notif);['goals','equip','diet','health','ing','log'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});S.seen=Array.isArray(d.seen)?new Set(d.seen):null;if(S.done)S.screen='home'}catch(e){}}
 function recompute(){const set=new Set((S.log||[]).map(l=>l.date));let d=new Date(),n=0,used=0,pend=0;if(!set.has(fmt(d)))d.setDate(d.getDate()-1);
@@ -793,13 +793,14 @@ V.work=()=>{const r=routine(S.rid),st=stepsOf(r),e=st[S.exi],nx=st[S.exi+1];retu
  <div class="card" style="text-align:left"><div class="eyebrow">Cómo se hace</div>${howHtml(e)}<p class="note" style="margin-top:6px">Si algo te duele, para y descansa.</p></div>
  <p class="note">${nx?'Sigue: '+esc(nx.n):'¡Último ejercicio!'}</p><div class="row" style="justify-content:center"><button class="btn sec sm" id="stop">Salir</button></div></div>`};
 V.done=()=>`<div class="screen center" style="justify-content:center">${stage()}<h1>¡Bien hecho!</h1><div class="bubble" style="text-align:left">${esc(rnd(END))}</div>${doneCard()}${doneExtra()}<button class="btn" data-go="home">Volver</button></div>`;
-V.cook=()=>`<div class="screen"><div><div class="eyebrow">Cocina</div><h1>¿Qué tienes en casa?</h1></div>${stage('sm')}
- <input class="txt" id="q" placeholder="Busca un alimento (ej: choclo, jurel, té)" value="${esc(S.q)}">
+V.cook=()=>`<div class="screen"><div><div class="eyebrow">Cocina</div><h1>${S.ctab==='have'?'¿Qué tienes en casa?':'Tu semana de comidas'}</h1></div>${stage('sm')}
+ <div class="chips"><button class="chip ${S.ctab!=='have'?'on':''}" data-ct="week">📅 Mi semana</button><button class="chip ${S.ctab==='have'?'on':''}" data-ct="have">🥕 Con lo que tengo</button></div>
+ ${S.ctab!=='have'?'<div id="wk" style="display:flex;flex-direction:column;gap:12px"></div>':`<input class="txt" id="q" placeholder="Busca un alimento (ej: choclo, jurel, té)" value="${esc(S.q)}">
  <div class="hscroll" id="cats">${CAT.map(c=>`<button class="cat ${S.cat===c.id&&!S.q?'on':''}" data-c="${c.id}"><span>${c.e}</span>${c.l}</button>`).join('')}</div>
  <div class="chips" id="chips"></div>
  <div class="card"><div class="row"><b class="grow">Tu canasta <span id="cnt2" class="note"></span></b><button class="chip" id="basic" style="padding:6px 12px;font-size:12px">Lo de siempre</button><button class="chip" id="clear" style="padding:6px 12px;font-size:12px">Limpiar</button></div><div class="tray" id="tray" style="margin-top:8px"></div><div id="bal" class="chips" style="margin-top:10px"></div></div>
  <button class="btn" id="cookgo">¿Qué cocino?</button><div id="res" style="display:flex;flex-direction:column;gap:12px"></div>
- <p class="note">Las recetas son de ejemplo (26). La versión real usará IA y respetará tus restricciones.</p></div>${tabs()}`;
+ <p class="note">Las recetas son de ejemplo. La versión real usará IA y respetará tus restricciones.</p>`}</div>${tabs()}`;
 V.prog=()=>{checkAch();ensureLog();const st=weekStats(),n=ACH.filter(achDone).length,hist=S.log.slice().reverse().slice(0,6);
  return `<div class="screen"><div><div class="eyebrow">Tu avance</div><h1>Progreso</h1></div>${stage('xs')}
  <div class="bubble">${S.streak>=3?`¡${S.streak} días seguidos! Vas con todo.`:'Cada rutina suma, aunque sea poquito.'}</div>
@@ -860,6 +861,40 @@ function renderTray(){const t=$('#tray');if(!t)return;$('#cnt2').textContent=S.i
  t.querySelectorAll('[data-x]').forEach(c=>c.onclick=()=>toggleIng(c.dataset.x));
  const has=g=>S.ing.some(n=>g.includes(catOf(n)));const B=[['Verduras o fruta',['verduras','frutas']],['Proteína',['proteinas','legumbres']],['Cereal o pan',['cereales']],['Lácteo',['lacteos']]];
  $('#bal').innerHTML=B.map(([l,g])=>`<span class="mini ${has(g)?'ok':''}">${has(g)?'✓':'○'} ${l}</span>`).join('')}
+const RB=n=>REC.find(r=>r.n===n),SNACK=['Avena con fruta','Yogurt con fruta y nueces','Ensalada de frutas','Fruta al horno con canela','Galletas de agua con topping'],
+ LEG=['porotos','lentejas','garbanzos','arvejas','porotos negros','soya'],FISH=['merluza','reineta','salmón','jurel (lata)','atún (lata)','machas','choritos'],RED=['carne de vacuno','vienesas','longaniza','jamón'];
+const tagOf=r=>{const has=L=>r.need.some(g=>{const a=allowed(g);return a.length&&a.every(x=>L.includes(x))});return {leg:has(LEG),fish:has(FISH),red:has(RED)}};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const menuPool=()=>REC.filter(r=>r.k==='plato'&&!SNACK.includes(r.n)&&dietInfo(r)).map(r=>({r,t:tagOf(r)}));
+function genMenu(){const hist=((S.menu&&S.menu.hist)||[]).slice(-20),pool=menuPool(),rk=a=>a.map(o=>[o,(hist.includes(o.r.n)?1:0)+Math.random()]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]),sel=[];
+ const take=(f,n)=>{for(const o of rk(pool.filter(f))){if(n<=0)break;if(!sel.includes(o)){sel.push(o);n--}}};
+ take(o=>o.t.leg,2);take(o=>o.t.fish,2);
+ for(const o of rk(pool)){if(sel.length>=14)break;if(sel.includes(o)||(o.t.red&&sel.filter(x=>x.t.red).length>=2))continue;sel.push(o)}
+ for(let k=0;sel.length&&sel.length<14;k++)sel.push(sel[k%sel.length]);
+ shuf(sel);const d=[];for(let i=0;i<7;i++)d.push([sel[2*i].r.n,sel[2*i+1].r.n]);
+ S.menu={wk:dateOf(0),dk:S.diet.join(),d,chk:{},hist:hist.concat(sel.map(o=>o.r.n))}}
+function syncMenu(){const m=S.menu;if(!m||m.wk!==dateOf(0)||m.dk!==S.diet.join()||!m.d||m.d.flat().some(n=>!RB(n)))genMenu()}
+function swapMeal(d,sl){const m=S.menu,cur=m.d.flat(),pool=menuPool().filter(o=>!cur.includes(o.r.n)),old=tagOf(RB(m.d[d][sl])),redN=cur.filter(n=>tagOf(RB(n)).red).length;
+ const ok=pool.filter(o=>!(o.t.red&&redN>=2&&!old.red));const c=shuf(ok.length?ok:pool)[0];if(c)m.d[d][sl]=c.r.n;return !!c}
+function shopMap(){const mp=new Map();S.menu.d.flat().forEach(n=>{const r=RB(n);if(r)r.need.forEach(g=>{const a=allowed(g);if(a.length)mp.set(a[0],(mp.get(a[0])||0)+1)})});return mp}
+function drawWeek(){syncMenu();const el=$('#wk');if(!el)return;const m=S.menu,ti=todayIdx(),all=m.d.flat().map(n=>tagOf(RB(n))),nl=all.filter(t=>t.leg).length,nf=all.filter(t=>t.fish).length,canFish=menuPool().some(o=>o.t.fish);
+ const meal=(n,d,sl)=>{const r=RB(n),di=dietInfo(r)||{omit:[],notes:[]};return `<details class="ex"><summary><span class="mini big">${sl?'Cena':'Almuerzo'}</span><span class="grow">${r.e} ${esc(r.n)}</span><span class="note">${r.time} min</span></summary><p style="line-height:1.45;font-size:14px;margin:6px 0">${esc(r.steps)}</p>${di.omit.length?`<p class="note">⚠️ Omite: ${esc(di.omit.join(', '))} (por tu restricción).</p>`:''}<p class="note">💡 ${esc(r.tip)}</p>${di.notes.map(x=>`<p class="note" style="margin-top:4px">ℹ️ ${esc(x)}</p>`).join('')}<button class="chip" data-swap="${d}-${sl}" style="margin-top:8px;padding:6px 12px;font-size:12px">🔄 Cambiar</button></details>`};
+ el.innerHTML=`<div class="bubble">Armé tu semana mezclando legumbres, pescado y verduras, como recomiendan las guías chilenas. Si algo no te tinca, apreta «Cambiar».</div>
+ <div class="chips"><span class="mini ${nl>=2?'ok':'warn'}">🫘 ${nl} con legumbres</span>${canFish?`<span class="mini ${nf>=2?'ok':'warn'}">🐟 ${nf} con pescado</span>`:''}<span class="mini big">🥗 Suma fruta y verdura a diario</span></div>
+ ${m.d.map((x,i)=>`<div class="card" ${i===ti?'style="border:2px solid var(--green2)"':''}><div class="eyebrow">${DAYN[i]}${i===ti?' · hoy':''}</div>${meal(x[0],i,0)}${meal(x[1],i,1)}</div>`).join('')}
+ <div class="card"><div class="row"><b class="grow">🛒 Lista de compras</b></div><div id="shop" style="margin-top:8px"></div></div>
+ <button class="btn sec" id="newweek">🔄 Armar otra semana</button>
+ <p class="note">Ideas generales con las guías alimentarias de MINSAL: no reemplazan a tu médico ni a un nutricionista. No cuentan calorías ni porciones.</p>`;
+ $$('[data-swap]').forEach(b=>b.onclick=()=>{const [d,sl]=b.dataset.swap.split('-').map(Number);if(swapMeal(d,sl)){save();drawWeek();showToast({i:'🔄',t:'Listo, cambié esa comida.'})}else showToast({i:'🤷',t:'No tengo otra opción con tus restricciones.'})});
+ $('#newweek').onclick=()=>{genMenu();save();drawWeek()};drawShop()}
+function drawShop(){const el=$('#shop');if(!el)return;const mp=shopMap(),have=new Set(S.ing.map(norm)),m=S.menu,mine=[],out=[];
+ const chips=a=>`<div class="chips">${a.map(([k,n])=>`<button class="chip ${m.chk[k]?'on':''}" data-chk="${esc(k)}">${m.chk[k]?'✓ ':''}${esc(k)}${n>1?' ×'+n:''}</button>`).join('')}</div>`;
+ CAT.forEach(c=>{const it=[...mp].filter(([k])=>catOf(k)===c.id);if(!it.length)return;
+  it.filter(([k])=>have.has(norm(k))).forEach(([k])=>mine.push(k));const buy=it.filter(([k])=>!have.has(norm(k)));
+  if(buy.length)out.push(`<div class="eyebrow" style="margin:8px 0 4px">${c.e} ${c.l}</div>${chips(buy)}`)});
+ const other=[...mp].filter(([k])=>catOf(k)==='otros'&&!have.has(norm(k)));if(other.length)out.push(`<div class="eyebrow" style="margin:8px 0 4px">Otros</div>${chips(other)}`);
+ el.innerHTML=(out.join('')||'<p class="note">No te falta nada.</p>')+(mine.length?`<p class="note" style="margin-top:10px">Ya tienes en tu canasta: ${esc(mine.join(', '))}.</p>`:'')+'<p class="note" style="margin-top:6px">Toca para marcar lo que ya compraste. El número es cuántas comidas lo usan.</p>';
+ el.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>{const k=b.dataset.chk;m.chk[k]=!m.chk[k];save();drawShop()})}
 function showRecipes(){const {plates,drinks,loose}=recipesFor(),el=$('#res'),R=o=>{const r=o.r;return `<div class="card recipe"><div class="row"><h2 class="grow">${r.e} ${esc(r.n)}</h2><span class="mini">${r.time} min</span></div>
  <div class="chips" style="margin:8px 0"><span class="mini ${o.miss.length?'':'ok'}">${o.miss.length?'Usas '+o.hits+' de '+o.total+' básicos':'¡Tienes todo!'}</span>${o.miss.slice(0,3).map(m=>`<span class="mini warn">Falta: ${esc(m)}</span>`).join('')}</div>
  ${o.miss.length===1?`<p class="note" style="margin-top:6px">${esc(rnd(COOK_MISS).replace(/\{i\}/g,o.miss[0]))}</p>`:''}<p style="line-height:1.45;font-size:14px">${esc(r.steps)}</p>${o.di.omit.length?`<p class="note" style="margin-top:6px">⚠️ Omite: ${esc(o.di.omit.join(', '))} (por tu restricción).</p>`:''}<p class="note" style="margin-top:6px">💡 ${esc(r.tip)}</p>${o.di.notes.map(n=>`<p class="note" style="margin-top:4px">ℹ️ ${esc(n)}</p>`).join('')}</div>`};
@@ -894,12 +929,14 @@ function afterRender(){
   $$('[data-r]').forEach(c=>c.onclick=()=>{S.rid=c.dataset.r;render();$('.screen').scrollTo(0,0)})}
  if(S.screen==='work')runEx();
  if(S.screen==='cook'){
+  $$('[data-ct]').forEach(b=>b.onclick=()=>{S.ctab=b.dataset.ct;render()});
+  if(S.ctab!=='have')drawWeek();else{
   renderChips();renderTray();
   $('#q').oninput=e=>{S.q=e.target.value;renderChips();$$('.cat').forEach(x=>x.classList.toggle('on',!S.q&&x.dataset.c===S.cat))};
   $$('.cat').forEach(c=>c.onclick=()=>{S.cat=c.dataset.c;S.q='';$('#q').value='';renderChips();$$('.cat').forEach(x=>x.classList.toggle('on',x===c))});
   $('#basic').onclick=()=>{STAPLES.forEach(n=>{if(!S.ing.some(x=>norm(x)===norm(n)))S.ing.push(n)});renderChips();renderTray()};
   $('#clear').onclick=()=>{S.ing=[];renderChips();renderTray();$('#res').innerHTML=''};
-  $('#cookgo').onclick=showRecipes}
+  $('#cookgo').onclick=showRecipes}}
  if(S.screen==='alerts'){$$('[data-sw]').forEach(x=>x.onclick=()=>{const k=x.dataset.sw;S.notif[k]=!S.notif[k];save();scheduleNative();render()});
   $$('[data-fq]').forEach(x=>x.onclick=()=>{S.freq=x.dataset.fq;save();scheduleNative();render()});
   $('#sim').onclick=()=>fireNotif(dayNotifs()[Math.floor(Math.random()*dayNotifs().length)]);
@@ -925,7 +962,7 @@ setInterval(save,3000);addEventListener('pagehide',save);document.addEventListen
 setInterval(tickNotifs,20000);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 load();rollDay();recompute();refreshPerm().then(scheduleNative);
-window.__chanchi={S,go,recipesFor,CAT,setMood,render,get ok(){return ok},get mood(){return mood},get wx(){return wx}};
+window.__chanchi={S,go,genMenu,syncMenu,swapMeal,shopMap,recipesFor,CAT,setMood,render,get ok(){return ok},get mood(){return mood},get wx(){return wx}};
 render();
 </script>
 </body>

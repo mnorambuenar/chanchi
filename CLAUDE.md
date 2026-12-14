@@ -43,5 +43,6 @@ El archivo se lee de arriba abajo en este orden:
 - El `pagehide`/intervalo de 3 s vuelve a guardar `S`: si editas `localStorage` a mano con la página abierta, se sobrescribe. Cambia `S` directamente y recarga.
 - Avisos: en el navegador solo salen con la app abierta (`tickNotifs`, usa el service worker); en la app Android se programan 7 días con `@capacitor/local-notifications` (`NATIVE` detecta Capacitor). Con la app cerrada en PWA/iPhone haría falta un servidor de push, que no existe.
 - `sw.js` es red-primero con `cache: 'no-cache'` para que las actualizaciones lleguen de inmediato; sube `CACHE` si cambias la lista de precarga.
+- Cocina tiene dos pestañas (`S.ctab`): **Mi semana** (`genMenu`/`syncMenu`/`drawWeek`: 7 días x almuerzo y cena, se regenera cada lunes o al cambiar la dieta; cuotas de 2 legumbres y 2 pescados, máx. 2 carnes rojas/embutidos; `swapMeal` cambia una comida; `shopMap`/`drawShop` arman la lista de compras) y **Con lo que tengo** (`recipesFor`/`showRecipes`).
 - Restricciones de salud (`impactSens`) quitan de `eligible()` las rutinas con saltos; hay avisos de "no reemplaza a un médico" que deben mantenerse.
 - Commits: identidad local del repo, y terminan con `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. El repo `mnorambuenar/chanchi` es público.

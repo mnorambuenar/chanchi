@@ -234,12 +234,19 @@ try{
  if(!pig)pig=buildPig();scene.add(pig.root);pig.root.traverse(o=>{if(o.isMesh&&!o.material.map){o.castShadow=true;o.receiveShadow=true}});
 }catch(e){ok=false;console.warn('WebGL no disponible',e)}
 
+let fitW=0,fitH=0;
+function fitSize(force){
+ if(!slot)return;const w=Math.max(120,slot.clientWidth),h=Math.max(120,slot.clientHeight);
+ if(!force&&w===fitW&&h===fitH)return;fitW=w;fitH=h;
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h,false);
+ camera.aspect=w/h;camera.position.z=Math.max(12.4,6.4/(2*Math.tan(THREE.MathUtils.degToRad(14))*camera.aspect));
+ camera.lookAt(0,-.2,0);camera.updateProjectionMatrix();
+}
 function setCaption(txt){if(!slot)return;let c=slot.querySelector('.caption');if(!c){c=document.createElement('div');c.className='caption';slot.appendChild(c)}c.textContent=txt;c.classList.toggle('on',!!txt)}
 function mountPig(el){
  slot=el;curSay='';if(!ok){el.innerHTML='<div class="fallback">🐷</div>';return}
  el.appendChild(renderer.domElement);
- const r=el.getBoundingClientRect();const w=Math.max(120,r.width),h=Math.max(120,r.height);
- renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+ fitSize(true);
  pig.yoga.visible=['train','work'].includes(S.screen);
 }
 addEventListener('pointermove',e=>{if(!slot)return;const r=slot.getBoundingClientRect();ptr.tx=Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/(innerWidth*.45)));ptr.ty=Math.max(-1,Math.min(1,(e.clientY-(r.top+r.height/3))/(innerHeight*.45)))});
@@ -299,6 +306,7 @@ function setMood(m,ms){autoActive=false;mood=m;clearTimeout(moodTimer);if(ms)moo
 function frame(now){
  requestAnimationFrame(frame);
  if(!ok||!slot||!slot.isConnected)return;
+ fitSize();
  const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
  if(mood!==lastMood){lastMood=mood;mstart=t}
  if(AUTO_OK.includes(S.baseMood)){

@@ -598,6 +598,7 @@ const STAPLES=['arroz','huevos','cebolla','aceite','sal','marraqueta','tomate'];
 
 /* ---- recetas (G = grupos de alternativas) ---- */
 const G=(...a)=>a;
+const FRD=['manzana','plátano','naranja','pera','uva','frutilla','durazno','sandía','melón','kiwi','mandarina','piña','arándanos','ciruela','cerezas'],VG=['tomate','cebolla','zanahoria','zapallo','zapallo italiano','papa','choclo','pimentón','espinaca','brócoli','coliflor','acelga','apio','pepino','repollo','berenjena','champiñones'];
 const REC=[
  {n:'Porotos con riendas',e:'🫘',k:'plato',time:40,need:G(['porotos'],['zapallo'],['cebolla']),opt:G(['fideos'],['ajo'],['comino'],['choclo']),steps:'Cocina los porotos con zapallo en trozos y un sofrito de cebolla y ajo. Agrega fideos al final y comino al gusto.',tip:'Legumbres 2 veces por semana: lo recomiendan las Guías Alimentarias.'},
  {n:'Tortilla de verduras',e:'🍳',k:'plato',time:15,need:G(['huevos'],['cebolla','zapallo italiano','espinaca','zanahoria','pimentón']),opt:G(['tomate'],['queso']),steps:'Saltea las verduras picadas, agrega los huevos batidos y cocina tapado a fuego bajo unos 8 minutos.',tip:'Llena el plato de color: cuantas más verduras, mejor.'},
@@ -627,9 +628,25 @@ const REC=[
  {n:'Café con leche',e:'☕',k:'bebida',time:5,need:G(['café'],['leche','leche vegetal']),opt:G(['canela'],['cacao'],['miel']),steps:'Café recién hecho con leche tibia. Sin azúcar o con un poquito de miel.',tip:'Si le agregas azúcar, que sea poquita.'},
  {n:'Té con leche',e:'🍵',k:'bebida',time:5,need:G(['té'],['leche','leche vegetal']),opt:G(['miel'],['canela']),steps:'Té fuerte con un chorrito de leche tibia.',tip:'Una once clásica: acompáñala con una fruta.'},
  {n:'Jugo natural rendidor',e:'🍹',k:'bebida',time:3,need:G(['jugo natural'],['agua con gas','agua']),opt:G(['limón']),steps:'Mitad jugo natural y mitad agua (con gas si tienes), con hielo.',tip:'Rinde más y lleva menos azúcar que un refresco.'},
- {n:'Caldo reconfortante con huevo',e:'🍲',k:'plato',time:20,need:G(['caldo'],['zanahoria','zapallo','papa','cebolla','apio'],['huevos']),opt:G(['cilantro'],['arroz'],['fideos']),steps:'Calienta el caldo con las verduras picadas hasta que se ablanden y agrega un huevo batido al final, revolviendo.',tip:'Ideal para un día de frío.'}
+ {n:'Caldo reconfortante con huevo',e:'🍲',k:'plato',time:20,need:G(['caldo'],['zanahoria','zapallo','papa','cebolla','apio'],['huevos']),opt:G(['cilantro'],['arroz'],['fideos']),steps:'Calienta el caldo con las verduras picadas hasta que se ablanden y agrega un huevo batido al final, revolviendo.',tip:'Ideal para un día de frío.'},
+ {n:'Licuado de frutas',e:'🥤',k:'bebida',time:5,need:G(FRD),opt:G(['limón'],['menta']),steps:'Licúa la fruta con agua fría y hielo. Cuela si prefieres. Sin azúcar agregada.',tip:'Mejor la fruta entera, pero si es jugo, que sea natural.'},
+ {n:'Ensalada de frutas',e:'🍓',k:'plato',time:10,need:G(FRD),opt:G(['limón'],['yogurt'],['avena']),steps:'Pica la fruta, agrega unas gotas de limón o naranja y sirve fría.',tip:'Para la colación o el postre, sin azúcar agregada.'},
+ {n:'Fruta al horno con canela',e:'🍎',k:'plato',time:20,need:G(['manzana','pera','plátano','durazno','ciruela']),opt:G(['canela'],['avena'],['nueces']),steps:'Corta la fruta, espolvorea canela y hornea 15 minutos a 180 °C.',tip:'Un postre calentito, sin azúcar agregada.'},
+ {n:'Ensalada fresca',e:'🥗',k:'plato',time:10,need:G(['lechuga','repollo','espinaca','acelga'],['tomate','zanahoria','pepino','palta','betarraga','pimentón']),opt:G(['limón'],['cilantro','perejil'],['huevos']),steps:'Mezcla las hojas con las verduras picadas, limón, un chorrito de aceite y sal.',tip:'Agrega una legumbre o un huevo y es plato completo.'},
+ {n:'Ensalada de repollo y zanahoria',e:'🥬',k:'plato',time:10,need:G(['repollo']),opt:G(['zanahoria'],['limón'],['perejil','cilantro']),steps:'Repollo en tiras finas con zanahoria rallada, limón, sal y perejil.',tip:'Crujiente, barata y dura varios días en el refri.'},
+ {n:'Ensalada de betarraga',e:'🟣',k:'plato',time:15,need:G(['betarraga']),opt:G(['cebolla'],['limón'],['cilantro','perejil']),steps:'Betarraga cocida en cubos, con cebolla en pluma, limón, sal y perejil o cilantro.',tip:'Se cuece una vez y rinde para varias ensaladas.'},
+ {n:'Verduras al horno',e:'🍆',k:'plato',time:30,need:G(['brócoli','coliflor','berenjena','zapallo','zanahoria','pimentón','zapallo italiano','papa','choclo']),opt:G(['ajo'],['orégano'],['aceite']),steps:'Corta las verduras, ponles un chorrito de aceite, sal y orégano, y hornea 25 minutos a 200 °C.',tip:'Con un huevo o una legumbre al lado queda un plato completo.'},
+ {n:'Vienesas o longaniza con ensalada',e:'🌭',k:'plato',time:20,need:G(['longaniza','vienesas'],['tomate','cebolla','lechuga','palta','repollo']),opt:G(['papa'],['limón']),steps:'Cocina los embutidos a la plancha o al horno y acompaña con una ensalada grande.',tip:'Los embutidos son salados y grasos: mejor de vez en cuando y con harta verdura.'},
+ {n:'Tofu salteado con verduras',e:'⬜',k:'plato',time:20,need:G(['tofu'],VG),opt:G(['ajo'],['arroz'],['limón']),steps:'Dora el tofu en cubos y agrega las verduras picadas hasta que estén tiernas.',tip:'Proteína sin carne que toma el sabor de lo que le pongas.'},
+ {n:'Machas o choritos al limón',e:'🦪',k:'plato',time:15,need:G(['machas','choritos']),opt:G(['limón'],['ajo'],['cilantro'],['queso']),steps:'Cuécelos al vapor hasta que se abran y sírvelos con limón, ajo y cilantro.',tip:'Cómpralos en lugares autorizados y cocínalos bien.'},
+ {n:'Porotos negros con arroz',e:'🫘',k:'plato',time:30,need:G(['porotos negros','porotos'],['arroz']),opt:G(['cebolla'],['comino'],['ají']),steps:'Porotos cocidos con sofrito de cebolla y comino, servidos sobre arroz.',tip:'Legumbres con cereal: proteína completa y barata.'},
+ {n:'Guiso de soya con verduras',e:'🫘',k:'plato',time:25,need:G(['soya'],VG),opt:G(['ajo'],['comino'],['tomate']),steps:'Hidrata la soya, saltéala con cebolla y las verduras picadas y deja cocer unos minutos.',tip:'Proteína vegetal que rinde harto.'},
+ {n:'Quinoa o cuscús con verduras',e:'🌾',k:'plato',time:20,need:G(['quinoa','cuscús','sémola'],VG),opt:G(['limón'],['palta'],['huevos']),steps:'Cuece el cereal y mézclalo con las verduras salteadas. Termina con limón.',tip:'Se puede comer tibio o frío.'},
+ {n:'Tortillas de harina a la plancha',e:'🫓',k:'plato',time:20,need:G(['harina'],['agua','leche']),opt:G(['mantequilla'],['sal']),steps:'Mezcla harina, agua y una pizca de sal, estira y cocina en sartén seca por ambos lados.',tip:'Para acompañar pebre, una sopa o un guiso.'},
+ {n:'Galletas de agua con topping',e:'🍘',k:'plato',time:5,need:G(['galletas de agua'],['palta','tomate','huevos','atún (lata)','queso','quesillo']),opt:G(['limón'],['cebolla']),steps:'Pon encima palta pisada, tomate en rodajas o lo que tengas a mano.',tip:'Colación rápida; mejor con algo fresco encima.'},
+ {n:'Puré de papas',e:'🥔',k:'plato',time:25,need:G(['papa']),opt:G(['leche'],['mantequilla'],['crema']),steps:'Cuece las papas, aplástalas con un chorrito de leche y un poco de mantequilla.',tip:'Con una ensalada y un huevo es un plato completo.'}
 ];
-const DR={'Vegetariano':/pollo|carne|pavo|atún|jurel|merluza|reineta|salmón|jamón|vienesa|longaniza|machas|choritos/i,
+const DR={'Vegetariano':/\bpollo|carne|pavo|atún|jurel|merluza|reineta|salmón|jamón|vienesa|longaniza|machas|choritos/i,
  'Sin gluten':/\bpan\b|pan de|marraqueta|fideos|tortilla|avena|harina|tallarines|galleta/i,
  'Sin lactosa':/leche(?! vegetal)|queso|quesillo|yogurt|crema|mantequilla/i,
  'Alergia a frutos secos':/nuez|nueces|almendra|maní|pistacho|avellana|castaña/i};
@@ -647,8 +664,11 @@ function dietInfo(r){if(r.need.some(g=>!allowed(g).length))return null;
  return {omit,notes}}
 function recipesFor(){const have=new Set(S.ing.map(norm));
  const m=(g)=>allowed(g).some(a=>have.has(norm(a)));
- const out=REC.map(r=>{const di=dietInfo(r);if(!di)return null;const hits=r.need.filter(m).length,miss=r.need.filter(g=>!m(g)).map(g=>allowed(g)[0]),opts=(r.opt||[]).filter(m).length;return {r,hits,total:r.need.length,miss,sc:hits/r.need.length+opts*.05,di}}).filter(o=>o&&o.hits>=Math.min(2,o.total)&&o.hits/o.total>=.5).sort((a,b)=>b.sc-a.sc);
- return {plates:out.filter(o=>o.r.k==='plato').slice(0,3),drinks:out.filter(o=>o.r.k==='bebida').slice(0,1)}}
+ const all=REC.map(r=>{const di=dietInfo(r);if(!di)return null;const hits=r.need.filter(m).length,miss=r.need.filter(g=>!m(g)).map(g=>allowed(g)[0]),opts=(r.opt||[]).filter(m).length;return {r,hits,total:r.need.length,miss,sc:hits/r.need.length+opts*.05,di}}).filter(Boolean);
+ const strict=o=>o.hits>=Math.min(2,o.total)&&o.hits/o.total>=.5,ord=(a,b)=>b.sc-a.sc,st=all.filter(strict).sort(ord),rx=all.filter(o=>!strict(o)&&o.hits>=1).sort(ord);
+ const pick=(k,n)=>{const a=st.filter(o=>o.r.k===k).slice(0,n),b=rx.filter(o=>o.r.k===k);return {list:a.concat(b.slice(0,n-a.length)),loose:!a.length&&b.length>0}};
+ const P=pick('plato',3),D=pick('bebida',1);
+ return {plates:P.list,drinks:D.list,loose:P.loose}}
 
 /* ---------- utilidades de UI ---------- */
 const stage=(cls='')=>`<div class="stage ${cls}" id="hero"></div>`;
@@ -840,16 +860,16 @@ function renderTray(){const t=$('#tray');if(!t)return;$('#cnt2').textContent=S.i
  t.querySelectorAll('[data-x]').forEach(c=>c.onclick=()=>toggleIng(c.dataset.x));
  const has=g=>S.ing.some(n=>g.includes(catOf(n)));const B=[['Verduras o fruta',['verduras','frutas']],['Proteína',['proteinas','legumbres']],['Cereal o pan',['cereales']],['Lácteo',['lacteos']]];
  $('#bal').innerHTML=B.map(([l,g])=>`<span class="mini ${has(g)?'ok':''}">${has(g)?'✓':'○'} ${l}</span>`).join('')}
-function showRecipes(){const {plates,drinks}=recipesFor(),el=$('#res'),R=o=>{const r=o.r;return `<div class="card recipe"><div class="row"><h2 class="grow">${r.e} ${esc(r.n)}</h2><span class="mini">${r.time} min</span></div>
+function showRecipes(){const {plates,drinks,loose}=recipesFor(),el=$('#res'),R=o=>{const r=o.r;return `<div class="card recipe"><div class="row"><h2 class="grow">${r.e} ${esc(r.n)}</h2><span class="mini">${r.time} min</span></div>
  <div class="chips" style="margin:8px 0"><span class="mini ${o.miss.length?'':'ok'}">${o.miss.length?'Usas '+o.hits+' de '+o.total+' básicos':'¡Tienes todo!'}</span>${o.miss.slice(0,3).map(m=>`<span class="mini warn">Falta: ${esc(m)}</span>`).join('')}</div>
  ${o.miss.length===1?`<p class="note" style="margin-top:6px">${esc(rnd(COOK_MISS).replace(/\{i\}/g,o.miss[0]))}</p>`:''}<p style="line-height:1.45;font-size:14px">${esc(r.steps)}</p>${o.di.omit.length?`<p class="note" style="margin-top:6px">⚠️ Omite: ${esc(o.di.omit.join(', '))} (por tu restricción).</p>`:''}<p class="note" style="margin-top:6px">💡 ${esc(r.tip)}</p>${o.di.notes.map(n=>`<p class="note" style="margin-top:4px">ℹ️ ${esc(n)}</p>`).join('')}</div>`};
  if(!S.ing.length){el.innerHTML='<div class="bubble">Marca al menos un alimento.</div>';return}
  const hasP=S.ing.some(n=>['proteinas','legumbres'].includes(catOf(n))),hasV=S.ing.some(n=>['verduras','frutas'].includes(catOf(n)));
  setMood('cook');el.innerHTML='<div class="bubble">'+esc(rnd(COOK_THINK))+'</div>';const dn=S.diet.filter(d=>d!=='Ninguna'),flt=dn.length?`<div class="chips"><span class="note">Filtrando para:</span>${dn.map(d=>`<span class="mini big">${esc(d)}</span>`).join('')}</div>`:'',disc='<p class="note">Ideas generales: no reemplazan a tu médico ni a un nutricionista. Revisa siempre las etiquetas.</p>';
  setTimeout(()=>{setMood('cheer',1500);if(plates.length||drinks.length){const first=!S.cooked;S.cooked=true;checkAch();if(first)setTimeout(()=>showToast({i:'🍳',t:FIRSTREC}),4800)}
-  const onlyAcc=S.ing.every(n=>['liquidos','despensa'].includes(catOf(n))),sug=S.ing.some(n=>['bebida','jugo de caja'].includes(norm(n)))?'<div class="bubble">Las bebidas y los jugos de caja traen harta azúcar. Mejor agua, té o fruta entera: las guías chilenas recomiendan evitar los jugos y las bebidas azucaradas.</div>':'';
+  const onlyAcc=S.ing.every(n=>['liquidos','despensa'].includes(catOf(n))||['cilantro','perejil'].includes(norm(n))),sug=S.ing.some(n=>['bebida','jugo de caja'].includes(norm(n)))?'<div class="bubble">Las bebidas y los jugos de caja traen harta azúcar. Mejor agua, té o fruta entera: las guías chilenas recomiendan evitar los jugos y las bebidas azucaradas.</div>':'';
   const noPlate=drinks.length?'Con eso no sale un plato, pero sí algo para tomar. Suma una verdura, una proteína o un cereal si quieres cocinar.':onlyAcc?'Eso es para tomar o para darle sabor, no alcanza para un plato. Suma una verdura, una proteína o un cereal.':(Math.random()<.5?'Con eso no se me ocurre un plato'+(dn.length?' que sirva con tus restricciones':'')+'. Agrega una verdura, una proteína o un cereal.':COOK_NONE[0]);
-  el.innerHTML=flt+sug+(plates.length?`<div class="bubble">${esc(rnd(COOK_OK))}</div>`+plates.map(R).join(''):'<div class="bubble">'+noPlate+'</div>')+(drinks.length?`<div class="eyebrow">Para tomar</div>${drinks.map(R).join('')}`:'')+(plates.length&&(!hasP||!hasV)?`<div class="bubble">Para un plato más equilibrado te falta ${!hasV?'una verdura o fruta':'una proteína o legumbre'}.</div>`:'')+(plates.length&&hasP&&hasV?`<div class="bubble">${esc(COOK_FULL)}</div>`:'')+disc},1400)}
+  el.innerHTML=flt+sug+(plates.length?`<div class="bubble">${loose?'Solo con eso no alcanza para algo completo, pero mira estas ideas: te faltan un par de ingredientes.':esc(rnd(COOK_OK))}</div>`+plates.map(R).join(''):'<div class="bubble">'+noPlate+'</div>')+(drinks.length?`<div class="eyebrow">Para tomar</div>${drinks.map(R).join('')}`:'')+(plates.length&&(!hasP||!hasV)?`<div class="bubble">Para un plato más equilibrado te falta ${!hasV?'una verdura o fruta':'una proteína o legumbre'}.</div>`:'')+(plates.length&&hasP&&hasV?`<div class="bubble">${esc(COOK_FULL)}</div>`:'')+disc},1400)}
 
 /* ---------- eventos ---------- */
 function baseMoodFor(){switch(S.screen){case'tour':return TOUR[S.tour].m;case'ob':return OB[S.ob].key==='name'?'hello':'oh';case'plan':case'done':return'cheer';case'work':return stepsOf(routine(S.rid))[S.exi].mood;case'cook':return'oh';default:return'idle'}}
@@ -905,7 +925,7 @@ setInterval(save,3000);addEventListener('pagehide',save);document.addEventListen
 setInterval(tickNotifs,20000);
 if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 load();rollDay();recompute();refreshPerm().then(scheduleNative);
-window.__chanchi={S,go,setMood,render,get ok(){return ok},get mood(){return mood},get wx(){return wx}};
+window.__chanchi={S,go,recipesFor,CAT,setMood,render,get ok(){return ok},get mood(){return mood},get wx(){return wx}};
 render();
 </script>
 </body>

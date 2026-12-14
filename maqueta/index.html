@@ -744,22 +744,31 @@ V.prog=()=>{checkAch();ensureLog();const st=weekStats(),n=ACH.filter(achDone).le
  <div class="row"><h2 class="grow">Logros</h2><span class="mini big">${n} de ${ACH.length}</span></div>
  <div class="achs">${ACH.map(a=>{const ok=achDone(a),v=Math.min(a.v(),a.m()),m=a.m();return `<div class="ach ${ok?'on':''}"><div class="medal">${a.e}</div><b>${a.n}</b><span>${ok?'¡Conseguido!':a.d}</span>${ok?'':`<div class="bar"><i style="width:${v/m*100}%"></i></div><em>${v}/${m}</em>`}</div>`}).join('')}</div>
  <div class="card"><div class="eyebrow">Últimas sesiones</div>${hist.length?hist.map(l=>`<div class="row" style="padding:8px 0;border-top:1px solid rgba(36,50,42,.07)"><span class="grow">${esc(routine(l.rid).n)}</span><span class="note">${l.min} min · ${whenLbl(l.date)}</span></div>`).join(''):'<p class="note" style="margin-top:6px">Aún no hay sesiones. ¡Parte con una corta!</p>'}</div></div>${tabs()}`};
-const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent),STANDALONE=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent),NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),STANDALONE=NATIVE||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let nativePerm='default';const LN=()=>Capacitor.Plugins.LocalNotifications;
 let installEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(S.screen==='alerts')render()});
-const permState=()=>'Notification' in window?Notification.permission:'no';
+const permState=()=>NATIVE?nativePerm:'Notification' in window?Notification.permission:'no';
+async function refreshPerm(){if(!NATIVE)return;try{const r=await LN().checkPermissions();nativePerm=r.display==='granted'?'granted':r.display==='denied'?'denied':'default'}catch(e){}}
 const permText=()=>({no:'Tu navegador no permite avisos.',default:'Desactivados.',granted:'Activados ✅',denied:'Bloqueados: actívalos en los ajustes del navegador.'}[permState()]);
 const WATERMSG=['¡Hora de una aguita! Un vaso y seguimos.','Un vasito de agua y seguimos, po.','Tu cuerpo te lo agradece: ¡a tomar agua!'];
-function dayNotifs(){const T={2:['10:30','19:00'],3:['09:30','13:00','19:00'],5:['08:30','11:00','13:30','17:00','20:00']}[S.freq]||['09:30','13:00','19:00'],dn=new Date().getDate(),o=[];
+function dayNotifs(off=0){const T={2:['10:30','19:00'],3:['09:30','13:00','19:00'],5:['08:30','11:00','13:30','17:00','20:00']}[S.freq]||['09:30','13:00','19:00'],dn=new Date().getDate()+off,o=[];
  T.forEach((h,i)=>{const k=i%3;if(k===1&&S.notif.tips)o.push({h,i:'💡',t:TIPS[(dn+i)%TIPS.length]});else if(k===2&&S.notif.facts)o.push({h,i:'✨',t:FACTS[(dn+i)%FACTS.length]});else o.push({h,i:'💧',t:WATERMSG[(dn+i)%WATERMSG.length]})});
  if(!S.notif.night){o.unshift({h:'07:45',i:'☀️',t:'¡Buen día! ¿Estiramos un poquito antes de partir?'});o.push({h:'22:15',i:'🌙',t:'Un estirón suave y a dormir. ¡Buenas noches!'})}
  return o}
-async function fireNotif(n){if(permState()==='granted'){try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration(),op={body:n.t,icon:'icon-192.png',tag:'chanchi-'+n.h};if(reg){await reg.showNotification('Chanchi '+n.i,op);return}new Notification('Chanchi '+n.i,op);return}catch(e){}}showToast(n)}
-function tickNotifs(){if(!S.done)return;const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+async function scheduleNative(){if(!NATIVE||!S.done||nativePerm!=='granted')return;
+ try{const ln=LN();await ln.createChannel({id:'avisos',name:'Avisos de Chanchi',description:'Recordatorios de agua, consejos y datos',importance:4,visibility:1,vibration:true});
+  const pend=await ln.getPending();if(pend.notifications.length)await ln.cancel({notifications:pend.notifications.map(x=>({id:x.id}))});
+  const now=Date.now(),list=[];
+  for(let off=0;off<7;off++)dayNotifs(off).forEach((n,i)=>{const [h,m]=n.h.split(':').map(Number),at=new Date();at.setDate(at.getDate()+off);at.setHours(h,m,0,0);if(at.getTime()>now)list.push({id:off*100+i+1,title:'Chanchi',body:n.i+' '+n.t,schedule:{at,allowWhileIdle:true},channelId:'avisos',smallIcon:'ic_stat_chanchi'})});
+  if(list.length)await ln.schedule({notifications:list})}catch(e){}}
+async function fireNotif(n){if(NATIVE){if(permState()==='granted'){try{await LN().schedule({notifications:[{id:9000,title:'Chanchi',body:n.i+' '+n.t,schedule:{at:new Date(Date.now()+1500)},channelId:'avisos',smallIcon:'ic_stat_chanchi'}]});return}catch(e){}}showToast(n);return}
+ if(permState()==='granted'){try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration(),op={body:n.t,icon:'icon-192.png',tag:'chanchi-'+n.h};if(reg){await reg.showNotification('Chanchi '+n.i,op);return}new Notification('Chanchi '+n.i,op);return}catch(e){}}showToast(n)}
+function tickNotifs(){if(!S.done||NATIVE)return;const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
  dayNotifs().forEach(n=>{if(n.h===hm&&!S.fired[n.h]){S.fired[n.h]=1;fireNotif(n)}})}
 const swRow=(k,l)=>`<div class="card"><div class="row"><span class="grow">${l}</span><div class="sw ${S.notif[k]?'on':''}" data-sw="${k}"></div></div></div>`;
 V.alerts=()=>`<div class="screen"><div><div class="eyebrow">Avisos</div><h1>Chanchi te avisa</h1></div>${stage('sm')}
  <div class="card"><div class="row"><div class="grow"><b>Avisos del teléfono</b><br><span class="note" id="pst">${permText()}</span></div>${permState()==='default'?'<button class="btn sm" id="perm">Activar</button>':''}</div>
-  <p class="note" style="margin-top:8px">Por ahora los avisos llegan mientras la app esté abierta. Para recibirlos con la app cerrada hace falta un servidor: es el siguiente paso.</p>${IOS&&!STANDALONE?'<p class="note" style="margin-top:6px">En iPhone los avisos solo funcionan con la app instalada en la pantalla de inicio (iOS 16.4 o más).</p>':''}</div>
+  <p class="note" style="margin-top:8px">${NATIVE?'Los avisos quedan programados en tu teléfono (los próximos 7 días) y llegan aunque la app esté cerrada.':'Por ahora los avisos llegan mientras la app esté abierta. Para recibirlos con la app cerrada hace falta un servidor: es el siguiente paso.'}</p>${IOS&&!STANDALONE?'<p class="note" style="margin-top:6px">En iPhone los avisos solo funcionan con la app instalada en la pantalla de inicio (iOS 16.4 o más).</p>':''}</div>
  <div class="card"><div class="eyebrow">¿Cuántos avisos al día?</div><div class="chips" style="margin-top:8px">${['2','3','5'].map(v=>`<button class="chip ${S.freq===v?'on':''}" data-fq="${v}">${v} al día</button>`).join('')}</div></div>
  ${swRow('night','Silencio de noche (22:00–08:00)')}${swRow('tips','Consejos de salud')}${swRow('facts','Datos interesantes')}
  <div class="card"><div class="eyebrow">Así será tu día</div>${dayNotifs().map(n=>`<div class="row" style="margin-top:10px;align-items:flex-start"><b style="min-width:42px;color:var(--soft)">${n.h}</b><span>${n.i} ${esc(n.t)}</span></div>`).join('')}</div>
@@ -819,10 +828,10 @@ function afterRender(){
   $('#basic').onclick=()=>{STAPLES.forEach(n=>{if(!S.ing.some(x=>norm(x)===norm(n)))S.ing.push(n)});renderChips();renderTray()};
   $('#clear').onclick=()=>{S.ing=[];renderChips();renderTray();$('#res').innerHTML=''};
   $('#cookgo').onclick=showRecipes}
- if(S.screen==='alerts'){$$('[data-sw]').forEach(x=>x.onclick=()=>{const k=x.dataset.sw;S.notif[k]=!S.notif[k];save();render()});
-  $$('[data-fq]').forEach(x=>x.onclick=()=>{S.freq=x.dataset.fq;save();render()});
+ if(S.screen==='alerts'){$$('[data-sw]').forEach(x=>x.onclick=()=>{const k=x.dataset.sw;S.notif[k]=!S.notif[k];save();scheduleNative();render()});
+  $$('[data-fq]').forEach(x=>x.onclick=()=>{S.freq=x.dataset.fq;save();scheduleNative();render()});
   $('#sim').onclick=()=>fireNotif(dayNotifs()[Math.floor(Math.random()*dayNotifs().length)]);
-  const pm=$('#perm');if(pm)pm.onclick=async()=>{try{await Notification.requestPermission()}catch(e){}render()};
+  const pm=$('#perm');if(pm)pm.onclick=async()=>{try{if(NATIVE){await LN().requestPermissions();await refreshPerm();await scheduleNative()}else await Notification.requestPermission()}catch(e){}render()};
   const ins=$('#install');if(ins)ins.onclick=async()=>{installEv.prompt();await installEv.userChoice;installEv=null;render()};
   $('#reset').onclick=()=>{if(confirm('Se borrarán tu plan, tu racha y tu historial en este teléfono. ¿Seguro?')){localStorage.removeItem(KEY);location.reload()}}}
  if(S.screen==='plan'){$$('[data-chg]').forEach(b=>b.onclick=()=>{const i=+b.dataset.chg,ids=[null,...ranked().map(r=>r.id)],w=S.week[i],c=ids.indexOf(w.rid);w.rid=ids[(c+1)%ids.length];save();render()});$('#replan').onclick=()=>{genPlan();save();render()}}
@@ -841,8 +850,8 @@ function runEx(){clearInterval(timer);const st=stepsOf(routine(S.rid)),e=st[S.ex
 function render(){clearInterval(timer);rollDay();save();if(S.screen!=='work'){workEff=0;workPush=0;workSay=''}app.innerHTML=(V[S.screen]||V.home)();afterRender()}
 setInterval(save,3000);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 setInterval(tickNotifs,20000);
-if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
-load();rollDay();recompute();
+if(!NATIVE&&'serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+load();rollDay();recompute();refreshPerm().then(scheduleNative);
 window.__chanchi={S,go,setMood,render,get ok(){return ok},get mood(){return mood},get wx(){return wx}};
 render();
 </script>

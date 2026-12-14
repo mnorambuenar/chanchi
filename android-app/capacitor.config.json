@@ -2,8 +2,17 @@
   "appId": "io.github.mnorambuenar.chanchi",
   "appName": "Chanchi",
   "webDir": "www",
-  "android": { "backgroundColor": "#dfe5da" },
+  "android": {
+    "backgroundColor": "#dfe5da"
+  },
   "plugins": {
-    "LocalNotifications": { "smallIcon": "ic_stat_chanchi", "iconColor": "#3f7d6f" }
+    "LocalNotifications": {
+      "smallIcon": "ic_stat_chanchi",
+      "iconColor": "#3f7d6f"
+    }
+  },
+  "server": {
+    "url": "https://mnorambuenar.github.io/chanchi/maqueta/",
+    "cleartext": false
   }
 }

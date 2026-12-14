@@ -850,7 +850,7 @@ function runEx(){clearInterval(timer);const st=stepsOf(routine(S.rid)),e=st[S.ex
 function render(){clearInterval(timer);rollDay();save();if(S.screen!=='work'){workEff=0;workPush=0;workSay=''}app.innerHTML=(V[S.screen]||V.home)();afterRender()}
 setInterval(save,3000);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 setInterval(tickNotifs,20000);
-if(!NATIVE&&'serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
 load();rollDay();recompute();refreshPerm().then(scheduleNative);
 window.__chanchi={S,go,setMood,render,get ok(){return ok},get mood(){return mood},get wx(){return wx}};
 render();

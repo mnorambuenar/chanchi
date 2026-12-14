@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chanchi — maqueta</title>
+<style>
+:root{--bg1:#d9f2c9;--bg2:#b6e3a0;--ink:#2b3a2e;--card:#ffffffd9;--pink:#f29cb0;--teal:#3fa7a0;--accent:#ff8a65;--ok:#4caf50}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#e9efe4;font-family:"Nunito","Segoe UI",system-ui,sans-serif;color:var(--ink)}
+.phone{width:100%;max-width:400px;height:100vh;max-height:820px;background:linear-gradient(180deg,var(--bg1),var(--bg2));position:relative;overflow:hidden;display:flex;flex-direction:column;box-shadow:0 10px 40px #0003}
+@media(min-width:500px){.phone{border-radius:36px;border:10px solid #1f2a22;height:820px}}
+.tag{position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:10px;background:#0002;border-radius:10px;padding:2px 8px;z-index:5}
+.screen{flex:1;overflow-y:auto;padding:26px 18px 12px;display:flex;flex-direction:column;gap:12px;animation:fade .3s}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:22px;margin:0}h2{font-size:17px;margin:0}p{margin:0}
+.card{background:var(--card);border-radius:20px;padding:14px;box-shadow:0 2px 8px #0001}
+.btn{border:0;border-radius:16px;padding:13px 18px;font:inherit;font-weight:800;font-size:16px;background:var(--accent);color:#fff;cursor:pointer;box-shadow:0 4px 0 #d9663f;transition:transform .08s}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #d9663f}
+.btn.sec{background:#fff;color:var(--ink);box-shadow:0 4px 0 #0002}
+.btn.sm{padding:8px 12px;font-size:14px;border-radius:12px}
+.row{display:flex;gap:10px;align-items:center}.grow{flex:1}.center{text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid #0001;background:#fff;border-radius:999px;padding:8px 13px;font:inherit;font-weight:700;font-size:14px;cursor:pointer}
+.chip.on{background:var(--teal);color:#fff;border-color:var(--teal)}
+input.txt{width:100%;padding:12px;border-radius:14px;border:2px solid #0002;font:inherit;font-size:16px}
+.bubble{position:relative;background:#fff;border-radius:18px;padding:12px 14px;font-weight:700;line-height:1.35;box-shadow:0 2px 8px #0001;animation:pop .35s}
+.bubble:after{content:"";position:absolute;bottom:-9px;left:50%;margin-left:-9px;border:9px solid transparent;border-bottom:0;border-top-color:#fff}
+@keyframes pop{from{transform:scale(.85);opacity:0}to{transform:none;opacity:1}}
+.tabs{display:flex;background:#fff;border-top:1px solid #0001;padding:6px 4px 10px}
+.tab{flex:1;border:0;background:none;font:inherit;font-size:11px;font-weight:800;color:#667;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px}
+.tab span{font-size:22px}.tab.on{color:var(--teal)}
+.bar{height:12px;background:#0001;border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ok);border-radius:99px;transition:width .5s}
+.dots{display:flex;gap:6px;justify-content:center}.dots i{width:8px;height:8px;border-radius:50%;background:#0003}.dots i.on{background:var(--teal);width:22px;border-radius:6px}
+.stage{display:flex;justify-content:center}
+.pigbox{width:230px;height:230px;cursor:pointer}
+.pigbox.sm{width:130px;height:130px}
+.glass{display:flex;gap:4px;flex-wrap:wrap}
+.glass b{font-size:22px;filter:grayscale(1);opacity:.35;transition:.3s}.glass b.on{filter:none;opacity:1}
+.recipe h2{margin-bottom:4px}.recipe ol{margin:6px 0 0 18px;padding:0;font-size:14px}
+.note{font-size:12px;opacity:.7}
+.ring{width:150px;height:150px;position:relative}.ring svg{transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900}
+.toast{position:absolute;top:14px;left:12px;right:12px;background:#fff;border-radius:18px;padding:10px 12px;display:flex;gap:10px;align-items:center;box-shadow:0 8px 24px #0004;z-index:9;animation:drop .5s}
+@keyframes drop{from{transform:translateY(-120%)}to{transform:none}}
+.toast .pigbox{width:44px;height:44px;flex:none}.toast small{opacity:.6}
+.sw{position:relative;width:46px;height:26px;background:#0003;border-radius:99px;cursor:pointer;flex:none;transition:.2s}.sw:after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;background:#fff;border-radius:50%;transition:.2s}.sw.on{background:var(--ok)}.sw.on:after{left:23px}
+
+/* ===== chanchito ===== */
+.pig{width:100%;height:100%;overflow:visible}
+.pig *{transform-box:fill-box}
+.pig .all{animation:bob 2.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes bob{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(-4px) scale(1.01,.99)}}
+.pig .shadow{transform-origin:center;animation:shad 2.4s ease-in-out infinite}
+@keyframes shad{0%,100%{transform:scale(1)}50%{transform:scale(.94)}}
+.pig .lid{fill:#fbd9c3;transform-origin:top;transform:scaleY(0);animation:blink 4s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(0)}96%{transform:scaleY(1)}}
+.pig .earL{transform-origin:85% 85%;animation:earL 3.2s ease-in-out infinite}
+.pig .earR{transform-origin:15% 85%;animation:earR 3.2s ease-in-out infinite .4s}
+@keyframes earL{0%,85%,100%{transform:rotate(0)}90%{transform:rotate(-10deg)}95%{transform:rotate(4deg)}}
+@keyframes earR{0%,85%,100%{transform:rotate(0)}90%{transform:rotate(10deg)}95%{transform:rotate(-4deg)}}
+.pig .armL,.pig .armR{transform-origin:50% 4%}
+.pig .armL{transform:rotate(8deg)}.pig .armR{transform:rotate(-8deg)}
+.pig .acc,.pig .m-o,.pig .m-big,.pig .sweat,.pig .chef,.pig .rope{display:none}
+.pig .tail{transform-origin:center;animation:tail 1.2s ease-in-out infinite}
+@keyframes tail{0%,100%{transform:rotate(-12deg)}50%{transform:rotate(14deg)}}
+
+/* hello */
+[data-mood=hello] .armR{animation:wave .6s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:rotate(-130deg)}50%{transform:rotate(-160deg)}}
+/* jump */
+[data-mood=jump] .all{animation:hop .75s ease-in-out infinite}
+[data-mood=jump] .shadow{animation:shadj .75s ease-in-out infinite}
+@keyframes hop{0%,100%{transform:translateY(0) scale(1.06,.94)}15%{transform:translateY(0) scale(.97,1.03)}50%{transform:translateY(-42px) scale(.97,1.04)}85%{transform:translateY(0) scale(1,1)}}
+@keyframes shadj{0%,100%{transform:scale(1);opacity:.35}50%{transform:scale(.6);opacity:.15}}
+[data-mood=jump] .armL{animation:armj .75s ease-in-out infinite}
+[data-mood=jump] .armR{animation:armj2 .75s ease-in-out infinite}
+@keyframes armj{0%,100%{transform:rotate(25deg)}50%{transform:rotate(55deg)}}
+@keyframes armj2{0%,100%{transform:rotate(-25deg)}50%{transform:rotate(-55deg)}}
+[data-mood=jump] .rope{display:block;animation:rope .75s linear infinite;transform-origin:50% 100%}
+@keyframes rope{0%{transform:scaleY(1)}50%{transform:scaleY(-1) translateY(0)}100%{transform:scaleY(1)}}
+[data-mood=jump] .m-o,[data-mood=jump] .sweat{display:block}[data-mood=jump] .m-smile{display:none}
+[data-mood=jump] .sweat{animation:sweat 1.2s infinite}
+@keyframes sweat{0%{transform:translateY(-4px);opacity:0}30%{opacity:1}100%{transform:translateY(14px);opacity:0}}
+/* squat */
+[data-mood=squat] .all{animation:squat 1.4s ease-in-out infinite}
+@keyframes squat{0%,100%{transform:translateY(0) scale(1,1)}50%{transform:translateY(22px) scale(1.12,.84)}}
+[data-mood=squat] .armL,[data-mood=squat] .armR{animation:armsq 1.4s ease-in-out infinite}
+[data-mood=squat] .armL{--a:1}[data-mood=squat] .armR{--a:-1}
+@keyframes armsq{0%,100%{transform:rotate(calc(var(--a)*8deg))}50%{transform:rotate(calc(var(--a)*-100deg))}}
+[data-mood=squat] .m-o,[data-mood=squat] .sweat{display:block}[data-mood=squat] .m-smile{display:none}
+[data-mood=squat] .sweat{animation:sweat 1.4s infinite}
+/* drink */
+[data-mood=drink] .acc.glass-acc{display:block}
+[data-mood=drink] .armR{transform:rotate(-120deg);animation:sip 1.2s ease-in-out infinite}
+@keyframes sip{0%,100%{transform:rotate(-120deg)}50%{transform:rotate(-135deg)}}
+[data-mood=drink] .glassg{animation:tilt 1.2s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes tilt{0%,100%{transform:rotate(0)}50%{transform:rotate(-30deg)}}
+[data-mood=drink] .m-big{display:block}[data-mood=drink] .m-smile{display:none}
+/* cook */
+[data-mood=cook] .chef,[data-mood=cook] .acc.pan-acc{display:block}[data-mood=cook] .cap{display:none}
+[data-mood=cook] .armL{transform:rotate(80deg);animation:flip .5s ease-in-out infinite alternate}
+@keyframes flip{from{transform:rotate(80deg)}to{transform:rotate(100deg)}}
+[data-mood=cook] .steam{animation:steam 1.6s infinite}
+@keyframes steam{0%{transform:translateY(8px);opacity:0}40%{opacity:.8}100%{transform:translateY(-16px);opacity:0}}
+[data-mood=cook] .brows{transform:translateY(-4px)}
+[data-mood=cook] .m-o{display:block}[data-mood=cook] .m-smile{display:none}
+/* cheer */
+[data-mood=cheer] .all{animation:cheer .5s ease-in-out infinite}
+@keyframes cheer{0%,100%{transform:translateY(0)}50%{transform:translateY(-22px)}}
+[data-mood=cheer] .armL{transform:rotate(155deg);animation:chl .5s ease-in-out infinite}
+[data-mood=cheer] .armR{transform:rotate(-155deg);animation:chr .5s ease-in-out infinite}
+@keyframes chl{0%,100%{transform:rotate(150deg)}50%{transform:rotate(168deg)}}
+@keyframes chr{0%,100%{transform:rotate(-150deg)}50%{transform:rotate(-168deg)}}
+[data-mood=cheer] .acc.star-acc{display:block}
+[data-mood=cheer] .star{animation:star 1s ease-out infinite}
+@keyframes star{0%{transform:scale(.3) translateY(10px);opacity:0}50%{opacity:1}100%{transform:scale(1.1) translateY(-16px);opacity:0}}
+[data-mood=cheer] .m-big{display:block}[data-mood=cheer] .m-smile{display:none}
+/* bell */
+[data-mood=bell] .acc.bell-acc{display:block}
+[data-mood=bell] .bell{transform-origin:50% 0;animation:ring .5s ease-in-out infinite alternate}
+@keyframes ring{from{transform:rotate(-22deg)}to{transform:rotate(22deg)}}
+[data-mood=bell] .armR{transform:rotate(-100deg)}
+/* oh */
+[data-mood=oh] .m-o{display:block}[data-mood=oh] .m-smile{display:none}
+</style>
+</head>
+<body>
+<div class="phone" id="phone"><div class="tag">MAQUETA · nada se guarda</div><div id="app" style="display:flex;flex-direction:column;flex:1;min-height:0"></div></div>
+
+<script>
+/* ---------- chanchito (personaje original, SVG + CSS) ---------- */
+const PIG = (mood='idle') => `
+<svg class="pig" viewBox="-30 -20 260 270" data-mood="${mood}" aria-label="Chanchi">
+ <ellipse class="shadow" cx="100" cy="232" rx="52" ry="8" fill="#000" opacity=".25"/>
+ <g class="all">
+  <ellipse cx="82" cy="206" rx="15" ry="20" fill="#fbd9c3"/><ellipse cx="118" cy="206" rx="15" ry="20" fill="#fbd9c3"/>
+  <ellipse cx="80" cy="224" rx="17" ry="8" fill="#3fa7a0"/><ellipse cx="120" cy="224" rx="17" ry="8" fill="#3fa7a0"/>
+  <circle class="tail" cx="150" cy="180" r="6" fill="#f29cb0"/>
+  <ellipse cx="100" cy="160" rx="54" ry="52" fill="#fbd9c3"/>
+  <ellipse cx="100" cy="194" rx="42" ry="20" fill="#f4e3a8"/>
+  <path d="M64 120 Q100 104 136 120 L142 176 Q100 196 58 176 Z" fill="#fff"/>
+  <g class="armL"><ellipse cx="52" cy="150" rx="12" ry="27" fill="#fbd9c3"/><rect x="40" y="168" width="24" height="9" rx="4" fill="#fff"/><circle cx="52" cy="180" r="11" fill="#fbd9c3"/></g>
+  <g class="armR"><ellipse cx="148" cy="150" rx="12" ry="27" fill="#fbd9c3"/><rect x="136" y="168" width="24" height="9" rx="4" fill="#fff"/><circle cx="148" cy="180" r="11" fill="#fbd9c3"/></g>
+  <path class="rope acc" d="M52 180 Q100 -80 148 180" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>
+  <g class="acc glass-acc"><g class="glassg" transform="translate(172 86)"><path d="M-9 0h22l-3 30h-16z" fill="#e8f6ff" stroke="#6bb8e8" stroke-width="2"/><path d="M-7 10h18l-1.5 18h-15z" fill="#6bb8e8"/></g></g>
+  <g class="earL"><path d="M50 58 Q22 52 28 96 Q44 96 58 82Z" fill="#f29cb0"/><path d="M48 66 Q34 64 36 88 Q44 88 52 80Z" fill="#e57f99"/></g>
+  <g class="earR"><path d="M150 58 Q178 52 172 96 Q156 96 142 82Z" fill="#f29cb0"/><path d="M152 66 Q166 64 164 88 Q156 88 148 80Z" fill="#e57f99"/></g>
+  <ellipse cx="100" cy="88" rx="62" ry="55" fill="#fbd9c3"/>
+  <g class="cap"><path d="M48 70 Q50 12 100 12 Q150 12 152 70 Q100 56 48 70Z" fill="#3fa7a0"/><ellipse cx="100" cy="70" rx="48" ry="8" fill="#2f8a84"/><circle cx="100" cy="12" r="5" fill="#2f8a84"/></g>
+  <g class="chef"><ellipse cx="72" cy="30" rx="24" ry="20" fill="#fff"/><ellipse cx="128" cy="30" rx="24" ry="20" fill="#fff"/><ellipse cx="100" cy="20" rx="28" ry="24" fill="#fff"/><rect x="62" y="40" width="76" height="30" rx="6" fill="#fff"/><rect x="62" y="62" width="76" height="6" fill="#e6e6e6"/></g>
+  <g class="brows" fill="none" stroke="#7a3b22" stroke-width="5" stroke-linecap="round"><path d="M66 78 L88 84"/><path d="M134 78 L112 84"/></g>
+  <circle cx="78" cy="92" r="7" fill="#2b2b2b"/><circle cx="122" cy="92" r="7" fill="#2b2b2b"/>
+  <circle cx="80" cy="89" r="2.4" fill="#fff"/><circle cx="124" cy="89" r="2.4" fill="#fff"/>
+  <rect class="lid" x="66" y="80" width="24" height="22"/><rect class="lid" x="110" y="80" width="24" height="22"/>
+  <circle cx="60" cy="110" r="11" fill="#f08a8a" opacity=".55"/><circle cx="140" cy="110" r="11" fill="#f08a8a" opacity=".55"/>
+  <ellipse cx="100" cy="108" rx="21" ry="15" fill="#f29cb0"/><ellipse cx="92" cy="108" rx="3.6" ry="5.5" fill="#b8566f"/><ellipse cx="108" cy="108" rx="3.6" ry="5.5" fill="#b8566f"/>
+  <path class="m-smile" d="M88 128 Q100 138 112 128" fill="none" stroke="#7a3b22" stroke-width="3.5" stroke-linecap="round"/>
+  <ellipse class="m-o" cx="100" cy="130" rx="5" ry="6" fill="#7a3b22"/>
+  <path class="m-big" d="M84 126 Q100 148 116 126Z" fill="#7a3b22"/>
+  <path class="sweat" d="M40 82 q-6 10 0 14 q6 -4 0 -14z" fill="#8fd3ff"/>
+  <g class="acc pan-acc"><ellipse cx="-14" cy="168" rx="26" ry="7" fill="#4b4b4b"/><rect x="8" y="165" width="22" height="5" rx="2" fill="#7a4b2b"/>
+    <g class="steam" fill="#fff" opacity=".8"><circle cx="-22" cy="150" r="4"/><circle cx="-8" cy="144" r="3"/></g></g>
+  <g class="acc star-acc" font-size="26"><text class="star" x="-10" y="40">⭐</text><text class="star" x="190" y="30" style="animation-delay:.3s">✨</text><text class="star" x="170" y="120" style="animation-delay:.6s">⭐</text></g>
+  <g class="acc bell-acc"><g class="bell" transform="translate(178 120)"><text font-size="36" x="-14" y="0">🔔</text></g></g>
+ </g>
+</svg>`;
+
+/* ---------- estado ---------- */
+const S={screen:'tour',tour:0,ob:0,name:'',goal:'',mins:'',equip:'',diet:[],freq:'3',water:3,minsToday:12,streak:3,ing:[],mood:'idle',tipIdx:0,w:null,toast:null};
+const $=s=>document.querySelector(s);
+const app=$('#app');
+const TOUR=[
+ {m:'hello',t:'¡Hola! Soy <b>Chanchi</b> 🐷, tu entrenador de bolsillo. Te voy a ayudar a comer rico, moverte un poco y sentirte mejor, <b>sin retos ni culpa</b>.'},
+ {m:'jump',t:'Te armo <b>rutinas cortas para hacer en casa</b>, sin equipo. ¡Yo salto contigo para que no estés solo!'},
+ {m:'cook',t:'¿Hay solo huevos y un zapallo en el refri? Dime <b>qué tienes</b> y te digo qué cocinar, a la chilena.'},
+ {m:'bell',t:'Durante el día te voy a <b>avisar</b>: agüita, estirar, un dato interesante. Tú decides cada cuánto.'},
+ {m:'cheer',t:'Tócame cuando quieras, ¡me muevo! Primero te hago unas preguntas para armar tu plan. ¿Partimos?'}
+];
+const OB=[
+ {q:'¿Cómo te llamo?',key:'name',type:'text',ph:'Tu nombre o apodo'},
+ {q:'¿Qué quieres lograr?',key:'goal',opts:['Más energía','Bajar de peso','Moverme más','Comer mejor','Reducir el estrés']},
+ {q:'¿Cuánto tiempo tienes para moverte al día?',key:'mins',opts:['10 min','20 min','30 min','Lo que se pueda']},
+ {q:'¿Qué tienes en casa?',key:'equip',opts:['Nada, solo yo','Una silla','Bandas elásticas','Mancuernas']},
+ {q:'¿Alguna restricción al comer?',key:'diet',multi:true,opts:['Ninguna','Vegetariano','Sin gluten','Sin lactosa','Alergia a frutos secos','Diabetes','Hipertensión']},
+ {q:'¿Cada cuánto te aviso?',key:'freq',opts:['2','3','5'],lab:{2:'2 al día (tranqui)',3:'3 al día',5:'5 al día (intenso)'}}
+];
+const TIPS=['Si trabajas sentado, párate 2 minutos cada hora y estira. ¡Tu espalda te lo agradece!','Las legumbres (porotos, lentejas, garbanzos) son baratas, llenan y son un tesoro de la cocina chilena.','Ir a la feria: lo de estación sale más rico y más barato.','Comer sin pantallas ayuda a notar cuándo ya estás satisfecho.','¿Sin ganas de entrenar? Haz solo 5 minutos. Empezar es lo más difícil.','Un vaso de agua al despertar: parte fácil, ¡y suma!'];
+const FACTS=['Dato: caminar 30 minutos al día cuenta como actividad física. No necesitas gimnasio.','Dato: la OMS recomienda entre 150 y 300 minutos de actividad moderada por semana.','Dato: moverse un poquito siempre es mejor que quedarse quieto.'];
+const REC=[
+ {n:'Porotos con riendas express',need:['porotos','cebolla','zapallo'],emo:'🫘',t:'Poroto + zapallo en trozos + cebolla. Cocina 25 min. Agrega fideos si tienes. Sirve con ají al gusto.'},
+ {n:'Tortilla de verduras',need:['huevos','cebolla','tomate','zanahoria'],emo:'🍳',t:'Saltea cebolla y zanahoria rallada, agrega huevos batidos y cocina tapado a fuego bajo 8 min.'},
+ {n:'Ensalada chilena con atún',need:['tomate','cebolla','atún','palta'],emo:'🥗',t:'Tomate y cebolla en pluma con limón, cilantro, atún escurrido y palta encima.'},
+ {n:'Arroz con huevo y verduras',need:['arroz','huevos','zanahoria','zapallo'],emo:'🍚',t:'Arroz graneado, verduras salteadas y un huevo frito encima. Rápido y rico.'},
+ {n:'Lentejas con arroz',need:['lentejas','arroz','cebolla','zanahoria'],emo:'🥘',t:'Lentejas con sofrito de cebolla y zanahoria, 30 min. Con arroz se vuelve plato completo.'},
+ {n:'Tostadas con palta y huevo',need:['pan','palta','huevos','tomate'],emo:'🥑',t:'Pan tostado, palta pisada con limón, huevo a la plancha y rodajas de tomate.'},
+ {n:'Pollo al horno con verduras',need:['pollo','zapallo','cebolla','zanahoria'],emo:'🍗',t:'Todo en una fuente con aceite, sal y orégano, 40 min a 200 °C.'}
+];
+const ING=['porotos','lentejas','huevos','arroz','pan','palta','tomate','cebolla','zanahoria','zapallo','atún','pollo'];
+const EX=[{n:'Saltos (sin cuerda)',mood:'jump',sec:10},{n:'Sentadillas',mood:'squat',sec:10},{n:'Rodillas arriba',mood:'jump',sec:8},{n:'Estiramiento y a respirar',mood:'hello',sec:6}];
+const NOTIFS=[{h:'09:30',i:'💧',t:'¡Hora de una aguita! Un vaso y seguimos.'},{h:'12:15',i:'🍲',t:'Consejo: arma el plato con harta verdura y una legumbre.'},{h:'16:00',i:'🤸',t:'Pausa activa de 2 minutos: párate y estira los brazos.'},{h:'19:30',i:'💡',t:FACTS[0]}];
+
+/* ---------- utilidades ---------- */
+function pigBox(mood,cls='',id=''){return `<div class="pigbox ${cls}" ${id?`id="${id}"`:''}>${PIG(mood)}</div>`}
+function setMood(m,ms){const el=document.querySelector('#hero .pig');if(!el)return;el.dataset.mood=m;if(ms){clearTimeout(S.w);S.w=setTimeout(()=>{const e=document.querySelector('#hero .pig');if(e)e.dataset.mood=S.mood},ms)}}
+function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function go(s){S.screen=s;render()}
+function tabs(){const t=[['home','🏠','Inicio'],['train','💪','Entrenar'],['cook','🍳','Cocinar'],['alerts','🔔','Avisos']];
+ return `<nav class="tabs">${t.map(x=>`<button class="tab ${S.screen===x[0]?'on':''}" data-go="${x[0]}"><span>${x[1]}</span>${x[2]}</button>`).join('')}</nav>`}
+function bind(){app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go))}
+function showToast(n){S.toast=n;const d=document.createElement('div');d.className='toast';d.innerHTML=`${pigBox('hello')}<div><b>Chanchi</b> · ahora<br>${esc(n.t)}</div>`;$('#phone').appendChild(d);setTimeout(()=>d.remove(),4500)}
+
+/* ---------- pantallas ---------- */
+const V={};
+V.tour=()=>{const s=TOUR[S.tour];return `<div class="screen" style="justify-content:space-between">
+ <div class="stage" style="margin-top:20px">${pigBox(s.m,'','hero')}</div>
+ <div class="bubble" key="${S.tour}">${s.t}</div>
+ <div class="dots">${TOUR.map((_,i)=>`<i class="${i===S.tour?'on':''}"></i>`).join('')}</div>
+ <div class="row"><button class="btn sec sm" id="skip">Saltar</button><div class="grow"></div><button class="btn" id="next">${S.tour===TOUR.length-1?'¡Vamos!':'Siguiente'}</button></div></div>`};
+V.ob=()=>{const o=OB[S.ob];let body='';
+ if(o.type==='text')body=`<input class="txt" id="txt" placeholder="${o.ph}" value="${esc(S.name)}" autofocus>`;
+ else body=`<div class="chips">${o.opts.map(v=>{const on=o.multi?S[o.key].includes(v):S[o.key]===v;return `<button class="chip ${on?'on':''}" data-v="${esc(v)}">${esc(o.lab?o.lab[v]:v)}</button>`}).join('')}</div>`;
+ return `<div class="screen"><div class="bar"><i style="width:${(S.ob+1)/OB.length*100}%"></i></div>
+ <div class="stage">${pigBox(o.key==='name'?'hello':'oh','sm','hero')}</div>
+ <div class="bubble">${o.q}</div><div class="card">${body}</div><div class="grow"></div>
+ <div class="row">${S.ob>0?'<button class="btn sec sm" id="back">Atrás</button>':''}<div class="grow"></div><button class="btn" id="onext">${S.ob===OB.length-1?'Crear mi plan':'Siguiente'}</button></div></div>`};
+V.plan=()=>`<div class="screen center" style="justify-content:center">
+ <div class="stage">${pigBox('cheer','','hero')}</div>
+ <h1>¡Listo${S.name?', '+esc(S.name):''}!</h1>
+ <div class="card" style="text-align:left"><b>Tu plan (ejemplo):</b><br>• ${esc(S.mins||'20 min')} al día, 4 días por semana<br>• Objetivo: ${esc(S.goal||'Más energía')}<br>• ${esc(S.freq)} avisos al día<br>• Recetas sin: ${esc(S.diet.filter(d=>d!=='Ninguna').join(', ')||'restricciones')}</div>
+ <p class="note">Maqueta: el plan real lo calcularemos con tus respuestas.</p>
+ <button class="btn" data-go="home">Ir al inicio</button></div>`;
+V.home=()=>`<div class="screen">
+ <div class="row"><h1 class="grow">Hola${S.name?', '+esc(S.name):''} 👋</h1><div class="card" style="padding:6px 12px;font-weight:900">🔥 ${S.streak}</div></div>
+ <div class="stage">${pigBox(S.mood,'','hero')}</div>
+ <div class="bubble" id="say">${esc(TIPS[S.tipIdx%TIPS.length])}</div>
+ <div class="card"><div class="row"><b class="grow">💧 Agua</b><button class="btn sm" id="plus">+ vaso</button></div>
+  <div class="glass" style="margin-top:6px">${Array.from({length:8},(_,i)=>`<b class="${i<S.water?'on':''}">🥤</b>`).join('')}</div></div>
+ <div class="card"><div class="row"><b class="grow">🏃 Movimiento hoy</b><span>${S.minsToday}/20 min</span></div><div class="bar" style="margin-top:8px"><i style="width:${Math.min(100,S.minsToday/20*100)}%"></i></div></div>
+ <div class="row"><button class="btn grow" data-go="train">Entrenar</button><button class="btn sec grow" data-go="cook">Tengo X…</button></div></div>${tabs()}`;
+V.train=()=>`<div class="screen"><h1>Rutina de hoy</h1><p class="note">Versión de prueba: ejercicios de segundos para ver la animación.</p>
+ <div class="stage">${pigBox('jump','','hero')}</div>
+ ${EX.map((e,i)=>`<div class="card row"><b>${i+1}</b><span class="grow">${e.n}</span><span>${e.sec}s</span></div>`).join('')}
+ <button class="btn" id="start">▶ Empezar</button></div>${tabs()}`;
+V.work=()=>{const e=EX[S.exi];return `<div class="screen center">
+ <p class="note">Ejercicio ${S.exi+1} de ${EX.length}</p><h1>${e.n}</h1>
+ <div class="stage">${pigBox(e.mood,'','hero')}</div>
+ <div class="stage"><div class="ring"><svg width="150" height="150"><circle cx="75" cy="75" r="66" stroke="#0002" stroke-width="12" fill="none"/><circle id="arc" cx="75" cy="75" r="66" stroke="#ff8a65" stroke-width="12" fill="none" stroke-linecap="round" stroke-dasharray="415" stroke-dashoffset="0"/></svg><div id="cnt">${e.sec}</div></div></div>
+ <button class="btn sec sm" id="stop">Salir</button></div>`};
+V.done=()=>`<div class="screen center" style="justify-content:center"><div class="stage">${pigBox('cheer','','hero')}</div><h1>¡Bien hecho!</h1><div class="bubble">Eso estuvo genial. Hoy sumaste movimiento. ¡Mañana repetimos! 🎉</div><button class="btn" data-go="home">Volver</button></div>`;
+V.cook=()=>`<div class="screen"><h1>¿Qué tienes en casa?</h1>
+ <div class="stage">${pigBox(S.cookMood||'oh','sm','hero')}</div>
+ <div class="chips">${ING.map(i=>`<button class="chip ${S.ing.includes(i)?'on':''}" data-i="${i}">${i}</button>`).join('')}</div>
+ <button class="btn" id="cookgo">¿Qué cocino?</button><div id="res"></div>
+ <p class="note">Maqueta: recetas de ejemplo. La versión real usará IA y tus restricciones.</p></div>${tabs()}`;
+V.alerts=()=>`<div class="screen"><h1>Avisos del chanchito</h1>
+ <div class="stage">${pigBox('bell','sm','hero')}</div>
+ <div class="card"><div class="row"><span class="grow">Silencio de noche (22:00–08:00)</span><div class="sw on" data-sw></div></div></div>
+ <div class="card"><div class="row"><span class="grow">Consejos de salud</span><div class="sw on" data-sw></div></div></div>
+ <div class="card"><div class="row"><span class="grow">Datos interesantes</span><div class="sw on" data-sw></div></div></div>
+ <div class="card"><b>Así se vería un día:</b>${NOTIFS.map(n=>`<div class="row" style="margin-top:8px"><b>${n.h}</b><span>${n.i} ${esc(n.t)}</span></div>`).join('')}</div>
+ <button class="btn" id="sim">🔔 Simular un aviso</button></div>${tabs()}`;
+
+/* ---------- eventos ---------- */
+function afterRender(){
+ bind();
+ const hero=$('#hero');
+ if(hero&&['home','cook','alerts','ob'].includes(S.screen)){hero.onclick=()=>{setMood(Math.random()<.5?'cheer':'hello',1400);if(S.screen==='home'){S.tipIdx++;$('#say').textContent=TIPS[S.tipIdx%TIPS.length]}}}
+ if(S.screen==='tour'){
+  $('#next').onclick=()=>{if(S.tour<TOUR.length-1){S.tour++;render()}else{S.screen='ob';render()}};
+  $('#skip').onclick=()=>{S.screen='ob';render()};
+ }
+ if(S.screen==='ob'){
+  const o=OB[S.ob];
+  if(o.type==='text'){$('#txt').oninput=e=>S.name=e.target.value}
+  app.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{const v=c.dataset.v;
+   if(o.multi){const a=S[o.key];const i=a.indexOf(v);i>=0?a.splice(i,1):a.push(v)}else S[o.key]=v;
+   setMood('cheer',900);c.classList.toggle('on',o.multi?S[o.key].includes(v):true);
+   if(!o.multi)app.querySelectorAll('.chip').forEach(x=>x.classList.toggle('on',x===c))});
+  $('#onext').onclick=()=>{if(S.ob<OB.length-1){S.ob++;render()}else go('plan')};
+  const b=$('#back');if(b)b.onclick=()=>{S.ob--;render()};
+ }
+ if(S.screen==='home'){$('#plus').onclick=()=>{if(S.water<8)S.water++;S.minsToday=Math.min(20,S.minsToday);render();setMood('drink',1800)}}
+ if(S.screen==='train'){$('#start').onclick=()=>{S.exi=0;go('work')}}
+ if(S.screen==='work'){runEx()}
+ if(S.screen==='cook'){
+  app.querySelectorAll('[data-i]').forEach(c=>c.onclick=()=>{const i=c.dataset.i;const k=S.ing.indexOf(i);k>=0?S.ing.splice(k,1):S.ing.push(i);c.classList.toggle('on');setMood('oh',600)});
+  $('#cookgo').onclick=()=>{if(!S.ing.length){$('#res').innerHTML='<div class="bubble">¡Elige al menos un ingrediente!</div>';return}
+   setMood('cook');$('#res').innerHTML='<div class="bubble">Mmm, pensando… 🍳</div>';
+   setTimeout(()=>{const r=REC.map(x=>({x,s:x.need.filter(n=>S.ing.includes(n)).length})).filter(o=>o.s>0).sort((a,b)=>b.s-a.s).slice(0,2);
+    setMood('cheer',1400);
+    $('#res').innerHTML=r.length?r.map(({x,s})=>`<div class="card recipe"><h2>${x.emo} ${x.n}</h2><span class="note">Usas ${s} de tus ingredientes</span><p style="margin-top:6px;font-size:14px">${x.t}</p></div>`).join(''):'<div class="bubble">Con eso no se me ocurre nada… ¡agrega más!</div>'},1300)}
+ }
+ if(S.screen==='alerts'){
+  app.querySelectorAll('[data-sw]').forEach(s=>s.onclick=()=>s.classList.toggle('on'));
+  $('#sim').onclick=()=>showToast(NOTIFS[Math.floor(Math.random()*NOTIFS.length)]);
+ }
+}
+let timer=null;
+function runEx(){
+ clearInterval(timer);const e=EX[S.exi];let left=e.sec;
+ const arc=$('#arc'),cnt=$('#cnt');$('#stop').onclick=()=>{clearInterval(timer);go('train')};
+ timer=setInterval(()=>{left--;if(cnt)cnt.textContent=Math.max(left,0);if(arc)arc.style.strokeDashoffset=415*(1-left/e.sec);
+  if(left<=0){clearInterval(timer);S.minsToday=Math.min(20,S.minsToday+2);if(S.exi<EX.length-1){S.exi++;render()}else{S.streak++;go('done')}}},1000);
+ if(arc){arc.style.transition='stroke-dashoffset 1s linear'}
+}
+function render(){S.mood=S.screen==='home'?'idle':S.mood;app.innerHTML=(V[S.screen]||V.home)();afterRender()}
+render();
+</script>
+</body>
+</html>

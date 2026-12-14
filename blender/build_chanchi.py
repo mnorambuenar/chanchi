@@ -201,6 +201,13 @@ part('shorts', sphere(64, 24, 1.9, 2.85), 'shorts', 'Body', scale=(1.04 * 1.035,
 part('neck_trim', torus(.5, .04), 'trim', 'Body', scale=(1.04, 1, .96), pos=(0, -.07, .02), post=pear)
 part('waist_trim', torus(.98, .05, 72), 'trim', 'Body', scale=(1.04, 1, .96), pos=(0, -1.34, 0), post=pear)
 
+# --- insignia en el pecho
+badge_p = (-.42, -.55, .82)
+badge_n = (badge_p[0] / 1.061 ** 2, (badge_p[1] + 1) / 1.102 ** 2, badge_p[2] / .979 ** 2)
+fb = frame_of(badge_n)
+part('badge', sphere(32, 20), 'trim', 'Body', scale=(.16, .16, .03), m3=fb, pos=badge_p, post=pear)
+part('badge_dot', sphere(24, 16), 'pink', 'Body', scale=(.09, .09, .03), m3=fb, pos=add(badge_p, apply_m3(fb, (0, 0, .02))), post=pear)
+
 # --- cola
 emp('Tail', (0, -1.45, -.82), 'Body')
 part('tail', torus(.14, .05, 24, 10, arc=1.6 * math.pi, axis='z'), 'pink', 'Tail', pos=(0, -1.45, -.82))
@@ -212,6 +219,7 @@ for sx, nm in ((-1, 'LegL'), (1, 'LegR')):
     part(nm + '_thigh', sphere(40, 28), 'skin', nm, scale=(.28, .46, .28), pos=(px, py - .34, pz))
     part(nm + '_shoe', sphere(40, 28), 'shoe', nm, scale=(.3 * 1.05, .3 * .66, .3 * 1.5), pos=(px, py - .66, pz + .14))
     part(nm + '_sole', sphere(40, 28), 'sole', nm, scale=(.31 * 1.06, .31 * .22, .31 * 1.52), pos=(px, py - .8, pz + .14))
+    part(nm + '_lace', sphere(20, 14), 'sole', nm, scale=(.14, .05, .2), pos=(px, py - .53, pz + .3))
 
 # --- brazos
 for sx, nm in ((-1, 'ArmL'), (1, 'ArmR')):
@@ -221,6 +229,8 @@ for sx, nm in ((-1, 'ArmL'), (1, 'ArmR')):
     part(nm + '_band', torus(.285, .06, 40, 10), 'band', nm, pos=(px, py - .64, pz))
     part(nm + '_hand', sphere(40, 28), 'skin', nm, scale=(.3, .3, .3), pos=(px, py - .92, pz))
     part(nm + '_thumb', sphere(24, 16), 'skin', nm, scale=(.1, .13, .1), pos=(px - sx * .2, py - .86, pz + .2))
+    for i, dx in enumerate((-.12, 0, .12)):
+        part(nm + '_finger%d' % i, sphere(16, 12), 'skin', nm, scale=(.075, .1, .075), pos=(px + dx, py - 1.12 + (.02 if i == 1 else 0), pz + .18))
 
 # --- cabeza
 part('head', sphere(72, 48), 'skin', 'Head', scale=HR, pos=(0, HC, 0), post=cheeks)
@@ -245,6 +255,15 @@ part('cap_dome', sphere(64, 30, 0, 1.12), 'cap', 'Cap', scale=(HR[0] * 1.06, HR[
      m3=rot_x(-.28), pos=cap_c)
 part('cap_brim', sphere(48, 24), 'capDark', 'Cap', scale=(.62 * 1.3, .62 * .13, .62 * 1.05), m3=rot_x(.3), pos=(0, 1.3, 1.15))
 part('cap_button', sphere(20, 14), 'capDark', 'Cap', scale=(.11, .11, .11), pos=(0, 1.92, -.25))
+
+# parche del gorro
+th = .7
+lv = (0, math.cos(th) * HR[1] * 1.2, math.sin(th) * HR[2] * 1.08)
+rx = rot_x(-.28)
+cp = add(apply_m3(rx, lv), cap_c)
+cn = apply_m3(rx, (0, math.cos(th) / (HR[1] * 1.2) ** 2, math.sin(th) / (HR[2] * 1.08) ** 2))
+fc = frame_of(cn)
+part('cap_patch', sphere(32, 20), 'tank', 'Cap', scale=(.17, .17, .03), m3=fc, pos=add(cp, apply_m3(fc, (0, 0, .005))))
 
 # ojos y cejas
 for sx, nm in ((-1, 'L'), (1, 'R')):

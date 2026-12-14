@@ -79,3 +79,25 @@ Pendiente: la sesión de NotebookLM está vencida (requiere `nlm login`). Fuente
 - https://www.paho.org/es/noticias/26-11-2020-cada-movimiento-cuenta-para-mejorar-salud-dice-oms
 - https://docs.expo.dev/versions/latest/sdk/notifications/
 - Informe ENS 2016-2017 (MINSAL) — por ubicar
+
+## 9. Hallazgos de la investigación profunda (NotebookLM, dic-2026)
+Esto actualiza las secciones 3 a 5: **la propuesta de Expo y de notificaciones locales quedó descartada** (ver sección 0).
+
+**Diseño del hábito**
+- Gamificación: una racha que se reinicia a cero o castigos como perder nivel generan frustración. Mejor puntaje adaptativo, días de descanso y "perdón" ante faltas. Un experimento de 40 días con puntos adaptativos mejoró la frecuencia del hábito, pero con muestra pequeña, solo midió agua y el efecto no se mantuvo al terminar: es una pista, no una garantía.
+- El chanchito evoluciona por constancia, nunca por peso. Personalizarlo (accesorios, nombre) refuerza la autonomía.
+- Entre amigos: preferir retos cooperativos y racha grupal antes que rankings individuales (los rankings pueden dañar la motivación). Esto respalda la elección de "retos y racha del grupo".
+- "Día difícil" de 5 minutos: cuando la gente no cumple el plan ideal tiende a no hacer nada.
+- Contenido: comida casera y de feria, legumbres, agua en vez de bebidas, evitar sellos "ALTO EN", comer sin pantallas y cocinar entre varios.
+
+**Avisos en una PWA (lo más delicado)**
+- iPhone: iOS 16.4 o superior, la app debe estar agregada a la pantalla de inicio y abrirse desde ese ícono; el permiso se pide solo tras un toque del usuario.
+- iOS no admite push silencioso: cada aviso debe mostrar una notificación visible o Safari puede revocar el permiso. Límite de 4 KB por mensaje, sin botones de acción ni imágenes grandes.
+- Hace falta un servidor que envíe los avisos (claves VAPID, o un servicio como FCM). Las notificaciones locales programadas no existen en una PWA, y el límite de 64 de iOS aplica a apps nativas, no a este caso.
+- Android: se puede suscribir desde el navegador, pero los enlaces abiertos dentro de WhatsApp (WebView) no soportan push. Desde oct-2025 Chrome revoca permisos a sitios no instalados con poca interacción: conviene que instalen la app.
+- Probar todo en un iPhone y un Android reales antes de invitar al grupo.
+
+**Pendiente de verificar en fuentes originales**
+- Versión vigente de las Guías Alimentarias (la norma es de 2022, pero el MINSAL muestra material 2026).
+- Cifras epidemiológicas de Chile (ENS 2016-2017), que hoy vienen de prensa.
+- Frecuencia de fuerza muscular de la OMS (≥2 días/semana).

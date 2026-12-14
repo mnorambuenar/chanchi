@@ -88,6 +88,8 @@ input.txt:focus{border-color:var(--green)}
 .ach b{font-size:14px}.ach span{font-size:12px;color:var(--soft);line-height:1.3}.ach em{font-size:11px;color:var(--soft);font-style:normal}
 .ach .bar{width:100%;height:6px}
 .card.stat[data-go]{cursor:pointer}
+.how{margin:6px 0 8px;padding-left:20px;line-height:1.45;font-size:14px}.how li{margin-bottom:3px}
+details.ex{border-top:1px solid rgba(36,50,42,.07);padding:6px 0}details.ex summary{display:flex;gap:10px;align-items:center;cursor:pointer;list-style:none}details.ex summary::-webkit-details-marker{display:none}details.ex .how{margin-left:6px}
 .stepper.s button{width:30px;height:30px;font-size:16px}
 .drops{flex-wrap:wrap}
 </style>
@@ -502,6 +504,23 @@ const ROUTINES=[
  {id:'completa',n:'Rutina completa',min:30,lvl:3,tags:['cardio','fuerza','variado'],desc:'Calentamiento, cardio, fuerza y vuelta a la calma.',steps:[['marcha',45],['circulos',45],['saltos',45],['jacks',45],['sentadillas',45],['estocadas',45],['boxeo',45],['giros',45],['puntas',45],['tocar',45],['lateral',45],['respirar',45]]}
 ];
 const LVL=['','Suave','Media','Intensa'];
+const HOW={
+ marcha:[['De pie, sube una rodilla hasta la altura de la cadera.','Alterna con la otra pierna y mueve los brazos al ritmo.','Espalda recta y abdomen firme.'],'Sube las rodillas menos: camina en el lugar.'],
+ jacks:[['Parte con los pies juntos y los brazos a los lados.','Salta abriendo las piernas y sube los brazos sobre la cabeza.','Vuelve a juntar todo en el siguiente salto.'],'Da pasos hacia el lado abriendo los brazos, sin saltar.'],
+ saltos:[['Salta con los dos pies juntos, despegando apenas del suelo.','Mueve las muñecas como si giraras una cuerda.','Cae suave sobre la punta de los pies, con las rodillas flexionadas.'],'Sin saltar: sube los talones alternando.'],
+ sentadillas:[['Pies al ancho de los hombros.','Baja llevando las caderas hacia atrás, como si te sentaras.','Rodillas hacia afuera y sin pasar las puntas de los pies. Sube empujando el piso.'],'Baja solo un poco, o apóyate en una silla.'],
+ silla:[['Siéntate al borde de una silla firme, con los pies bien apoyados.','Párate sin usar las manos, o usando poco apoyo.','Siéntate lento, controlando el movimiento.'],'Ayúdate con las manos para pararte.'],
+ estocadas:[['Da un paso largo hacia adelante.','Baja las dos rodillas, sin que la de adelante pase la punta del pie.','Empuja con el pie de adelante para volver. Alterna las piernas.'],'Da un paso más corto, baja menos o apóyate en una pared.'],
+ giros:[['De pie, pies al ancho de los hombros y brazos a la altura del pecho.','Gira el torso a un lado y luego al otro, sin mover mucho las caderas.','Abdomen firme y respira normal.'],'Hazlo sentado en una silla.'],
+ boxeo:[['Piernas firmes, puños cerca de la cara.','Lanza un puño al frente, estirando el brazo, y vuelve.','Alterna y gira un poco el cuerpo en cada golpe.'],'Golpes más lentos y cortos.'],
+ circulos:[['Estira los brazos a los lados.','Haz círculos pequeños hacia adelante y luego hacia atrás.','Hombros relajados y espalda derecha.'],'Círculos más chicos, o descansa los brazos un momento.'],
+ puntas:[['De pie, pies al ancho de las caderas. Puedes apoyarte en una pared o silla.','Sube los talones lo más alto que puedas.','Baja lento, sin dejarte caer.'],'Apóyate con las dos manos.'],
+ tocar:[['De pie, pies al ancho de las caderas.','Baja el torso, con la espalda lo más recta posible, y lleva las manos hacia los pies.','Flexiona un poco las rodillas y sube lento, sin rebotar.'],'Baja solo hasta donde llegues sin molestia.'],
+ lateral:[['De pie, sube un brazo sobre la cabeza.','Inclínate hacia el lado contrario, alargando el costado.','Aguanta respirando unos segundos y cambia de lado.'],'Hazlo sentado.'],
+ respirar:[['De pie o sentado, con la espalda recta y los hombros sueltos.','Inhala lento por la nariz mientras subes los brazos.','Suelta el aire por la boca bajando los brazos.'],'Solo respira, sin mover los brazos.'],
+ baile:[['Pon la música que más te guste.','Muévete libre: brazos, caderas y pasos, sin pensar si lo haces bien.','Lo importante es moverse y sonreír.'],'Baila solo con los brazos, sentado.']
+};
+const howHtml=x=>{const h=HOW[x.id];if(!h)return'';return `<ol class="how">${h[0].map(t=>`<li>${esc(t)}</li>`).join('')}</ol><p class="note"><b>Más fácil:</b> ${esc(h[1])}</p>`};
 const stepsOf=r=>r.steps.map(([id,sec])=>({id,n:EXS[id][0],mood:EXS[id][1],sec}));
 const secOf=st=>S.demo?Math.max(6,Math.round(st.sec/5)):st.sec;
 const routine=id=>ROUTINES.find(r=>r.id===id);
@@ -651,13 +670,14 @@ V.train=()=>{const tp=todayPlan();if(!S.rid)S.rid=tp.rid||ranked()[0].id;const r
  const list=ROUTINES.filter(eligible).filter(F[S.filter]||F.todas).filter(x=>x.id!==r.id);
  return `<div class="screen"><div><div class="eyebrow">${isToday?'Tu rutina de hoy':'Rutina elegida'}</div><h1>${esc(r.n)}</h1></div>${stage('xs')}
  <div class="card"><p>${esc(r.desc)}</p><div class="chips" style="margin:10px 0"><span class="mini big">${r.min} min</span><span class="mini big">${LVL[r.lvl]}</span><span class="mini big">${r.steps.length} ejercicios</span></div>
-  ${stepsOf(r).map((s,i)=>`<div class="row" style="padding:6px 0;border-top:1px solid rgba(36,50,42,.07)"><b style="width:22px;color:var(--terra)">${i+1}</b><span class="grow">${esc(s.n)}</span><span class="note">${s.sec}s</span></div>`).join('')}</div>
+  ${stepsOf(r).map((s,i)=>`<details class="ex"><summary><b style="width:22px;color:var(--terra)">${i+1}</b><span class="grow">${esc(s.n)}</span><span class="note">${s.sec}s</span></summary>${howHtml(s)}</details>`).join('')}<p class="note" style="margin-top:8px">Toca un ejercicio para ver cómo se hace.</p></div>
  <div class="row"><button class="btn grow" id="start">Empezar</button><button class="btn sec" id="shuffle" title="Otra sugerencia">🔀 Otra</button></div>
  <div class="row card" style="padding:10px 14px"><span class="grow note" style="font-size:13px">Modo demostración (ejercicios cortos)</span><div class="sw ${S.demo?'on':''}" id="demo"></div></div>
  <div><div class="eyebrow" style="margin-bottom:8px">Más rutinas</div><div class="hscroll">${[['todas','Todas'],['cardio','Cardio'],['fuerza','Fuerza'],['estirar','Estirar y relajo'],['rapidas','Rápidas'],['silenciosas','Silenciosas']].map(([k,l])=>`<button class="chip ${S.filter===k?'on':''}" data-f="${k}" style="flex:none">${l}</button>`).join('')}</div></div>
  <div style="display:flex;flex-direction:column;gap:8px">${list.map(routineCard).join('')||'<p class="note">No hay rutinas con ese filtro.</p>'}</div></div>${tabs()}`};
 V.work=()=>{const r=routine(S.rid),st=stepsOf(r),e=st[S.exi],nx=st[S.exi+1];return `<div class="screen center"><div class="bar"><i style="width:${(S.exi)/st.length*100}%"></i></div><div class="eyebrow">${esc(r.n)} · ${S.exi+1} de ${st.length}</div><h1>${esc(e.n)}</h1>${stage('xs')}
  <div class="row" style="justify-content:center"><div class="ring" style="position:relative;width:150px;height:150px"><svg width="150" height="150"><circle cx="75" cy="75" r="66" stroke="rgba(36,50,42,.12)" stroke-width="10" fill="none"/><circle id="arc" cx="75" cy="75" r="66" stroke="#d9825f" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="415" stroke-dashoffset="0"/></svg><div id="cnt">${secOf(e)}</div></div></div>
+ <div class="card" style="text-align:left"><div class="eyebrow">Cómo se hace</div>${howHtml(e)}<p class="note" style="margin-top:6px">Si algo te duele, para y descansa.</p></div>
  <p class="note">${nx?'Sigue: '+esc(nx.n):'¡Último ejercicio!'}</p><div class="row" style="justify-content:center"><button class="btn sec sm" id="stop">Salir</button></div></div>`};
 V.done=()=>`<div class="screen center" style="justify-content:center">${stage()}<h1>¡Bien hecho!</h1><div class="bubble" style="text-align:left">Eso estuvo bacán. Hoy sumaste movimiento y quedó marcado en tu semana.</div>${doneCard()}<button class="btn" data-go="home">Volver</button></div>`;
 V.cook=()=>`<div class="screen"><div><div class="eyebrow">Cocina</div><h1>¿Qué tienes en casa?</h1></div>${stage('sm')}

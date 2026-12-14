@@ -1,6 +1,6 @@
 # Frases de Chanchi — borrador para revisar
 
-Nada de esto está en la maqueta todavía. Tacha lo que no te guste, corrige lo que suene raro y dime qué falta; después lo paso al código.
+Estas frases ya están conectadas a la app (constantes al inicio del bloque de contenido de `maqueta/index.html`). Si cambias algo aquí, hay que pasarlo también al código. No están conectados: la pausa entre ejercicios (no existe esa pantalla), los datos 13 a 18 y el dato 11 de la sección 6 (sin respaldo palabra por palabra), y la frase "Se pasó de 8" del agua (la meta tiene tope).
 
 **Reglas de tono que usé** (dime si quieres cambiar alguna):
 - Chileno suave: "po", "bacán", "al tiro", "once", "feria", sin pasarme de modismos.

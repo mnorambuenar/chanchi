@@ -352,8 +352,8 @@ const MOODS={
   else if(g<4.0){T.by=-.5;T.llx=T.lrx=-1.15;T.hz=sin(g*2.5)*.14;T.mouth='o';T.eye=.7+.4*sin(g*9);T.spark=true;T.alz=-.9;T.arz=.9;T.say=g<2.8?'¡Auch!':'…todo bien, todo bien'}
   else{T.by=sin((g-4)*3)*.02;T.say='¡Nadie vio nada!';T.eye=.8;T.hx=.1}},
  sneeze:(t,g)=>{if(g<1.6){const k=g/1.6;T.hx=-.32*k;T.eye=1-.9*k;T.mouth='o';T.brow=.2;T.say='Aaaa… aaaa…'}
-  else if(g<2.0){T.hx=.5;T.by=.2;T.mouth='big';T.eye=.05;T.spark=true;T.alz=-.7;T.arz=.7;T.say='¡¡ACHÚ!!'}
-  else{T.hx=.05;T.hz=sin(g*8)*.05;T.eye=.8;T.say='Uf, qué resfrío…'}},
+  else if(g<2.0){T.say='¡¡ACHÚ!!';T.hx=.5;T.by=.2;T.mouth='big';T.eye=.05;T.spark=true;T.alz=-.7;T.arz=.7;T.say='¡¡ACHÚ!!'}
+  else{T.hx=.05;T.hz=sin(g*8)*.05;T.eye=.8;T.say=pv(['Uf, qué resfrío…','Salud, salud, ¡gracias!'])}},
  spin:(t,g)=>{T.by=abs(sin(g*10))*.18;T.alz=-1.5;T.arz=1.5;T.mouth='big';T.eye=.4;T.llx=sin(g*12)*.3;T.lrx=-sin(g*12)*.3},
  dizzy:(t,g)=>{T.hz=sin(g*6)*.16;T.hx=sin(g*4.3)*.1;T.rz=sin(g*3)*.07;T.eye=.55+.5*sin(g*22);T.mouth='o';T.spark=true;T.alz=-.8+sin(g*5)*.4;T.arz=.8+sin(g*5.5)*.4;T.say=g<1.8?'¡Qué mareo!':'El piso se mueve…'},
  flex:(t,g)=>{const [i,k]=ph(g,[.8,1.9,3.1,4.2,5.4,6.6]),tr=sin(g*38)*.07;
@@ -398,7 +398,7 @@ const AUTO_OK=['idle','oh'],TAU=Math.PI*2;
 const GEST=['look','hello','stretch','sniff','yawn','hop','dance','drink','walk','moon','slip','snack','bubble','shiver','guitar','juggle','sneeze','spin','flex','hiccup','scratch','belly','peek','nap','karate'];
 const DUR={snack:4.6,bubble:4.2,shiver:3.6,guitar:4.4,juggle:5,look:3.4,hello:3.2,stretch:3.8,sniff:2.8,yawn:3.6,hop:2.3,dance:4.2,drink:4.6,walk:6,moon:6,slip:5.4,sneeze:3.6,spin:1.6,dizzy:2.6,flex:7,hiccup:3.4,scratch:3.2,belly:3.2,peek:3,nap:5.4,karate:5.2};
 const NEXT={spin:'dizzy'};
-const SAY={look:'¿Qué habrá por ahí?',hello:'¡Hola, po!',stretch:'Estirando… crac, crac',sniff:'Mmm, huele a once…',yawn:'Uf, qué sueñito…',hop:'¡Salto porque sí!',dance:'¡Un bailecito!',drink:'Una aguita, que se pasa.',walk:'Voy a dar una vuelta.',moon:'Moonwalk a la chilena',spin:'¡Pirueta!',flex:'¡Mira estos músculos!',scratch:'¿Dónde dejé las llaves?',belly:'¡Qué rico estuvo el almuerzo!',peek:'¿Me estabas mirando?',karate:'¡Hiyaaa!'};
+const SAY={"look": ["¿Qué habrá por ahí?", "¿Escuchaste eso?", "Ojo con las ardillas."], "hello": ["¡Hola, po!", "¡Eeeh, hola!", "¡Aquí estoy, aquí estoy!"], "stretch": ["Estirando… crac, crac", "Mi espalda dice hola", "Ahhh, qué rico."], "sniff": ["Mmm, huele a once…", "¿Sopaipillas?", "Huele a pan recién hecho."], "yawn": ["Uf, qué sueñito…", "Aaaah… me dormí con los ojos abiertos."], "hop": ["¡Salto porque sí!", "Estaba muy quieto.", "¡Hop, hop!"], "dance": ["¡Un bailecito!", "Esta canción la conozco.", "¡Que suene la cumbia!"], "drink": ["Una aguita, que se pasa."], "walk": ["Voy a dar una vuelta.", "Estiro las patitas.", "Ya vuelvo."], "moon": ["Moonwalk a la chilena"], "spin": ["¡Pirueta!", "¡Miren, no me caí!", "Triple giro, casi."], "flex": ["¡Mira estos músculos!"], "scratch": ["¿Dónde dejé las llaves?", "Me pica la oreja.", "Yo sé que tenía algo que hacer…"], "belly": ["¡Qué rico estuvo el almuerzo!", "Una sopaipilla más y reviento.", "Estoy lleno de felicidad."], "peek": ["¿Me estabas mirando?", "Te vi.", "¿Jugamos a las escondidas?"], "karate": ["¡Hiyaaa!", "Cinturón verde de ensaladas.", "Chanchi Ninja."], "hiccup": ["¡Hic!", "Me asusté solo.", "Tomé el agua muy rápido."], "nap": ["Zzz…", "¡Ya, ya, estoy despierto!", "No estaba durmiendo, estaba pensando."], "shiver": ["Brrr… qué frío", "¿Quién abrió la ventana?", "Necesito una chaqueta de chancho."], "guitar": ["¡Rock and roll!", "¡Gracias, Santiago!", "Esta es mi canción favorita."]};
 let workEff=0,workPush=0,workSay='';
 let mood='idle',moodTimer=null,t=0,last=performance.now(),blink=0,nextBlink=2;
 function setMood(m,ms){autoActive=false;mood=m;clearTimeout(moodTimer);if(ms)moodTimer=setTimeout(()=>{mood=S.baseMood},ms)}
@@ -427,7 +427,7 @@ function frame(now){
   if(e>.2||ps>0)T.sweat=true;
   T.rz+=sin(t*47)*.014*ps;T.hx+=sin(t*31)*.02*ps;
   if(workSay)T.say=workSay}
- const say=T.say||(autoActive?(SAY[mood]||''):'');if(say!==curSay){curSay=say;setCaption(say)}
+ const say=T.say||(autoActive&&SAY[mood]?pv(SAY[mood]):'');if(say!==curSay){curSay=say;setCaption(say)}
  for(const key in DEF){const v0=vel[key]||0,v=v0+((T[key]-cur[key])*190-v0*16)*dt;vel[key]=v;cur[key]+=v*dt}cur.eye=Math.max(.02,cur.eye);cur.bic=Math.max(0,cur.bic);
  ptr.x=ptr.y=0;
  nextBlink-=dt;if(nextBlink<0){blink=.13;nextBlink=2+Math.random()*3}if(blink>0)blink-=dt;
@@ -494,9 +494,35 @@ const OB=[
  {q:'¿Cuántos vasos de agua quieres tomar al día? Las guías chilenas sugieren de 6 a 8.',key:'wg',opts:['6','8','10'],lab:{6:'6 vasos (lo mínimo sugerido)',8:'8 vasos (la meta clásica)',10:'10 vasos (si haces harto ejercicio)'}},
  {q:'¿Cada cuánto te aviso?',key:'freq',opts:['2','3','5'],lab:{2:'2 al día (tranqui)',3:'3 al día',5:'5 al día (intenso)'}}
 ];
-const TIPS=['Si trabajas sentado, párate 2 minutos cada hora y estira. Tu espalda te lo agradece.','Las legumbres (porotos, lentejas, garbanzos) son baratas, llenan y son parte de lo mejor de la cocina chilena.','En la feria lo de estación sale más rico y más barato.','Comer sin pantallas ayuda a notar cuándo ya estás satisfecho.','¿Sin ganas de entrenar? Haz solo 5 minutos. Partir es lo más difícil.','Un vaso de agua al despertar: parte fácil y suma.'];
-const FACTS=['Dato: caminar 30 minutos al día cuenta como actividad física. No necesitas gimnasio.','Dato: la OMS recomienda entre 150 y 300 minutos de actividad moderada por semana.','Dato: moverse un poquito siempre es mejor que quedarse quieto.'];
-const NOTIFS=[{h:'09:30',i:'💧',t:'¡Hora de una aguita! Un vaso y seguimos.'},{h:'12:15',i:'🍲',t:'Consejo: arma el plato con harta verdura y una legumbre.'},{h:'16:00',i:'🤸',t:'Pausa activa de 2 minutos: párate y estira los brazos.'},{h:'19:30',i:'💡',t:FACTS[0]}];
+const TIPS=["Si trabajas sentado, párate 2 minutos cada hora y estira. Tu espalda te lo agradece.", "¿Sin ganas de entrenar? Haz solo 5 minutos. Partir es lo más difícil.", "Sube por las escaleras cuando puedas. Cuenta como ejercicio de verdad.", "Habla por teléfono caminando. Dos tareas en una.", "Ponte los zapatos y sal a dar una vuelta a la manzana. Sin meta, solo salir.", "Después de comer, una caminata corta es una buena excusa para moverse un poco.", "Cambia de postura seguido. La mejor postura es la que se mueve.", "Un baile en la cocina mientras se calienta el agua también cuenta.", "Las legumbres (porotos, lentejas, garbanzos) son baratas, llenan y son lo mejor de la cocina chilena.", "En la feria lo de estación sale más rico y más barato.", "Comer sin pantallas ayuda a notar cuándo ya estás satisfecho.", "Ponle color a tu día: apunta a 5 porciones de fruta y verdura (3 de verdura y 2 de fruta).", "La fruta entera gana al jugo: trae su fibra.", "Las ensaladas no son aburridas si les pones palta, limón y cilantro.", "Cocinar para varios días ahorra plata y tiempo. Una olla de lentejas rinde.", "Si vas a la feria con hambre, compras de más. Come algo antes de ir.", "Prueba una verdura nueva cada semana. Zapallo italiano, acelga, betarraga.", "El pan integral y la marraqueta entran en el plan, con medida y sin culpa.", "Un vaso de agua al despertar: parte fácil y suma.", "Ten una botella a la vista. Lo que se ve, se toma.", "¿No te gusta el agua sola? Agrégale limón, pepino o menta.", "Mejor agua que jugos o bebidas. Las guías chilenas sugieren de 6 a 8 vasos al día.", "Dormir bien ayuda a todo: hambre, humor y energía.", "Cinco respiraciones profundas antes de comer te ayudan a ir más lento.", "Apaga las pantallas un rato antes de dormir. Tu cabeza descansa mejor.", "Si estás estresado, caminar 10 minutos suele ayudar.", "Compararte con otros no suma. Compárate con tu yo de ayer.", "Equivocarse un día no arruina el plan. Se retoma y ya.", "Celebra lo pequeño: terminar una rutina, tomar tu agua, cocinar en casa.", "No tiene que ser perfecto. Tiene que ser constante y entretenido."];
+const FACTS=["Dato: moverse un poquito siempre cuenta; cada movimiento suma para la salud (OMS).", "Dato: la OMS recomienda a los adultos entre 150 y 300 minutos de actividad aeróbica moderada por semana (o 75 a 150 si es intensa).", "Dato: la OMS también recomienda fortalecer los músculos, de todos los grupos principales, 2 o más días por semana.", "Dato: caminar cuenta como actividad física. No necesitas gimnasio.", "Dato: según las Guías Alimentarias de Chile, conviene comer legumbres al menos 2 veces por semana. Son económicas y nutritivas.", "Dato: las guías chilenas recomiendan comer pescado al menos 2 veces por semana.", "Dato: las guías chilenas apuntan a 5 porciones de frutas y verduras al día: 3 de verduras y 2 de frutas.", "Dato: las guías chilenas sugieren de 6 a 8 vasos de agua al día, sin reemplazarla por jugos o bebidas.", "Dato: combinar legumbres con cereales, como lentejas con arroz, mejora la calidad de la proteína (guías chilenas).", "Dato: las guías chilenas recomiendan comer sin pantallas.", "Dato: los adultos deberían dormir 7 o más horas por noche (consenso de las sociedades de medicina del sueño, 2015)."];
+const WORK_START=["¡Vamos, po! Yo hago los ejercicios contigo.", "Partimos suave, sin apuro.", "Agua cerca y buena onda. ¡Dale!", "Hoy toca {r}. Fácil, tú puedes."];
+const WORK_CHANGE=["¡Siguiente! Este te va a gustar.", "Cambio de aire. ¡Vamos!", "Ya, ahora este. Respira y sigue.", "¡Bacán! Sigamos."];
+const WORK_MID=["¡Ya vamos por la mitad! Ya pasó lo difícil.", "Mitad de camino. Tu cuerpo ya se está despertando.", "¡Mitad! Te lo estás ganando."];
+const WORK_LAST=["¡Último! Dale con todo lo que tengas.", "¡Falta poquito! Ya casi, ya casi.", "Este es el final, y lo vas a clavar."];
+const WORK_CAT={"cardio": ["¡Ritmo, ritmo!", "Más rápido… ¡o más tranquilo, como tú puedas!", "Esto es un bailecito disfrazado.", "¡Cómo sudamos, po!"], "fuerza": ["Firme el abdomen.", "Controla, sin apuro.", "Eso, así de bien."], "estirar": ["Suelta los hombros.", "Sin dolor, solo estira.", "Respira hondo… eso."], "respirar": ["Inhala por la nariz…", "…y suelta por la boca.", "Qué rico ese aire."]};
+const PUSH=["¡Un poco más!", "¡Tú puedes!", "¡No pares ahora!", "¡Supérate!"];
+const STOP=["Está bien. Algo es algo, y hoy contó.", "Sin drama. Mañana seguimos, o más rato si quieres."];
+const GREET={"m": ["¡Buenos días! ¿Un vaso de agua para partir?", "Buen día, po. Hoy puede ser poquito, no tiene que ser perfecto.", "Mañanita. Estírate un poco antes del café."], "d": ["¡Buen provecho! ¿Qué hay para almorzar? Dime qué tienes y vemos.", "Hora de almuerzo. Harta verdura y una legumbre, ¿ya?", "¿Almorzaste ya o te estoy interrumpiendo?"], "t": ["Tarde de pausa activa: ¿dos minutos de estiramiento?", "Se viene la once. Yo ya estoy pensando en la marraqueta.", "¿Cómo va el día? Un ratito de movimiento no le hace mal a nadie."], "n": ["¡Buenas noches! Una rutina suave para bajar revoluciones, ¿te tinca?", "A esta hora se puede estirar tranquilo. Sin apuro.", "Hoy ya hiciste lo que pudiste. Mañana seguimos."], "mad": ["¿Tú despierto a esta hora? Yo también, pero porque soy chancho.", "Es tarde, po. Mejor a dormir; mañana nos movemos."]};
+const STREAKL={"1": "¡Partiste! Eso ya es lo más difícil.", "3": "¡3 días seguidos! Ya hay hábito en camino.", "7": "¡Una semana completa! Estoy emocionado, en serio.", "14": "¡Dos semanas! Esto ya es parte de tu vida.", "30": "¡Un mes! Te mereces un aplauso de cuerpo entero."};
+const GRACE=["Ayer no pudiste, y no pasa nada. Usé tu día de gracia, la racha sigue.", "Un día de descanso también es parte del plan. Seguimos hoy."];
+const BACK=["¡Volviste! Te eché de menos. Partimos suave.", "Qué bueno verte de nuevo. Sin culpa, desde acá seguimos.", "Retomar también cuenta. Una rutina cortita y listo."];
+const NOGANAS=["Con 5 minutos basta. Si después quieres más, seguimos.", "¿Y si solo caminamos un poquito? También cuenta.", "Ya, hoy rutina express: dos ejercicios y chao."];
+const WATER0="Oye, ¿y el agua? Un vasito y seguimos.";
+const WATERHALF="¡A mitad de camino con el agua!";
+const WATERFULL="¡Meta de agua cumplida! Soy el chancho más hidratado de Chile.";
+const WEEKDONE=["¡Cumpliste todas tus sesiones de la semana! Eso es constancia de verdad.", "¡Semana redonda! Tu cuerpo lo notó y yo también."];
+const FIRSTRUT="¡Primera rutina! Desde acá todo suma.";
+const FIRSTREC="¡Primera receta pedida! Ahora a cocinar, po.";
+const END=["¡Eso estuvo bacán! Hoy sumaste movimiento y quedó marcado en tu semana.", "¡Lo hiciste! Estoy orgulloso de ti, y de mí un poco también.", "Listo, campeón. Ahora toma agua y estira un poco más si quieres.", "¡Misión cumplida! La marraqueta de la once te la ganaste.", "Hoy venciste a la flojera. Mañana ni se va a dar cuenta de quién manda.", "¡Terminamos! Y no me caí ni una vez, ¡récord!"];
+const COOK_THINK=["Mmm, déjame pensar…", "A ver qué tenemos por aquí…", "Revisando el refri con la mirada…"];
+const COOK_OK=["¡Mira lo que encontré!", "Con eso sale algo bueno, ya vas a ver.", "Esto te va a gustar, y es fácil."];
+const COOK_MISS=["Casi lo tienes. Solo te falta {i}.", "Con {i} quedaría perfecto. ¿Tienes algo parecido?", "Se puede hacer sin {i}, solo cambia un poquito."];
+const COOK_NONE=["Hmm, esto es difícil. ¿Tienes arroz, huevos o algo de verdura?"];
+const COOK_FULL="¡Qué plato más completo! Verdura, proteína y algo que llena.";
+const NT={"water": ["¡Hora de una aguita! Un vaso y seguimos.", "Psst… ¿ya tomaste agua? Un vasito.", "Chanchi con sed. ¿Y tú?", "Agua, agua, agua. Es lo único que te pido.", "¿Y si tomamos agua juntos?"], "move": ["Pausa activa de 2 minutos: párate y estira los brazos.", "¿Llevas rato sentado? Párate, camina hasta la cocina y vuelve.", "Dale 5 minutos a tu cuerpo. Yo te acompaño.", "Tu rutina de hoy te espera, y es cortita.", "Hoy toca {r}. ¿Te tinca?"], "food": ["Consejo: arma el plato con harta verdura y una legumbre.", "Dime qué tienes en el refri y te digo qué cocinar.", "¿Ya pensaste en la once? Hay marraqueta, palta y un té.", "Antes de ir a la feria, revisa qué tienes en casa."], "mood": ["¿Cómo vas hoy? Aunque sea poquito, suma.", "Respira profundo 3 veces. Eso es todo lo que te pido.", "Hoy no tiene que ser perfecto. Solo moverse un poco.", "Tu racha está en {N} días. No la dejes sola."], "night": ["Hora de bajar el ritmo. ¿Un estiramiento suave antes de dormir?", "Hoy hiciste lo que pudiste. Buenas noches, de parte de tu chancho."]};
+const rnd=a=>a[Math.floor(Math.random()*a.length)],pk=(a,n=0)=>a[Math.floor(n)%a.length],pv=a=>a[Math.floor(mstart*977)%a.length];
+const CATX={marcha:'cardio',jacks:'cardio',saltos:'cardio',boxeo:'cardio',baile:'cardio',sentadillas:'fuerza',silla:'fuerza',estocadas:'fuerza',puntas:'fuerza',giros:'fuerza',tocar:'estirar',lateral:'estirar',circulos:'estirar',respirar:'respirar'};
 
 /* ---- ejercicios y rutinas ---- */
 const EXS={marcha:['Marcha con rodillas altas','march'],jacks:['Jumping jacks','jacks'],saltos:['Saltos de cuerda (sin cuerda)','jump'],sentadillas:['Sentadillas','squat'],silla:['Sentarse y pararse de la silla','squat'],estocadas:['Estocadas','lunge'],giros:['Giros de torso','twist'],boxeo:['Boxeo al aire','punch'],circulos:['Aleteo de brazos','circles'],puntas:['Elevación de talones','calf'],tocar:['Tocar las puntas de los pies','bend'],lateral:['Estiramiento lateral','stretch'],respirar:['Respiración profunda','breathe'],baile:['Baile libre','dance']};
@@ -674,6 +700,15 @@ function healthCard(){const L=[];
  L.push('Chanchi da ideas generales de ejercicio y comida. No reemplaza a un médico ni a un nutricionista. Si algo te duele, para.');
  return `<div class="card"><div class="eyebrow">Aviso de salud</div>${L.map(x=>`<p class="note" style="margin-top:6px">${esc(x)}</p>`).join('')}</div>`}
 function pendingYesterday(){const i=todayIdx()-1;if(i<0||!S.week)return null;const w=S.week[i],t=S.week[todayIdx()];return w&&w.rid&&!w.done&&t&&t.rid!==w.rid&&!t.done?w.rid:null}
+function doneExtra(){const L=[],st=weekStats();if((S.log||[]).length===1)L.push(FIRSTRUT);if(st.sess&&st.sd>=st.sess)L.push(rnd(WEEKDONE));return L.map(x=>`<div class="bubble" style="text-align:left">${esc(x)}</div>`).join('')}
+function moodLine(){const h=new Date().getHours(),t=fmt(new Date()),L=S.log||[],ld=L.length?L[L.length-1].date:null,days=ld?Math.round((new Date(t)-new Date(ld))/864e5):0,y=new Date();y.setDate(y.getDate()-1);
+ const doneToday=L.some(l=>l.date===t);
+ if(ld&&days>=3)return rnd(BACK);
+ if(S.streak>0&&S.grace===0&&!doneToday&&!L.some(l=>l.date===fmt(y)))return rnd(GRACE);
+ if(doneToday&&STREAKL[S.streak])return STREAKL[S.streak];
+ if(h>=12&&h<20&&S.water===0)return WATER0;
+ if(S.water>=goal())return WATERFULL;
+ return rnd(GREET[h<6?'mad':h<12?'m':h<16?'d':h<20?'t':'n'])}
 function doneCard(){const L=S.log||[],c=L[L.length-1],pv=L[L.length-2];if(!c)return'';
  const m=!pv?`¡Tu primera sesión: ${c.min} min!`:c.min>pv.min?`¡Superaste tu sesión anterior! ${c.min} min contra ${pv.min}.`:`Mantuviste tu ritmo: ${c.min} min.`;
  return `<div class="card" style="text-align:left"><div class="eyebrow">Tu esfuerzo</div><div style="margin-top:4px;font-weight:650">💪 ${m}</div></div>`}
@@ -705,8 +740,8 @@ V.home=()=>{const tp=todayPlan(),r=tp.rid?routine(tp.rid):null,st=weekStats();
  return `<div class="screen">
  <div class="row"><div class="grow"><div class="eyebrow">Hoy</div><h1>Hola${S.name?', '+esc(S.name):''}</h1></div><div class="card stat" data-go="prog" style="padding:8px 14px">🔥 ${S.streak}</div></div>
  ${stage('xs')}
- <div class="bubble" id="say">${esc(TIPS[S.tipIdx%TIPS.length])}</div>
- <div class="card"><div class="eyebrow">Rutina de hoy</div>${r?`<div class="row" style="margin-top:6px"><div class="grow"><b style="font-size:17px">${esc(r.n)}</b><br><span class="note">${r.min} min · ${LVL[r.lvl]}</span></div><button class="btn sm" data-go="train">${tp.done?'Repetir':'Empezar'}</button></div>`:`<div class="row" style="margin-top:6px"><div class="grow"><b style="font-size:17px">Día de descanso</b><br><span class="note">Una caminata libre también cuenta.</span></div><button class="btn sec sm" data-go="train">Ver rutinas</button></div>`}</div>
+ <div class="bubble" id="say">${esc(moodLine())}</div>
+ <div class="card"><div class="eyebrow">Rutina de hoy</div>${r?`<div class="row" style="margin-top:6px"><div class="grow"><b style="font-size:17px">${esc(r.n)}</b><br><span class="note">${r.min} min · ${LVL[r.lvl]}</span></div><button class="btn sm" data-go="train">${tp.done?'Repetir':'Empezar'}</button></div><button class="chip" id="noganas" style="margin-top:10px;padding:5px 12px;font-size:12px">Hoy no tengo ganas</button>`:`<div class="row" style="margin-top:6px"><div class="grow"><b style="font-size:17px">Día de descanso</b><br><span class="note">Una caminata libre también cuenta.</span></div><button class="btn sec sm" data-go="train">Ver rutinas</button></div>`}</div>
  ${pendingYesterday()?`<div class="card"><div class="eyebrow">Quedó pendiente</div><div class="row" style="margin-top:6px"><span class="grow">Ayer te tocaba <b>${esc(routine(pendingYesterday()).n)}</b>. ¿La hacemos hoy?</span><button class="btn sm" id="mvpend">Hoy</button></div></div>`:''}
  <div class="card"><div class="row"><div class="grow"><div class="eyebrow">Mi semana</div><b>${st.sd} de ${st.sess} sesiones</b> <span class="note">· ${st.done}/${st.plan} min</span></div>${ring(st.plan?st.done/st.plan:0,50)}</div><div style="margin-top:10px">${weekStrip()}</div><button class="chip" data-go="plan" style="margin-top:10px;padding:5px 12px;font-size:12px">Ver o editar mi plan</button></div>
  <div class="card"><div class="row"><b class="grow">Agua</b><div class="stepper"><button id="minus" aria-label="Quitar un vaso">−</button><span id="wl" style="min-width:48px;text-align:center" class="note">${S.water}/${goal()}</span><button id="plus" aria-label="Agregar un vaso">+</button></div></div><div class="drops">${dropsHtml()}</div>
@@ -727,7 +762,7 @@ V.work=()=>{const r=routine(S.rid),st=stepsOf(r),e=st[S.exi],nx=st[S.exi+1];retu
  <div class="row" style="justify-content:center"><div class="ring" style="position:relative;width:150px;height:150px"><svg width="150" height="150"><circle cx="75" cy="75" r="66" stroke="rgba(36,50,42,.12)" stroke-width="10" fill="none"/><circle id="arc" cx="75" cy="75" r="66" stroke="#d9825f" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="415" stroke-dashoffset="0"/></svg><div id="cnt">${secOf(e)}</div></div></div>
  <div class="card" style="text-align:left"><div class="eyebrow">Cómo se hace</div>${howHtml(e)}<p class="note" style="margin-top:6px">Si algo te duele, para y descansa.</p></div>
  <p class="note">${nx?'Sigue: '+esc(nx.n):'¡Último ejercicio!'}</p><div class="row" style="justify-content:center"><button class="btn sec sm" id="stop">Salir</button></div></div>`};
-V.done=()=>`<div class="screen center" style="justify-content:center">${stage()}<h1>¡Bien hecho!</h1><div class="bubble" style="text-align:left">Eso estuvo bacán. Hoy sumaste movimiento y quedó marcado en tu semana.</div>${doneCard()}<button class="btn" data-go="home">Volver</button></div>`;
+V.done=()=>`<div class="screen center" style="justify-content:center">${stage()}<h1>¡Bien hecho!</h1><div class="bubble" style="text-align:left">${esc(rnd(END))}</div>${doneCard()}${doneExtra()}<button class="btn" data-go="home">Volver</button></div>`;
 V.cook=()=>`<div class="screen"><div><div class="eyebrow">Cocina</div><h1>¿Qué tienes en casa?</h1></div>${stage('sm')}
  <input class="txt" id="q" placeholder="Busca un alimento (ej: choclo, jurel, té)" value="${esc(S.q)}">
  <div class="hscroll" id="cats">${CAT.map(c=>`<button class="cat ${S.cat===c.id&&!S.q?'on':''}" data-c="${c.id}"><span>${c.e}</span>${c.l}</button>`).join('')}</div>
@@ -750,10 +785,15 @@ let installEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault()
 const permState=()=>NATIVE?nativePerm:'Notification' in window?Notification.permission:'no';
 async function refreshPerm(){if(!NATIVE)return;try{const r=await LN().checkPermissions();nativePerm=r.display==='granted'?'granted':r.display==='denied'?'denied':'default'}catch(e){}}
 const permText=()=>({no:'Tu navegador no permite avisos.',default:'Desactivados.',granted:'Activados ✅',denied:'Bloqueados: actívalos en los ajustes del navegador.'}[permState()]);
-const WATERMSG=['¡Hora de una aguita! Un vaso y seguimos.','Un vasito de agua y seguimos, po.','Tu cuerpo te lo agradece: ¡a tomar agua!'];
-function dayNotifs(off=0){const T={2:['10:30','19:00'],3:['09:30','13:00','19:00'],5:['08:30','11:00','13:30','17:00','20:00']}[S.freq]||['09:30','13:00','19:00'],dn=new Date().getDate()+off,o=[];
- T.forEach((h,i)=>{const k=i%3;if(k===1&&S.notif.tips)o.push({h,i:'💡',t:TIPS[(dn+i)%TIPS.length]});else if(k===2&&S.notif.facts)o.push({h,i:'✨',t:FACTS[(dn+i)%FACTS.length]});else o.push({h,i:'💧',t:WATERMSG[(dn+i)%WATERMSG.length]})});
- if(!S.notif.night){o.unshift({h:'07:45',i:'☀️',t:'¡Buen día! ¿Estiramos un poquito antes de partir?'});o.push({h:'22:15',i:'🌙',t:'Un estirón suave y a dormir. ¡Buenas noches!'})}
+function dayNotifs(off=0){const T={2:['10:30','19:00'],3:['09:30','13:00','19:00'],5:['08:30','11:00','13:30','17:00','20:00']}[S.freq]||['09:30','13:00','19:00'],dn=new Date().getDate()+off,o=[],ord=['water','move','tip','fact','mood','food'],wi=todayIdx()+off,pl=S.week&&wi<7?S.week[wi]:null,rn=pl&&pl.rid?routine(pl.rid).n:null;
+ T.forEach((h,i)=>{let k=ord[i%ord.length];if(k==='tip'&&!S.notif.tips)k='water';if(k==='fact'&&!S.notif.facts)k='food';const pf=a=>a[(dn+i)%a.length];
+  if(k==='water')o.push({h,i:'💧',t:pf(NT.water)});
+  else if(k==='move')o.push({h,i:'🏃',t:pf(NT.move.filter(x=>rn||!x.includes('{r}'))).replace('{r}',rn||'')});
+  else if(k==='tip')o.push({h,i:'💡',t:pf(TIPS)});
+  else if(k==='fact')o.push({h,i:'✨',t:pf(FACTS)});
+  else if(k==='mood')o.push({h,i:'🙂',t:pf(NT.mood.filter(x=>S.streak>0||!x.includes('{N}'))).replace('{N}',S.streak)});
+  else o.push({h,i:'🍲',t:pf(NT.food)})});
+ if(!S.notif.night){o.unshift({h:'07:45',i:'☀️',t:'¡Buen día! ¿Estiramos un poquito antes de partir?'});o.push({h:'22:15',i:'🌙',t:NT.night[dn%2]})}
  return o}
 async function scheduleNative(){if(!NATIVE||!S.done||nativePerm!=='granted')return;
  try{const ln=LN();await ln.createChannel({id:'avisos',name:'Avisos de Chanchi',description:'Recordatorios de agua, consejos y datos',importance:4,visibility:1,vibration:true});
@@ -792,12 +832,12 @@ function renderTray(){const t=$('#tray');if(!t)return;$('#cnt2').textContent=S.i
  $('#bal').innerHTML=B.map(([l,g])=>`<span class="mini ${has(g)?'ok':''}">${has(g)?'✓':'○'} ${l}</span>`).join('')}
 function showRecipes(){const {plates,drinks}=recipesFor(),el=$('#res'),R=o=>{const r=o.r;return `<div class="card recipe"><div class="row"><h2 class="grow">${r.e} ${esc(r.n)}</h2><span class="mini">${r.time} min</span></div>
  <div class="chips" style="margin:8px 0"><span class="mini ${o.miss.length?'':'ok'}">${o.miss.length?'Usas '+o.hits+' de '+o.total+' básicos':'¡Tienes todo!'}</span>${o.miss.slice(0,3).map(m=>`<span class="mini warn">Falta: ${esc(m)}</span>`).join('')}</div>
- <p style="line-height:1.45;font-size:14px">${esc(r.steps)}</p>${o.di.omit.length?`<p class="note" style="margin-top:6px">⚠️ Omite: ${esc(o.di.omit.join(', '))} (por tu restricción).</p>`:''}<p class="note" style="margin-top:6px">💡 ${esc(r.tip)}</p>${o.di.notes.map(n=>`<p class="note" style="margin-top:4px">ℹ️ ${esc(n)}</p>`).join('')}</div>`};
+ ${o.miss.length===1?`<p class="note" style="margin-top:6px">${esc(rnd(COOK_MISS).replace(/\{i\}/g,o.miss[0]))}</p>`:''}<p style="line-height:1.45;font-size:14px">${esc(r.steps)}</p>${o.di.omit.length?`<p class="note" style="margin-top:6px">⚠️ Omite: ${esc(o.di.omit.join(', '))} (por tu restricción).</p>`:''}<p class="note" style="margin-top:6px">💡 ${esc(r.tip)}</p>${o.di.notes.map(n=>`<p class="note" style="margin-top:4px">ℹ️ ${esc(n)}</p>`).join('')}</div>`};
  if(!S.ing.length){el.innerHTML='<div class="bubble">Marca al menos un alimento.</div>';return}
  const hasP=S.ing.some(n=>['proteinas','legumbres'].includes(catOf(n))),hasV=S.ing.some(n=>['verduras','frutas'].includes(catOf(n)));
- setMood('cook');el.innerHTML='<div class="bubble">Mmm, déjame pensar…</div>';const dn=S.diet.filter(d=>d!=='Ninguna'),flt=dn.length?`<div class="chips"><span class="note">Filtrando para:</span>${dn.map(d=>`<span class="mini big">${esc(d)}</span>`).join('')}</div>`:'',disc='<p class="note">Ideas generales: no reemplazan a tu médico ni a un nutricionista. Revisa siempre las etiquetas.</p>';
- setTimeout(()=>{setMood('cheer',1500);if(plates.length||drinks.length){S.cooked=true;checkAch()}
-  el.innerHTML=flt+(plates.length?plates.map(R).join(''):'<div class="bubble">Con eso no se me ocurre un plato'+(dn.length?' que sirva con tus restricciones':'')+'. Agrega una verdura, una proteína o un cereal.</div>')+(drinks.length?`<div class="eyebrow">Para tomar</div>${drinks.map(R).join('')}`:'')+(plates.length&&(!hasP||!hasV)?`<div class="bubble">Para un plato más equilibrado te falta ${!hasV?'una verdura o fruta':'una proteína o legumbre'}.</div>`:'')+disc},1400)}
+ setMood('cook');el.innerHTML='<div class="bubble">'+esc(rnd(COOK_THINK))+'</div>';const dn=S.diet.filter(d=>d!=='Ninguna'),flt=dn.length?`<div class="chips"><span class="note">Filtrando para:</span>${dn.map(d=>`<span class="mini big">${esc(d)}</span>`).join('')}</div>`:'',disc='<p class="note">Ideas generales: no reemplazan a tu médico ni a un nutricionista. Revisa siempre las etiquetas.</p>';
+ setTimeout(()=>{setMood('cheer',1500);if(plates.length||drinks.length){const first=!S.cooked;S.cooked=true;checkAch();if(first)setTimeout(()=>showToast({i:'🍳',t:FIRSTREC}),4800)}
+  el.innerHTML=flt+(plates.length?`<div class="bubble">${esc(rnd(COOK_OK))}</div>`+plates.map(R).join(''):'<div class="bubble">'+(Math.random()<.5?'Con eso no se me ocurre un plato'+(dn.length?' que sirva con tus restricciones':'')+'. Agrega una verdura, una proteína o un cereal.':COOK_NONE[0])+'</div>')+(drinks.length?`<div class="eyebrow">Para tomar</div>${drinks.map(R).join('')}`:'')+(plates.length&&(!hasP||!hasV)?`<div class="bubble">Para un plato más equilibrado te falta ${!hasV?'una verdura o fruta':'una proteína o legumbre'}.</div>`:'')+(plates.length&&hasP&&hasV?`<div class="bubble">${esc(COOK_FULL)}</div>`:'')+disc},1400)}
 
 /* ---------- eventos ---------- */
 function baseMoodFor(){switch(S.screen){case'tour':return TOUR[S.tour].m;case'ob':return OB[S.ob].key==='name'?'hello':'oh';case'plan':case'done':return'cheer';case'work':return stepsOf(routine(S.rid))[S.exi].mood;case'cook':return'oh';default:return'idle'}}
@@ -813,7 +853,7 @@ function afterRender(){
    else{S[o.key]=v;$$('.chip').forEach(x=>x.classList.toggle('on',x===c))}});
   $('#onext').onclick=()=>{if(S.ob<OB.length-1){S.ob++;render()}else{S.done=true;S.week=null;S.rid=null;S.seen=null;go('plan')}};
   const b=$('#back');if(b)b.onclick=()=>{S.ob--;render()}}
- if(S.screen==='home'){$('#plus').onclick=()=>{if(S.water<goal()){S.water++;paintWater();setMood('drink',4600)}};$('#minus').onclick=()=>{if(S.water>0){S.water--;paintWater()}};const gs=d=>{S.wg=String(clamp(goal()+d,4,12));if(S.water>goal())S.water=goal();paintWater()};$('#gminus').onclick=()=>gs(-1);$('#gplus').onclick=()=>gs(1)}
+ if(S.screen==='home'){$('#plus').onclick=()=>{if(S.water<goal()){S.water++;const b4=S.seen?S.seen.size:0;paintWater();setMood('drink',4600);const dl=(S.seen&&S.seen.size>b4)?4800:0;if(S.water===goal())setTimeout(()=>showToast({i:'💧',t:WATERFULL}),dl);else if(S.water===Math.round(goal()/2))setTimeout(()=>showToast({i:'💧',t:WATERHALF}),dl)}};if($('#noganas'))$('#noganas').onclick=()=>{const l=ranked().slice().sort((a,b)=>a.min-b.min)[0];S.rid=l.id;showToast({i:'🐷',t:rnd(NOGANAS)});go('train')};$('#minus').onclick=()=>{if(S.water>0){S.water--;paintWater()}};const gs=d=>{S.wg=String(clamp(goal()+d,4,12));if(S.water>goal())S.water=goal();paintWater()};$('#gminus').onclick=()=>gs(-1);$('#gplus').onclick=()=>gs(1)}
  if(S.screen==='train'){
   $('#start').onclick=()=>{S.exi=0;go('work')};
   $('#shuffle').onclick=()=>{const l=ranked().filter(x=>x.id!==S.rid);S.sug++;S.rid=l[S.sug%l.length].id;render()};
@@ -840,10 +880,11 @@ function afterRender(){
 function paintWater(){save();const d=$('.drops');if(d)d.innerHTML=dropsHtml();const n=$('#wl');if(n)n.textContent=S.water+'/'+goal();const g=$('#gl');if(g)g.textContent=goal();checkAch()}
 let timer=null;
 function runEx(){clearInterval(timer);const st=stepsOf(routine(S.rid)),e=st[S.exi],total=secOf(e),n=st.length;let left=total;const arc=$('#arc'),cnt=$('#cnt');
- const upd=()=>{const p=(total-left)/total,calm=e.mood==='breathe'||e.mood==='stretch',A=['¡Un poco más!','¡Tú puedes!','¡No pares ahora!','¡Supérate!'],B=['¡Vamos!','¡Dale!','¡A mover el cuerpo!'];
+ const salt=Math.floor(Math.random()*1e6),rn=routine(S.rid).n;
+ const upd=()=>{const p=(total-left)/total,calm=e.mood==='breathe'||e.mood==='stretch',el=total-left;
   workEff=(S.exi+p)/n;workPush=p>.7?(p-.7)/.3:0;
-  workSay=calm?(p<.5?'Respira hondo… suelta.':'Ya pasó lo difícil.'):(S.exi===n-1&&p>.5?'¡Último esfuerzo! ¡Supérate!':p>.7?A[S.exi%4]:p<.2?B[S.exi%3]:workEff>.6?'¡Cómo sudamos, po!':'¡Así, muy bien!')};
- upd();$('#stop').onclick=()=>{clearInterval(timer);go('train')};
+  workSay=(S.exi===n-1&&p>.5)?pk(WORK_LAST,salt):(!calm&&p>.7)?pk(PUSH,salt+S.exi):(S.exi===0&&p<.3)?pk(WORK_START,salt).replace('{r}',rn):(S.exi===Math.floor(n/2)&&p<.4)?pk(WORK_MID,salt):(S.exi>0&&p<.2)?pk(WORK_CHANGE,salt+S.exi):pk(WORK_CAT[CATX[e.id]]||WORK_CAT.cardio,salt+S.exi+Math.floor(el/10))};
+ upd();$('#stop').onclick=()=>{clearInterval(timer);showToast({i:'🐷',t:rnd(STOP)});go('train')};
  arc.style.transition='stroke-dashoffset 1s linear';
  timer=setInterval(()=>{left--;upd();cnt.textContent=Math.max(left,0);arc.style.strokeDashoffset=415*(1-left/total);
   if(left<=0){clearInterval(timer);if(S.exi<st.length-1){S.exi++;render()}else{S.log.push({rid:S.rid,min:routine(S.rid).min,date:fmt(new Date())});recompute();syncWeek();save();go('done');checkAch()}}},1000)}

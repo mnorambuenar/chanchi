@@ -2,7 +2,7 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-Chanchi: app de vida sana con un chanchito entrenador (rutinas en casa, comida chilena, avisos). Uso privado entre amigos, no se publica en tiendas. Todo el texto de cara al usuario va en español de Chile, tono bromista. Decisiones de producto en `PROPUESTA.md` (sección 0); borrador de frases en `FRASES.md` (aún no conectado a la app).
+Chanchi: app de vida sana con un chanchito entrenador (rutinas en casa, comida chilena, avisos). Uso privado entre amigos, no se publica en tiendas. Todo el texto de cara al usuario va en español de Chile, tono bromista. Decisiones de producto en `PROPUESTA.md` (sección 0); frases de Chanchi en `FRASES.md` (copia legible de las constantes de frases del `index.html`; si cambias una, cambia ambas).
 
 ## Piezas y cómo se relacionan
 

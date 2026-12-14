@@ -24,7 +24,7 @@ jobs:
         env:
           KS: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
         run: |
-          if [ -n "$KS" ]; then mkdir -p ~/.android && echo "$KS" | base64 -d > ~/.android/debug.keystore; echo "Firma estable restaurada"; else echo "Sin firma estable: el APK se firma con una clave nueva"; fi
+          if [ -n "$KS" ]; then mkdir -p ~/.android && echo "$KS" | base64 -d > ~/.android/debug.keystore; echo "CHANCHI_KEYSTORE=$HOME/.android/debug.keystore" >> "$GITHUB_ENV"; echo "Firma estable restaurada"; else echo "Sin firma estable: el APK se firma con una clave nueva"; fi
       - name: Instalar dependencias
         working-directory: android-app
         run: npm ci

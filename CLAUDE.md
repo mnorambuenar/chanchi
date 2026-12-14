@@ -6,7 +6,7 @@ Chanchi: app de vida sana con un chanchito entrenador (rutinas en casa, comida c
 
 ## Piezas y cómo se relacionan
 
-- **`maqueta/`** es la app. Un solo `index.html` con un `<script type="module">` en línea (~800 líneas muy densas), más `chanchi.glb`, `vendor/` (three.js r0.187 copiado, sin bundler ni npm), `sw.js`, `manifest.webmanifest` e íconos. Se publica tal cual en GitHub Pages: https://mnorambuenar.github.io/chanchi/maqueta/ (el `index.html` de la raíz solo redirige).
+- **`maqueta/`** es la app. Un solo `index.html` con un `<script type="module">` en línea (~1000 líneas muy densas), más `chanchi.glb`, `vendor/` (three.js r0.187 copiado, sin bundler ni npm), `sw.js`, `manifest.webmanifest` e íconos. Se publica tal cual en GitHub Pages: https://mnorambuenar.github.io/chanchi/maqueta/ (el `index.html` de la raíz solo redirige).
 - **`android-app/`** es un contenedor Capacitor que **no empaqueta la web: carga la URL publicada** (`server.url` en `capacitor.config.json`). Por eso cambiar `maqueta/` actualiza la app Android al abrirla, sin reinstalar. Solo los cambios nativos (ícono, permisos, plugins, `android/`) requieren un APK nuevo.
 - **`blender/build_chanchi.py`** genera `maqueta/chanchi.glb`.
 - **`.github/workflows/android.yml`** compila el APK en la nube (el equipo no tiene Java ni Android SDK).
@@ -42,7 +42,7 @@ El archivo se lee de arriba abajo en este orden:
 - `window.__chanchi = {S, go, setMood, render, ...}` está expuesto para pruebas desde el navegador. Para probar flujos largos, fija `S.demo = true` (ejercicios de 1/5 de duración) o abre con `?demo=1`.
 - El `pagehide`/intervalo de 3 s vuelve a guardar `S`: si editas `localStorage` a mano con la página abierta, se sobrescribe. Cambia `S` directamente y recarga.
 - Avisos: en el navegador solo salen con la app abierta (`tickNotifs`, usa el service worker); en la app Android se programan 7 días con `@capacitor/local-notifications` (`NATIVE` detecta Capacitor). Con la app cerrada en PWA/iPhone haría falta un servidor de push, que no existe.
-- `sw.js` es red-primero con `cache: 'no-cache'` para que las actualizaciones lleguen de inmediato; sube `CACHE` si cambias la lista de precarga.
-- Cocina tiene dos pestañas (`S.ctab`): **Mi semana** (`genMenu`/`syncMenu`/`drawWeek`: 7 días x desayuno, almuerzo, colación y cena (`DES`/`COL` son listas de nombres de receta), se regenera cada lunes o al cambiar la dieta; cuotas de 2 legumbres y 2 pescados, máx. 2 carnes rojas/embutidos; `swapMeal` cambia una comida; `shopMap`/`drawShop` arman la lista de compras) y **Con lo que tengo** (`recipesFor`/`showRecipes`).
+- `sw.js` es red-primero con `cache: 'no-cache'` para que las actualizaciones lleguen de inmediato; sube `CACHE` si cambias la lista de precarga. Además `checkFresh()` recarga una vez si el WebView sirvió una copia vieja (detalle en la skill `chanchito`, §7).
+- Cocina tiene dos pestañas (`S.ctab`): **Mi semana** (`genMenu`/`drawWeek`, menú semanal con lista de compras; reglas en la skill `chanchito`, §4) y **Con lo que tengo** (`recipesFor`/`showRecipes`).
 - Restricciones de salud (`impactSens`) quitan de `eligible()` las rutinas con saltos; hay avisos de "no reemplaza a un médico" que deben mantenerse.
 - Commits: identidad local del repo, y terminan con `Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>`. El repo `mnorambuenar/chanchi` es público.

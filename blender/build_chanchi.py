@@ -129,7 +129,7 @@ def emp(name, pos=(0, 0, 0), parent=None):
     e = bpy.data.objects.new(name, None)
     e.empty_display_type = 'PLAIN_AXES'
     e.empty_display_size = .15
-    e.location = b(pos)
+    e.location = b(sub(pos, PIVOT[parent])) if parent else b(pos)
     COLL.objects.link(e)
     if parent:
         e.parent = EMPTIES[parent]
@@ -224,13 +224,25 @@ for sx, nm in ((-1, 'LegL'), (1, 'LegR')):
 # --- brazos
 for sx, nm in ((-1, 'ArmL'), (1, 'ArmR')):
     px, py, pz = sx * .95, -.42, .04
+    fn, bn = nm.replace('Arm', 'Fore'), nm.replace('Arm', 'Bicep')
+    ey = py - .5                                   # codo
     emp(nm, (px, py, pz), 'Body')
-    part(nm + '_arm', sphere(40, 28), 'skin', nm, scale=(.28, .52, .28), pos=(px, py - .42, pz))
-    part(nm + '_band', torus(.285, .06, 40, 10), 'band', nm, pos=(px, py - .64, pz))
-    part(nm + '_hand', sphere(40, 28), 'skin', nm, scale=(.3, .3, .3), pos=(px, py - .92, pz))
-    part(nm + '_thumb', sphere(24, 16), 'skin', nm, scale=(.1, .13, .1), pos=(px - sx * .2, py - .86, pz + .2))
+    emp(fn, (px, ey, pz), nm)                      # antebrazo: gira en el codo
+    emp(bn, (px + sx * .1, py - .27, pz + .03), nm)  # bíceps: la app lo infla al flexionar
+    # brazo superior (hombro algo más ancho, se afina hacia el codo)
+    def arm_taper(p):
+        t = min(1.0, max(0.0, (-(p[1] + 0.0) / .36 + 1) / 2))
+        return (p[0] * (1.08 - .2 * t), p[1], p[2] * (1.08 - .2 * t))
+    part(nm + '_arm', sphere(40, 28), 'skin', nm, scale=(.27, .37, .27), pre=arm_taper, pos=(px, py - .27, pz))
+    part(nm + '_elbow', sphere(32, 22), 'skin', nm, scale=(.225, .225, .225), pos=(px, ey, pz))
+    part(nm + '_bicep', sphere(32, 22), 'skin', bn, scale=(.2, .25, .2), pos=(px + sx * .1, py - .27, pz + .03))
+    # antebrazo y mano
+    part(nm + '_fore', sphere(40, 28), 'skin', fn, scale=(.235, .33, .235), pos=(px, ey - .28, pz))
+    part(nm + '_band', torus(.255, .055, 40, 10), 'band', fn, pos=(px, ey - .46, pz))
+    part(nm + '_hand', sphere(40, 28), 'skin', fn, scale=(.3, .3, .3), pos=(px, py - .92, pz))
+    part(nm + '_thumb', sphere(24, 16), 'skin', fn, scale=(.1, .13, .1), pos=(px - sx * .2, py - .86, pz + .2))
     for i, dx in enumerate((-.12, 0, .12)):
-        part(nm + '_finger%d' % i, sphere(16, 12), 'skin', nm, scale=(.075, .1, .075), pos=(px + dx, py - 1.12 + (.02 if i == 1 else 0), pz + .18))
+        part(nm + '_finger%d' % i, sphere(16, 12), 'skin', fn, scale=(.075, .1, .075), pos=(px + dx, py - 1.12 + (.02 if i == 1 else 0), pz + .18))
 
 # --- cabeza
 part('head', sphere(72, 48), 'skin', 'Head', scale=HR, pos=(0, HC, 0), post=cheeks)

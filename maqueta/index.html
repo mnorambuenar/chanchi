@@ -73,12 +73,13 @@ import {RoomEnvironment} from './vendor/RoomEnvironment.js';
    ===================================================== */
 const mat=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:.55,...o});
 const M={
- skin:mat(0xf2bda9,{sheen:1,sheenRoughness:.55,sheenColor:new THREE.Color(0xffb7a6),clearcoat:.12,clearcoatRoughness:.7}),
- pink:mat(0xe99aa6,{sheen:1,sheenColor:new THREE.Color(0xffc4cc),clearcoat:.25,clearcoatRoughness:.5,roughness:.45}),
+ skin:mat(0xf2bda9,{sheen:1,sheenRoughness:.5,sheenColor:new THREE.Color(0xffa896),clearcoat:.14,clearcoatRoughness:.6,emissive:0xff8f78,emissiveIntensity:.07}),
+ pink:mat(0xe58a9c,{emissive:0xff6f8a,emissiveIntensity:.06,sheen:1,sheenColor:new THREE.Color(0xffc4cc),clearcoat:.25,clearcoatRoughness:.5,roughness:.45}),
  pinkIn:mat(0xd9768a,{roughness:.6}),
  nostril:mat(0x9c4a60,{roughness:.8}),
  dark:mat(0x241a1c,{roughness:.2,clearcoat:1,clearcoatRoughness:.1}),
  white:mat(0xffffff,{roughness:.2,emissive:0xffffff,emissiveIntensity:.8}),
+ trim:mat(0x3f8b83,{roughness:.7}),
  tank:mat(0xf6f1e8,{roughness:.85,sheen:1,sheenColor:new THREE.Color(0xffffff),side:THREE.DoubleSide}),
  shorts:mat(0x5f9d96,{roughness:.8,side:THREE.DoubleSide}),
  cap:mat(0xc96a4a,{roughness:.65,sheen:.4,sheenColor:new THREE.Color(0xffc9b0)}),
@@ -112,9 +113,11 @@ function place(o,ax,ay,out){const {p,n}=onHead(ax,ay,out);o.position.copy(p);o.l
 function buildPig(){
  const root=new THREE.Group(),body=new THREE.Group();root.add(body);
  // torso + ropa
- body.add(sph(1,M.skin,[0,-1,0],[1,1.05,.92],48));
- body.add(Object.assign(mesh(new THREE.SphereGeometry(1.02,48,32,0,Math.PI*2,.5,1.5),M.tank,[0,-1,0],[1,1.05,.92])));
- body.add(Object.assign(mesh(new THREE.SphereGeometry(1.035,48,32,0,Math.PI*2,1.9,.95),M.shorts,[0,-1,0],[1,1.05,.92])));
+ body.add(sph(1,M.skin,[0,-1,0],[1.04,1.08,.96],48));
+ body.add(Object.assign(mesh(new THREE.SphereGeometry(1.02,48,32,0,Math.PI*2,.5,1.5),M.tank,[0,-1,0],[1.04,1.08,.96])));
+ body.add(Object.assign(mesh(new THREE.SphereGeometry(1.035,48,32,0,Math.PI*2,1.9,.95),M.shorts,[0,-1,0],[1.04,1.08,.96])));
+ const neck=mesh(new THREE.TorusGeometry(.5,.04,12,56),M.trim,[0,-.07,.02],[1.04,1,.96]);neck.rotation.x=Math.PI/2;body.add(neck);
+ const waist=mesh(new THREE.TorusGeometry(.98,.05,12,64),M.trim,[0,-1.34,0],[1.04,1,.96]);waist.rotation.x=Math.PI/2;body.add(waist);
  const tail=mesh(new THREE.TorusGeometry(.14,.05,12,24,Math.PI*1.6),M.pink,[0,-1.45,-.82]);body.add(tail);
  // piernas
  const leg=(sx)=>{const g=new THREE.Group();g.position.set(sx*.42,-1.78,.02);
@@ -127,14 +130,15 @@ function buildPig(){
  const arm=(sx)=>{const g=new THREE.Group();g.position.set(sx*.95,-.42,.04);
   g.add(mesh(new THREE.CapsuleGeometry(.28,.45,10,20),M.skin,[0,-.42,0]));
   g.add(mesh(new THREE.TorusGeometry(.285,.06,12,28),M.band,[0,-.64,0],[1,1,1]).rotateX(Math.PI/2));
-  g.add(sph(.3,M.skin,[0,-.92,0],[1,1,1],28));
+  g.add(sph(.3,M.skin,[0,-.92,0],[1,1,1],28));g.add(sph(.1,M.skin,[-sx*.2,-.86,.2],[1,1.3,1],16));
   body.add(g);return g};
  const armL=arm(-1),armR=arm(1);
  // cabeza
  const head=new THREE.Group();body.add(head);
  head.add(sph(1,M.skin,[0,HC,0],[HR.x,HR.y,HR.z],64));
- const ear=(sx)=>{const g=new THREE.Group();const b=onHead(sx*.8,.55,-.02).p;g.position.copy(b);g.rotation.set(-.55,sx*.35,-sx*.95);
-  g.add(sph(.4,M.pink,[0,.26,0],[.85,1.1,.2],32));g.add(sph(.28,M.pinkIn,[0,.24,.04],[.75,.9,.2],28));head.add(g);return g};
+ const ear=(sx)=>{const g=new THREE.Group();const b=onHead(sx*.8,.55,-.02).p;g.position.copy(b);g.rotation.set(.95,sx*.3,-sx*.62);
+  const prof=[[0,-.02],[.4,0],[.46,.12],[.43,.3],[.35,.5],[.25,.66],[.14,.77],[.07,.83],[0,.85]];const eg=new THREE.LatheGeometry(prof.map(q=>new THREE.Vector2(q[0],q[1])),40),ig=new THREE.LatheGeometry(prof.map(q=>new THREE.Vector2(q[0]*.66,q[1]*.8)),32);
+  g.add(mesh(eg,M.pink,[0,0,0],[1,1,.28]));g.add(mesh(ig,M.pinkIn,[0,.04,.055],[1,1,.26]));head.add(g);return g};
  const earL=ear(-1),earR=ear(1);
  // gorro
  const capG=new THREE.Group();head.add(capG);
@@ -148,15 +152,17 @@ function buildPig(){
  chef.visible=false;head.add(chef);
  // cara
  const eye=(sx)=>{const g=new THREE.Group();const {p,n}=onHead(sx*.5,.1,.02);g.position.copy(p);g.lookAt(p.clone().add(n));
-  g.add(sph(.115,M.dark,[0,0,0],[1,1.2,.6],24));g.add(sph(.035,M.white,[.03,.05,.06],[1,1,1],12));head.add(g);return g};
+  g.add(sph(.135,M.dark,[0,0,0],[1,1.2,.6],28));g.add(sph(.045,M.white,[.04,.07,.07],[1,1,1],12));g.add(sph(.02,M.white,[-.04,-.04,.075],[1,1,1],10));head.add(g);return g};
  const eyeL=eye(-1),eyeR=eye(1);
  const brow=(sx)=>{const g=new THREE.Group();const {p,n}=onHead(sx*.5,.36,.015);g.position.copy(p);g.lookAt(p.clone().add(n));
   const m=mesh(new THREE.CapsuleGeometry(.032,.2,6,12),M.brow);m.rotation.z=Math.PI/2;g.add(m);head.add(g);return g};
  const browL=brow(-1),browR=brow(1);
- const blush=(sx)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.62,.5),new THREE.MeshBasicMaterial({map:blobTex('240,110,120',.55),transparent:true,depthWrite:false}));
+ const blush=(sx)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.78,.62),new THREE.MeshBasicMaterial({map:blobTex('240,105,118',.7),transparent:true,depthWrite:false}));
   place(m,sx*.92,-.18,.012);head.add(m)};blush(-1);blush(1);
- const snout=sph(.4,M.pink,[0,0,0],[1.08,.82,.74],40);place(snout,0,-.2,.08);head.add(snout);
- [-1,1].forEach(sx=>{const n=sph(.065,M.nostril,[sx*.14,-.01,.3],[.8,1.25,.5],16);snout.add(n)});
+ const snout=new THREE.Group();place(snout,0,-.2,.04);head.add(snout);
+ const disc=new THREE.Mesh(new THREE.LatheGeometry([[0,.15],[.2,.15],[.3,.14],[.37,.09],[.4,0],[.37,-.09],[.3,-.14],[.2,-.15],[0,-.15]].map(p=>new THREE.Vector2(p[0],p[1])),48),M.pink);
+ disc.scale.set(1.12,1,.86);disc.rotation.x=Math.PI/2;snout.add(disc);
+ [-1,1].forEach(sx=>{const n=sph(.07,M.nostril,[sx*.15,-.01,.152],[.75,1.3,.35],16);snout.add(n)});
  // bocas
  const mSmile=mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.2,0,0),new THREE.Vector3(0,-.16,0),new THREE.Vector3(.2,0,0)),20,.024,8),M.mouth);
  place(mSmile,0,-.66,.02);head.add(mSmile);
@@ -178,7 +184,7 @@ function buildPig(){
  const shadow=new THREE.Mesh(new THREE.PlaneGeometry(3.4,2.4),new THREE.MeshBasicMaterial({map:blobTex('20,30,20',.42),transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-2.55;root.add(shadow);
  const sh=new THREE.Shape(),w=2.9,d=1.7,r=.18;sh.moveTo(-w+r,-d);sh.lineTo(w-r,-d);sh.quadraticCurveTo(w,-d,w,-d+r);sh.lineTo(w,d-r);sh.quadraticCurveTo(w,d,w-r,d);sh.lineTo(-w+r,d);sh.quadraticCurveTo(-w,d,-w,d-r);sh.lineTo(-w,-d+r);sh.quadraticCurveTo(-w,-d,-w+r,-d);
  const yoga=mesh(new THREE.ExtrudeGeometry(sh,{depth:.07,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:3}),M.mat,[0,-2.6,0]);yoga.rotation.x=-Math.PI/2;yoga.visible=false;root.add(yoga);
- return {root,body,head,armL,armR,legL,legR,earL,earR,eyeL,eyeR,browL,browR,mSmile,mO,mBig,capG,chef,sweat,glass,glassH,panO,panG,bellO,bellS,rope,sparks,shadow,tail,yoga};
+ return {snout,root,body,head,armL,armR,legL,legR,earL,earR,eyeL,eyeR,browL,browR,mSmile,mO,mBig,capG,chef,sweat,glass,glassH,panO,panG,bellO,bellS,rope,sparks,shadow,tail,yoga};
 }
 
 /* ---------- escena compartida (un solo canvas que se mueve entre pantallas) ---------- */
@@ -186,14 +192,14 @@ let renderer,scene,camera,pig,slot=null,ok=true;
 const ptr={x:0,y:0,tx:0,ty:0};
 try{
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
  scene=new THREE.Scene();
  const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.55;
- const key=new THREE.DirectionalLight(0xfff0e0,1.7);key.position.set(-3,5,6);scene.add(key);
+ const key=new THREE.DirectionalLight(0xfff0e0,1.7);key.position.set(-3,5,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-4,right:4,top:5,bottom:-4,near:1,far:20});key.shadow.radius=6;key.shadow.bias=-.0004;key.shadow.normalBias=.03;scene.add(key);
  const rim=new THREE.DirectionalLight(0xdff5e8,.9);rim.position.set(4,2,-4);scene.add(rim);
  scene.add(new THREE.HemisphereLight(0xffffff,0xcfe3c8,.5));
  camera=new THREE.PerspectiveCamera(28,1,.1,100);camera.position.set(0,0,12.4);camera.lookAt(0,-.2,0);
- pig=buildPig();scene.add(pig.root);
+ pig=buildPig();scene.add(pig.root);pig.root.traverse(o=>{if(o.isMesh&&!o.material.map){o.castShadow=true;o.receiveShadow=true}});
 }catch(e){ok=false;console.warn('WebGL no disponible',e)}
 
 function mountPig(el){
@@ -207,7 +213,7 @@ addEventListener('pointermove',e=>{if(!slot)return;const r=slot.getBoundingClien
 
 /* ---------- poses ---------- */
 const DEF={by:0,bsy:1,bsx:1,rz:0,hx:0,hy:0,hz:0,alx:0,alz:-.28,arx:0,arz:.28,llx:0,lrx:0,legS:1,eye:1,brow:.28,browY:0,tilt:0};
-const FLAG={mouth:'smile',cap:true,chef:false,glass:false,pan:false,bell:false,rope:false,sweat:false,spark:false,ropeT:0,glassUp:0};
+const FLAG={sniff:false,mouth:'smile',cap:true,chef:false,glass:false,pan:false,bell:false,rope:false,sweat:false,spark:false,ropeT:0,glassUp:0};
 const cur={...DEF},T={...DEF,...FLAG};
 const sin=Math.sin,cos=Math.cos,abs=Math.abs;
 const MOODS={
@@ -221,27 +227,45 @@ const MOODS={
  cheer:(t)=>{T.by=abs(sin(t*6.5))*.45;T.alz=-2.7-sin(t*13)*.18;T.arz=2.7+sin(t*13)*.18;T.mouth='big';T.spark=true;T.brow=.1;T.eye=.3;T.bsy=1+sin(t*13)*.015},
  bell:(t)=>{T.arx=-1.5;T.arz=-.2;T.bell=true;T.hz=sin(t*18)*.05;T.by=sin(t*3)*.03},
  oh:(t)=>{T.mouth='o';T.eye=1.15;T.brow=.05;T.browY=.07;T.hz=.1;T.by=sin(t*2)*.03},
+ look:(t)=>{T.hy=sin(t*1.5)*.75;T.hx=-.04+sin(t*1.1)*.1;T.by=sin(t*2)*.03;T.eye=1.08},
+ sniff:(t)=>{T.hx=.3+sin(t*13)*.05;T.sniff=true;T.by=sin(t*2)*.02;T.alz=-.4;T.arz=.4;T.eye=.8},
+ yawn:(t)=>{const k=(1-cos(Math.min(t%1000,1e9)*0))/2;T.mouth='big';T.hx=-.24;T.eye=.08;T.alz=-.9;T.arz=.9;T.brow=0;T.by=sin(t*1.6)*.03},
+ hop:(t)=>{const h=Math.max(0,sin(t*7));T.by=h*.6;T.llx=T.lrx=h*.5;T.alz=-.7;T.arz=.7;T.bsy=h>0?1.03:.96;T.mouth='big';T.eye=.5},
+ dance:(t)=>{const w=sin(t*4);T.rz=w*.12;T.by=abs(w)*.14;T.alz=-1.3+w*.5;T.arz=1.3+w*.5;T.hz=-w*.12;T.mouth='big';T.eye=.35;T.llx=w*.15;T.lrx=-w*.15},
+ walk:(t)=>{const w=sin(t*9);T.llx=w*.55;T.lrx=-w*.55;T.alx=-w*.4;T.arx=w*.4;T.by=abs(w)*.08;T.hz=w*.03},
  stretch:(t)=>{const s=sin(t*1.1);T.rz=.2+.2*s;T.arz=3.0-.15*s;T.alz=-1.0;T.hz=-.2*s;T.legS=1;T.by=-.02;T.eye=.35;T.brow=0;T.mouth='smile';T.llx=-.1;T.lrx=.12}
 };
+let autoWait=2.2,autoActive=false,autoUntil=0,lastG='',wx=0,wtx=0,fy=0;
+const AUTO_OK=['idle','oh'],GEST=['look','hello','stretch','sniff','yawn','hop','dance','drink','walk','walk'],DUR={look:3.4,hello:2.3,stretch:3.8,sniff:2.6,yawn:2.8,hop:1.5,dance:3.4,drink:2.8,walk:6};
+const SAY={look:'¿Qué habrá por ahí?',hello:'¡Hola, po!',stretch:'A estirar un poquito.',sniff:'Mmm, huele a once…',yawn:'Uf, qué sueñito…',hop:'¡Salto porque sí!',dance:'¡Un bailecito!',drink:'Una aguita, que se pasa.',walk:'Voy a dar una vuelta.'};
 let mood='idle',moodTimer=null,t=0,last=performance.now(),blink=0,nextBlink=2;
-function setMood(m,ms){mood=m;clearTimeout(moodTimer);if(ms)moodTimer=setTimeout(()=>{mood=S.baseMood},ms)}
+function setMood(m,ms){autoActive=false;mood=m;clearTimeout(moodTimer);if(ms)moodTimer=setTimeout(()=>{mood=S.baseMood},ms)}
 
 function frame(now){
  requestAnimationFrame(frame);
  if(!ok||!slot||!slot.isConnected)return;
  const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
+ if(AUTO_OK.includes(S.baseMood)){
+  if(!autoActive&&mood===S.baseMood){autoWait-=dt;if(autoWait<=0){let g;do{g=GEST[Math.floor(Math.random()*GEST.length)]}while(g===lastG);lastG=g;
+    if(g==='walk'){wtx=Math.max(-1.5,Math.min(1.5,(Math.random()<.5?-1:1)*(.6+Math.random()*1)));if(abs(wtx-wx)<.5)wtx=wx>0?-1.3:1.3}
+    mood=g;autoActive=true;autoUntil=t+DUR[g];const sy=document.querySelector('#say');if(sy&&S.screen==='home')sy.textContent=SAY[g]}}
+  else if(autoActive){const arrived=mood==='walk'&&abs(wtx-wx)<.03;if(t>autoUntil||arrived){autoActive=false;mood=S.baseMood;autoWait=2.5+Math.random()*4}}
+ }
+ const walking=mood==='walk'&&abs(wtx-wx)>.03;
+ if(walking)wx+=Math.sign(wtx-wx)*Math.min(abs(wtx-wx),dt*1.1);
+ fy+=((walking?Math.sign(wtx-wx)*.95:0)-fy)*(1-Math.exp(-dt*6));
  Object.assign(T,DEF,FLAG);(MOODS[mood]||MOODS.idle)(t);
  const k=1-Math.exp(-dt*13);for(const key in DEF)cur[key]+=(T[key]-cur[key])*k;
  ptr.x+=(ptr.tx-ptr.x)*(1-Math.exp(-dt*4));ptr.y+=(ptr.ty-ptr.y)*(1-Math.exp(-dt*4));
  nextBlink-=dt;if(nextBlink<0){blink=.13;nextBlink=2+Math.random()*3}if(blink>0)blink-=dt;
  const bl=blink>0?.08:1,P=pig;
  const sc=T.rope?.8:.9;P.root.scale.setScalar(sc);P.root.position.y=(1-sc)*2.2*.0-(sc<.9?.15:0);
- P.root.rotation.y=-.2+sin(t*.6)*.07+ptr.x*.25;P.root.rotation.z=cur.rz;
+ P.root.position.x=wx;P.root.rotation.y=-.2+sin(t*.6)*.07+ptr.x*.25+fy;P.root.rotation.z=cur.rz;
  P.body.position.y=cur.by;P.body.scale.set(cur.bsx,cur.bsy,cur.bsx);
  P.head.rotation.set(cur.hx+ptr.y*.22,cur.hy+ptr.x*.5,cur.hz);
  P.armL.rotation.set(cur.alx,0,cur.alz);P.armR.rotation.set(cur.arx,0,cur.arz);
  P.legL.rotation.x=cur.llx;P.legR.rotation.x=cur.lrx;P.legL.scale.y=P.legR.scale.y=cur.legS;
- P.earL.rotation.z=.55+sin(t*1.7)*.03+(mood==='jump'||mood==='cheer'?sin(t*14)*.14:0);P.earR.rotation.z=-.55-sin(t*1.7+1)*.03-(mood==='jump'||mood==='cheer'?sin(t*14)*.14:0);
+ P.snout.scale.setScalar(1+(T.sniff?sin(t*22)*.06:sin(t*3.1)*.012));P.earL.rotation.z=.62+sin(t*1.7)*.04+(mood==='jump'||mood==='cheer'?sin(t*14)*.14:0);P.earR.rotation.z=-.62-sin(t*1.7+1)*.04-(mood==='jump'||mood==='cheer'?sin(t*14)*.14:0);
  P.tail.rotation.z=sin(t*5)*.4;
  P.eyeL.scale.y=P.eyeR.scale.y=cur.eye*bl;
  P.browL.rotation.z=-cur.brow;P.browR.rotation.z=cur.brow;P.browL.position.y=P.browR.position.y=onHead(.5,.36,.015).p.y+cur.browY;
@@ -352,7 +376,7 @@ V.alerts=()=>`<div class="screen"><div><div class="eyebrow">Avisos</div><h1>Chan
 function baseMoodFor(){switch(S.screen){case'tour':return TOUR[S.tour].m;case'ob':return OB[S.ob].key==='name'?'hello':'oh';case'plan':case'done':return'cheer';case'train':return'stretch';case'work':return EX[S.exi].mood;case'cook':return'oh';case'alerts':return'bell';default:return'idle'}}
 function afterRender(){
  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
- const hero=$('#hero');S.baseMood=baseMoodFor();mood=S.baseMood;
+ const hero=$('#hero');S.baseMood=baseMoodFor();mood=S.baseMood;autoActive=false;autoWait=2+Math.random()*2;if(!AUTO_OK.includes(S.baseMood))wx=wtx=0;
  if(hero){mountPig(hero);hero.onclick=()=>{setMood(Math.random()<.5?'cheer':'hello',1500);if(S.screen==='home'){S.tipIdx++;$('#say').textContent=TIPS[S.tipIdx%TIPS.length]}}}
  if(S.screen==='tour'){$('#next').onclick=()=>{if(S.tour<TOUR.length-1){S.tour++;render()}else go('ob')};$('#skip').onclick=()=>go('ob')}
  if(S.screen==='ob'){const o=OB[S.ob];
@@ -379,7 +403,7 @@ function runEx(){clearInterval(timer);const e=EX[S.exi];let left=e.sec;const arc
  timer=setInterval(()=>{left--;cnt.textContent=Math.max(left,0);arc.style.strokeDashoffset=415*(1-left/e.sec);
   if(left<=0){clearInterval(timer);S.minsToday=Math.min(20,S.minsToday+2);if(S.exi<EX.length-1){S.exi++;render()}else{S.streak++;go('done')}}},1000)}
 function render(){clearInterval(timer);app.innerHTML=(V[S.screen]||V.home)();afterRender()}
-window.__chanchi={S,go,setMood,render,get ok(){return ok}};
+window.__chanchi={S,go,setMood,render,get ok(){return ok},get mood(){return mood},get wx(){return wx}};
 render();
 </script>
 </body>

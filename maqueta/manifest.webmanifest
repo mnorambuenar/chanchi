@@ -1,0 +1,16 @@
+{
+  "name": "Chanchi",
+  "short_name": "Chanchi",
+  "description": "Tu entrenador de bolsillo: ejercicio en casa y comida rica.",
+  "lang": "es-CL",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#dfe5da",
+  "theme_color": "#dfe5da",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ]
+}

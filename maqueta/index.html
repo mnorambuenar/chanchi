@@ -570,8 +570,8 @@ const CATX={marcha:'cardio',jacks:'cardio',saltos:'cardio',boxeo:'cardio',baile:
 /* ---- ejercicios y rutinas ---- */
 const EXS={marcha:['Marcha con rodillas altas','march'],jacks:['Jumping jacks','jacks'],saltos:['Saltos de cuerda (sin cuerda)','jump'],sentadillas:['Sentadillas','squat'],silla:['Sentarse y pararse de la silla','squat'],estocadas:['Estocadas','lunge'],giros:['Giros de torso','twist'],boxeo:['Boxeo al aire','punch'],circulos:['Aleteo de brazos','circles'],puntas:['Elevación de talones','calf'],tocar:['Tocar las puntas de los pies','bend'],lateral:['Estiramiento lateral','stretch'],respirar:['Respiración profunda','breathe'],baile:['Baile libre','dance'],trote:['Trote en el lugar','jog'],carrera:['Carrera en el lugar','run']};
 const ROUTINES=[
- {id:'despertar',n:'Despertar en 5',min:5,lvl:1,tags:['energia','relajo'],desc:'Para soltar el cuerpo apenas te levantas.',steps:[['marcha',40],['circulos',40],['giros',40],['sentadillas',40],['lateral',40],['respirar',40]]},
- {id:'oficina',n:'Pausa activa de oficina',min:5,lvl:1,tags:['estirar','relajo','silencioso'],desc:'Cinco minutos para destrabar cuello, hombros y espalda.',steps:[['circulos',40],['giros',40],['tocar',40],['lateral',40],['respirar',40]]},
+ {id:'despertar',n:'Despertar en 5',min:5,lvl:1,tags:['energia','relajo'],desc:'Para soltar el cuerpo apenas te levantas.',steps:[['marcha',50],['circulos',50],['giros',50],['sentadillas',50],['lateral',50],['respirar',50]]},
+ {id:'oficina',n:'Pausa activa de oficina',min:5,lvl:1,tags:['estirar','relajo','silencioso'],desc:'Cinco minutos para destrabar cuello, hombros y espalda.',steps:[['circulos',60],['giros',60],['tocar',60],['lateral',60],['respirar',60]]},
  {id:'baile',n:'Baile y risas',min:10,lvl:2,tags:['energia','cardio','variado'],desc:'Puro movimiento con buena música (la pones tú).',steps:[['baile',60],['marcha',40],['jacks',40],['boxeo',40],['baile',60],['respirar',30]]},
  {id:'core',n:'Zona media suave',min:10,lvl:2,tags:['fuerza','variado','silencioso'],desc:'Abdomen y espalda, sin impacto.',steps:[['giros',45],['tocar',45],['estocadas',45],['puntas',45],['giros',45]]},
  {id:'noche',n:'Relajo antes de dormir',min:8,lvl:1,tags:['relajo','estirar','silencioso'],desc:'Estiramientos lentos para bajar las revoluciones.',steps:[['lateral',50],['tocar',50],['circulos',40],['respirar',60]]},
@@ -581,6 +581,8 @@ const ROUTINES=[
  {id:'quemador',n:'Quemador con saltos',min:20,lvl:3,tags:['cardio','energia'],desc:'Intenso y rápido. Ojo con los vecinos de abajo.',steps:[['saltos',45],['jacks',45],['sentadillas',45],['boxeo',45],['saltos',45],['jacks',45],['estocadas',45],['lateral',45]]},
  {id:'completa',n:'Rutina completa',min:30,lvl:3,tags:['cardio','fuerza','variado'],desc:'Calentamiento, cardio, fuerza y vuelta a la calma.',steps:[['marcha',45],['circulos',45],['saltos',45],['jacks',45],['sentadillas',45],['estocadas',45],['boxeo',45],['giros',45],['puntas',45],['tocar',45],['lateral',45],['respirar',45]]}
 ];
+// los minutos salen de la duración real de los pasos (antes eran un número escrito a mano, mucho mayor)
+ROUTINES.forEach(r=>{r.min=Math.max(1,Math.round(r.steps.reduce((a,[,sec])=>a+sec,0)/60))});
 const LVL=['','Suave','Media','Intensa'];
 const HOW={
  marcha:[['De pie, sube una rodilla hasta la altura de la cadera.','Alterna con la otra pierna y mueve los brazos al ritmo.','Espalda recta y abdomen firme.'],'Sube las rodillas menos: camina en el lugar.'],
@@ -857,7 +859,7 @@ V.home=()=>{const tp=todayPlan(),r=tp.rid?routine(tp.rid):null,st=weekStats();
  <div class="row"><button class="btn grow" data-go="train">Entrenar</button><button class="btn sec grow" data-go="cook">¿Qué cocino?</button></div></div>${tabs()}`};
 function routineCard(r){return `<button class="rcard" data-r="${r.id}"><div class="grow"><b>${esc(r.n)}</b><br><span class="note">${r.min} min · ${LVL[r.lvl]}${r.needs?' · con silla':''}${r.tags.includes('silencioso')?' · silenciosa':''}</span></div><span class="mini">${r.steps.length} ejercicios</span></button>`}
 V.train=()=>{const tp=todayPlan();if(!S.rid)S.rid=tp.rid||ranked()[0].id;const r=routine(S.rid),isToday=tp.rid===r.id;
- const F={todas:()=>true,cardio:x=>x.tags.includes('cardio'),fuerza:x=>x.tags.includes('fuerza'),estirar:x=>x.tags.includes('estirar')||x.tags.includes('relajo'),rapidas:x=>x.min<=10,silenciosas:x=>x.tags.includes('silencioso')};
+ const F={todas:()=>true,cardio:x=>x.tags.includes('cardio'),fuerza:x=>x.tags.includes('fuerza'),estirar:x=>x.tags.includes('estirar')||x.tags.includes('relajo'),rapidas:x=>x.min<=4,silenciosas:x=>x.tags.includes('silencioso')};
  const list=ROUTINES.filter(eligible).filter(F[S.filter]||F.todas).filter(x=>x.id!==r.id);
  return `<div class="screen"><div><div class="eyebrow">${isToday?'Tu rutina de hoy':'Rutina elegida'}</div><h1>${esc(r.n)}</h1></div>${stage('xs')}
  <div class="card"><p>${esc(r.desc)}</p><div class="chips" style="margin:10px 0"><span class="mini big">${r.min} min</span><span class="mini big">${LVL[r.lvl]}</span><span class="mini big">${r.steps.length} ejercicios</span></div>
@@ -1050,7 +1052,7 @@ async function checkFresh(){if(!location.protocol.startsWith('http'))return;
    try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
    location.replace(location.pathname+'?u='+lm)}}catch(e){}}
 checkFresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkFresh()});
-load();rollDay();recompute();refreshPerm().then(scheduleNative);
+load();(S.log||[]).forEach(l=>{const r=routine(l.rid);if(r)l.min=r.min});rollDay();recompute();refreshPerm().then(scheduleNative);
 window.__chanchi={S,go,genMenu,syncMenu,swapMeal,shopMap,recipesFor,CAT,setMood,render,get ok(){return ok},get mood(){return mood},get wx(){return wx}};
 render();
 </script>

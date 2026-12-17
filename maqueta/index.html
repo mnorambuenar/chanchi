@@ -107,6 +107,7 @@ details.ex{border-top:1px solid rgba(36,50,42,.07);padding:6px 0}details.ex summ
 import * as THREE from 'three';
 import {RoomEnvironment} from './vendor/RoomEnvironment.js';
 import {GLTFLoader} from './vendor/loaders/GLTFLoader.js';
+import {montar as montarVivo} from './chanchi-vivo.js';
 
 /* =====================================================
    CHANCHI 3D — personaje original, hecho con formas
@@ -261,12 +262,13 @@ let renderer,scene,camera,pig,slot=null,ok=true;
 const ptr={x:0,y:0,tx:0,ty:0};
 try{
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
- renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
  scene=new THREE.Scene();
- const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.55;
- const key=new THREE.DirectionalLight(0xfff0e0,1.7);key.position.set(-3,5,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-4,right:4,top:5,bottom:-4,near:1,far:20});key.shadow.radius=6;key.shadow.bias=-.0004;key.shadow.normalBias=.03;scene.add(key);
- const rim=new THREE.DirectionalLight(0xdff5e8,.9);rim.position.set(4,2,-4);scene.add(rim);
- scene.add(new THREE.HemisphereLight(0xffffff,0xcfe3c8,.5));
+ const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.38;
+ const key=new THREE.DirectionalLight(0xffe2c2,1.9);key.position.set(-3,5,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-4,right:4,top:5,bottom:-4,near:1,far:20});key.shadow.radius=6;key.shadow.bias=-.0004;key.shadow.normalBias=.03;scene.add(key);
+ const rim=new THREE.DirectionalLight(0xffb066,2.6);rim.position.set(4,3.5,-4.5);scene.add(rim);
+ const rim2=new THREE.DirectionalLight(0xffc99a,1.3);rim2.position.set(-5,2.5,-3.5);scene.add(rim2);
+ scene.add(new THREE.HemisphereLight(0xfff1e2,0xb89a86,.5));
  camera=new THREE.PerspectiveCamera(28,1,.1,100);camera.position.set(0,0,12.4);camera.lookAt(0,-.2,0);
  try{if(!/[?&]v=code/.test(location.search)){pig=pigFromGLB(await new GLTFLoader().loadAsync('./chanchi.glb'))}}catch(e){console.warn('No cargó chanchi.glb, uso el modelo en código',e);pig=null}
  if(!pig)pig=buildPig();scene.add(pig.root);
@@ -288,6 +290,7 @@ try{
   const sp=mesh(new THREE.TorusGeometry(.53,.035,8,48),apM,[0,-.07,.02],[1.04,1,.96]);sp.rotation.x=Math.PI/2;apr.add(sp);apr.visible=false;pig.body.add(apr);pig.apron=apr}
  pig.dr=[0,1,2,3,4].map(()=>{const d=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),M.drop);d.visible=false;pig.head.add(d);return d});pig.blush=pig.head.children.filter(o=>o.userData&&o.userData.blush);
  if(!pig.bic){pig.bicS=1.35;pig.bic=[pig.armL,pig.armR].map((a,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.2,24,18),M.skin);m.position.set(i?.15:-.15,-.4,.04);m.visible=false;m.castShadow=true;a.add(m);return m})}pig.root.traverse(o=>{if(o.isMesh&&!o.material.map){o.castShadow=true;o.receiveShadow=true}});
+ if(pig.bic&&!pig.bicS)try{pig.vivo=montarVivo({pig,M})}catch(e){console.warn('Chanchi vivo no cargó',e)}
 }catch(e){ok=false;console.warn('WebGL no disponible',e)}
 
 let fitW=0,fitH=0;
@@ -308,19 +311,20 @@ function mountPig(el){
 addEventListener('pointermove',e=>{if(!slot)return;const r=slot.getBoundingClientRect();ptr.tx=Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/(innerWidth*.45)));ptr.ty=Math.max(-1,Math.min(1,(e.clientY-(r.top+r.height/3))/(innerHeight*.45)))});
 
 /* ---------- poses ---------- */
-const DEF={gt:0,elbL:0,elbR:0,elfL:.1,elfR:.1,bic:0,bx:0,by:0,bsy:1,bsx:1,rz:0,hx:0,hy:0,hz:0,alx:0,alz:-.28,arx:0,arz:.28,llx:0,lrx:0,legS:1,eye:1,brow:.28,browY:0,tilt:0};
+const DEF={yaw:0,gt:0,elbL:0,elbR:0,elfL:.1,elfR:.1,bic:0,bx:0,by:0,bsy:1,bsx:1,rz:0,hx:0,hy:0,hz:0,alx:0,alz:-.28,arx:0,arz:.28,llx:0,lrx:0,legS:1,eye:1,brow:.28,browY:0,tilt:0};
 const FLAG={eff:0,apple:false,appleK:1,bubble:0,balls:false,lvl:1,say:'',wink:false,sniff:false,mouth:'smile',cap:true,chef:false,glass:false,pan:false,bell:false,rope:false,sweat:false,spark:false,ropeT:0,glassUp:0,band:false,shades:false,apron:false};
 const cur={...DEF},T={...DEF,...FLAG},vel={};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),eo=k=>1-Math.pow(1-clamp(k,0,1),3),ph=(g,b)=>{let a=0;for(let i=0;i<b.length;i++){if(g<b[i])return[i,(g-a)/(b[i]-a)];a=b[i]}return[b.length,1]};
 const sin=Math.sin,cos=Math.cos,abs=Math.abs;
 // resorte [rigidez, amortiguacion] por articulacion: cabeza llega tarde al cuerpo, antebrazos tarde a los brazos
-const SPR={hx:[120,10],hy:[110,10],hz:[120,10],alx:[170,14],arx:[170,14],alz:[170,14],arz:[170,14],elbL:[140,12],elbR:[140,12],elfL:[140,12],elfR:[140,12],llx:[230,18],lrx:[230,18],eye:[260,22]};
+const SPR={yaw:[62,9.5],hx:[120,10],hy:[110,10],hz:[120,10],alx:[170,14],arx:[170,14],alz:[170,14],arz:[170,14],elbL:[140,12],elbR:[140,12],elfL:[140,12],elfR:[140,12],llx:[230,18],lrx:[230,18],eye:[260,22]};
 const prevT={...DEF},bf={...DEF};let pvy=0,ayS=0,shK=0;
 // atuendo por contexto: colores objetivo de los materiales compartidos (sirve para el GLB y el modelo en codigo)
 const OC=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,new THREE.Color(v)]));
 const OUT={casa:OC({tank:0xf6f1e8,shorts:0x5f9d96,trim:0x3f8b83,band:0xffffff}),gym:OC({tank:0x2f9bd6,shorts:0x27323f,trim:0xd3ea5a,band:0xd3ea5a}),cocina:OC({tank:0xf6f1e8,shorts:0x5f9d96,trim:0x3f8b83,band:0xffffff})};
 const specs=g=>{const up=eo(g/.45)*(1-eo((g-.75)/.35)),w=clamp(1-(g-1)/.2,0,1)*up;T.shades=g>.55;
  if(w>0){T.arx+=(-1.5-T.arx)*w;T.arz+=(-.4-T.arz)*w;T.elfR+=(1.45-T.elfR)*w;T.elbR+=(0-T.elbR)*w;T.hx+=.08*w}};
+const sm01=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 const MOODS={
 
  march:(t)=>{const w=sin(t*6);T.llx=-1.15*Math.max(0,w);T.lrx=-1.15*Math.max(0,-w);T.alx=w*.7;T.arx=-w*.7;T.by=abs(w)*.07;T.mouth='o';T.sweat=true;T.brow=.4;T.elfL=T.elfR=1.4},
@@ -333,7 +337,7 @@ const MOODS={
  bend:(t)=>{const s=(1-cos(t*2))/2;T.bx=.5*s;T.hx=-.2*s;T.alx=T.arx=-1.5*s;T.alz=-.2;T.arz=.2;T.by=-.15*s;T.mouth='o';T.eye=.5},
  breathe:(t)=>{const s=(1-cos(t*1.3))/2;T.alz=-.3-2.6*s;T.arz=.3+2.6*s;T.by=s*.06;T.bsx=1+s*.03;T.eye=.15+.1*(1-s);T.mouth='smile';T.brow=0;T.hx=-.05*s},
  snack:(t,g)=>{const c=Math.max(0,(g-.7)/1.1),n=Math.min(3,Math.floor(c)),q=c%1,up=g<.7?eo(g/.7):(n>=3?0:(q<.3?1:1-eo((q-.3)/.2))),bit=Math.min(3,n+(q>.25&&c<3?1:0));
-  T.apple=true;T.appleK=1-.24*bit;T.arx=-.9-.65*up;T.arz=-.1-.55*up;T.elfR=.5+.45*up;T.hx=.12*up;
+  T.apple=true;T.appleK=1-.24*bit;T.arx=-.6-.66*up;T.arz=-.05-.61*up;T.elfR=.8*(1-up);T.elbR=.15*up;T.hx=.12*up;
   const chew=g>.9&&up<.6&&c<3.3;T.mouth=chew&&sin(g*18)>0?'o':'smile';T.hy=chew?sin(g*9)*.12:0;T.bsx=chew?1+sin(g*18)*.012:1;T.eye=chew?.6:1;
   T.say=g<.7?'¡Una manzanita!':c<3?'Ñam, ñam, ñam':'Rica y sana'},
  bubble:(t,g)=>{const [i,k]=ph(g,[.6,2.8,3.0,4.2]);
@@ -393,13 +397,28 @@ const MOODS={
   else if(i===4){const b=abs(sin(g*7));T.by=b*.3;T.alz=-1.1;T.arz=1.1;T.alx=T.arx=-.7;T.elbL=T.elbR=1.7;T.elfL=T.elfR=0;T.bic=1;T.bsx=1.05;T.mouth='big';T.eye=.3;T.spark=true;T.llx=sin(g*7)*.2;T.lrx=-sin(g*7)*.2;T.say='¡Los 5 minutos de gym!'}
   else if(k<.45){const e=eo(k/.45);T.bx=.4*e;T.hx=.3*e;T.alx=T.arx=-.2;T.alz=-.2;T.arz=.2;T.sweat=true;T.mouth='o';T.eye=.5;T.say='Uf… ya po…'}
   else{T.bx=.5;T.hx=.2;T.alz=-.9;T.arz=.9;T.mouth='big';T.spark=true;T.by=-.05;T.say='¡Gracias, gracias!'}},
+ culturismo:(t,g)=>{const B=[1.1,3.7,6.0,7.9,10.2,12.3],[i,k]=ph(g,B),u=g-(i?B[i-1]:0),
+   golpe=Math.exp(-u*3)*sin(u*10),tr=sin(g*36)*.07;
+  T.by=-.2*golpe;T.bsy=1-.1*golpe;T.bsx=1+.08*golpe;
+  const doble=()=>{T.alz=-1.55;T.arz=1.55;T.alx=T.arx=-.1;T.elfL=T.elfR=0;T.elbL=T.elbR=1.55};
+  if(i===0){const e=eo(k);T.by-=.32*e;T.bsy-=.08*e;T.bx=.22*e;T.hx=.1*e;T.alz=-.45;T.arz=.45;T.alx=T.arx=-.7;T.elfL=T.elfR=1.3+sin(g*14)*.25;T.mouth='smile';T.say='Damas y caballeros…'}
+  else if(i===1){if(u<.4){T.by-=.35;T.bsy-=.12;T.bx=.3;T.alx=T.arx=-.6;T.alz=.25;T.arz=-.25;T.elfL=T.elfR=1.4;T.mouth='o';T.say='Con…'}
+   else{const b=Math.pow(abs(sin((u-.4)*4.3)),.7);doble();T.elbL=T.elbR=1.3+.5*b+tr*b;T.bic=.7+1.7*b;T.by+=.22*b-.1;T.bsy+=.07*b-.03;T.bsx+=.1*b;T.bx=-.12*b;T.hy=u<1.45?-.6:.6;T.hz=u<1.45?.14:-.14;T.spark=b>.85;T.mouth='big';T.say='¡DOBLE BÍCEPS!'}}
+  else if(i===2){T.arz=1.5;T.arx=-.25;T.elfR=0;T.elbR=1.75;T.alz=-.72;T.elbL=-.95;T.bic=2.1;
+   if(u<1.25){const e=eo(u/.9);T.hy=.75*e;T.hz=-.32*e;T.rz=-.14*e;T.mouth='o';T.say='Permiso, me tengo que saludar…'}
+   else{T.hy=.55;T.hz=-.2;T.rz=.08;T.by+=.3*abs(sin((u-1.25)*3.4));T.spark=true;T.mouth='big';T.say='¡MUAC!'}}
+  else if(i===3){const e=sm01(u/1.35);T.alz=-.72;T.arz=.72;T.elbL=T.elbR=-.95;T.elfL=T.elfR=.1;T.bsx=1+.13*e;T.bsy=1+.04*e;T.bx=-.16*e;T.hx=-.12*e;T.bic=1.5*e;T.rz=u>1.1?sin(g*11)*.05:sin(g*30)*.025*e;T.by+=u>1.1?.07*abs(sin(g*11)):-.12*e;T.mouth='smile';T.say=u<1.1?'Ojo con esto…':'Puras calugas'}
+  else if(i===4){const w=sin(g*7.5)*clamp((u-.7)*2,0,1);T.yaw=Math.PI;doble();T.elbL=T.elbR=1.5+.3*abs(w);T.bic=1.5+.7*abs(w);T.rz=w*.24;T.hz=-w*.12;T.llx=w*.3;T.lrx=-w*.3;T.by+=.12*abs(w);T.hy=u>1.3?1.25:0;T.spark=u>1.3;T.mouth='big';T.say=u<1.2?'Y por atrás…':'…también hay talento'}
+  else if(i===5){const e=sm01(u/1.3);T.bx=.34;T.hx=-.3;T.by-=.42*e;T.bsy-=.08*e;T.alx=T.arx=-.95;T.alz=-.35;T.arz=.35;T.elfL=T.elfR=1.35+tr;T.elbL=T.elbR=-.35;T.bic=1+1.6*e;T.bsx+=.16*e;T.rz=sin(g*33)*.05*e;T.hz=sin(g*29)*.07*e;T.sweat=true;T.mouth='o';
+   if(u>1.45){T.by+=.55;T.bsy+=.18;T.bx=-.1}T.say=u<1.45?'MÁXIMA POTENCIAAA':'…¡mi jockey!'}
+  else{const b=abs(sin(u*5))*Math.exp(-u*.85);T.by+=b*.7;T.alz=-2.25-b*.3;T.arz=2.25+b*.3;T.elbL=T.elbR=.2;T.llx=T.lrx=b*.4;T.spark=true;T.bic=1.2;T.hx=-.12;T.wink=u>1.2;T.mouth='big';T.say=u<.75?'…':'¡MISTER CHANCHI 2026!'}},
  moon:(t,g)=>{const w=sin(g*7);T.llx=w*.4;T.lrx=-w*.4;T.alz=-.45;T.arz=.45;T.elfL=T.elfR=.5;T.bx=-.04;T.hz=sin(g*3.5)*.05;T.by=.04+abs(w)*.04;T.eye=.55;T.hx=-.04},
  moonend:(t,g)=>{const [i,k]=ph(g,[.9]);
   if(i===0){const e=eo(k*2);T.alz=-.3;T.arz=.3;T.elfL=T.elfR=1.2;T.by=.2*e;T.llx=T.lrx=.22*e;T.mouth='big';T.eye=.4;T.say='¡Y giro!'}
   else{const e=eo((g-.9)*4);T.by=.22;T.llx=T.lrx=.25;T.arz=.3+2.2*e;T.elbR=.3*e;T.alz=-.3-.6*e;T.hz=.12*e;T.eye=.55;T.mouth='smile';T.spark=true;T.say='¡Moonwalk a la chilena!'}},
  hiccup:(t,g)=>{const h=(g*1.3)%1,k=Math.exp(-h*8);T.by=k*.25;T.hx=-k*.2;T.mouth=k>.3?'o':'smile';T.bsy=1+k*.04;T.say=k>.3?'¡Hic!':'…'},
  scratch:(t,g)=>{T.arz=2.55+sin(g*14)*.12;T.hz=-.12;T.eye=.7;T.hx=.05},
- belly:(t,g)=>{const w=sin(g*7);T.arx=-.75+w*.12;T.arz=-1.0;T.alx=-.75+sin(g*7+1)*.12;T.alz=1.0;T.bsx=1+w*.015;T.mouth='big';T.eye=.2;T.hz=sin(g*3.5)*.05},
+ belly:(t,g)=>{const w=sin(g*7);T.arx=-1.15+w*.12;T.arz=-.35;T.alx=-1.15+sin(g*7+1)*.12;T.alz=.35;T.elbL=T.elbR=-.5;T.elfL=T.elfR=.2;T.bsx=1+w*.015;T.mouth='big';T.eye=.2;T.hz=sin(g*3.5)*.05},
  peek:(t,g)=>{T.wink=g>.8;T.arz=2.5+sin(g*8)*.2;T.hz=.15;T.hy=.35;T.mouth='smile';T.brow=.1},
  nap:(t,g)=>{if(g<4){T.hx=.35+sin(g*1.2)*.12;T.eye=.05;T.bsy=1+sin(g*2)*.012;T.mouth='o';T.brow=0;T.say='Zzz…'}
   else{T.by=.6*Math.max(0,sin((g-4)*5));T.eye=1.3;T.brow=.05;T.mouth='big';T.alz=-1.6;T.arz=1.6;T.say='¡Ya, ya, estoy despierto!'}},
@@ -427,8 +446,8 @@ const MOODS={
 };
 let autoWait=2.2,autoActive=false,autoUntil=0,lastG='',wx=0,wtx=0,fy=0,lastMood='',mstart=0,sp=0,curSay='';
 const AUTO_OK=['idle','oh'],TAU=Math.PI*2;
-const GEST=['look','hello','stretch','sniff','yawn','hop','dance','drink','walk','moon','slip','snack','bubble','shiver','guitar','juggle','sneeze','spin','flex','hiccup','scratch','belly','peek','nap','karate'];
-const DUR={snack:4.6,bubble:4.2,shiver:3.6,guitar:4.4,juggle:5,look:3.4,hello:3.2,stretch:3.8,sniff:2.8,yawn:3.6,hop:2.3,dance:4.2,drink:4.6,walk:6,moon:6,slip:5.4,sneeze:3.6,spin:1.6,dizzy:2.6,flex:7,hiccup:3.4,scratch:3.2,belly:3.2,peek:3,nap:5.4,karate:5.2,strut:6,kiss:3.8,pose:4.9,hips:4.7,moonend:3.6,cook:4.6};
+const GEST=['look','hello','stretch','sniff','yawn','hop','dance','drink','walk','moon','slip','snack','bubble','shiver','guitar','juggle','sneeze','spin','flex','hiccup','scratch','belly','peek','nap','karate','culturismo'];
+const DUR={culturismo:14.6,snack:4.6,bubble:4.2,shiver:3.6,guitar:4.4,juggle:5,look:3.4,hello:3.2,stretch:3.8,sniff:2.8,yawn:3.6,hop:2.3,dance:4.2,drink:4.6,walk:6,moon:6,slip:5.4,sneeze:3.6,spin:1.6,dizzy:2.6,flex:7,hiccup:3.4,scratch:3.2,belly:3.2,peek:3,nap:5.4,karate:5.2,strut:6,kiss:3.8,pose:4.9,hips:4.7,moonend:3.6,cook:4.6};
 const NEXT={spin:'dizzy',moon:'moonend'},SWAG=['strut','kiss','pose','hips'];
 const SAY={"look": ["¿Qué habrá por ahí?", "¿Escuchaste eso?", "Ojo con las ardillas."], "hello": ["¡Hola, po!", "¡Eeeh, hola!", "¡Aquí estoy, aquí estoy!"], "stretch": ["Estirando… crac, crac", "Mi espalda dice hola", "Ahhh, qué rico."], "sniff": ["Mmm, huele a once…", "¿Sopaipillas?", "Huele a pan recién hecho."], "yawn": ["Uf, qué sueñito…", "Aaaah… me dormí con los ojos abiertos."], "hop": ["¡Salto porque sí!", "Estaba muy quieto.", "¡Hop, hop!"], "dance": ["¡Un bailecito!", "Esta canción la conozco.", "¡Que suene la cumbia!"], "drink": ["Una aguita, que se pasa."], "walk": ["Voy a dar una vuelta.", "Estiro las patitas.", "Ya vuelvo."], "moon": ["Moonwalk a la chilena"], "spin": ["¡Pirueta!", "¡Miren, no me caí!", "Triple giro, casi."], "flex": ["¡Mira estos músculos!"], "scratch": ["¿Dónde dejé las llaves?", "Me pica la oreja.", "Yo sé que tenía algo que hacer…"], "belly": ["¡Qué rico estuvo el almuerzo!", "Una sopaipilla más y reviento.", "Estoy lleno de felicidad."], "peek": ["¿Me estabas mirando?", "Te vi.", "¿Jugamos a las escondidas?"], "karate": ["¡Hiyaaa!", "Cinturón verde de ensaladas.", "Chanchi Ninja."], "hiccup": ["¡Hic!", "Me asusté solo.", "Tomé el agua muy rápido."], "nap": ["Zzz…", "¡Ya, ya, estoy despierto!", "No estaba durmiendo, estaba pensando."], "shiver": ["Brrr… qué frío", "¿Quién abrió la ventana?", "Necesito una chaqueta de chancho."], "guitar": ["¡Rock and roll!", "¡Gracias, Santiago!", "Esta es mi canción favorita."], "strut": ["Pasarela de Chanchi.", "Mírenme, mírenme.", "Camino así de natural."], "pose": ["Portada de revista.", "Mi lado bueno es este.", "Click, click… no se muevan."], "cook": ["¡Ya huele rico!", "Un salteadito rápido.", "Ojo con la sartén."], "hips": ["¡Con ritmo, po!", "Esto no se enseña, se nace.", "Mueve el esqueleto."]};
 let workEff=0,workPush=0,workSay='';
@@ -473,7 +492,7 @@ function frame(now){
  nextBlink-=dt;if(nextBlink<0){blink=.12+Math.random()*.05;nextBlink=Math.random()<.18?.28:1.6+Math.random()*4.4}if(blink>0)blink-=dt;
  const bl=blink>0?.08:1,P=pig;
  const sc=T.rope?.8:.9;P.root.scale.setScalar(sc);P.root.position.y=(1-sc)*2.2*.0-(sc<.9?.15:0);
- P.root.position.x=wx;P.root.rotation.y=-.2+sin(t*.6)*.07+fy+sp;P.root.rotation.z=cur.rz;
+ P.root.position.x=wx;P.root.rotation.y=-.2+sin(t*.6)*.07+fy+sp+cur.yaw;P.root.rotation.z=cur.rz;
  P.body.position.y=cur.by;P.body.rotation.x=cur.bx;const br=1+sin(t*(1.9+T.eff*6))*(.01+T.eff*.02);const svy=vel.by||0,ay=dt>0?(svy-pvy)/dt:0;pvy=svy;ayS+=(ay-ayS)*.3;const ssy=1+clamp(abs(svy)*.014,0,.07)-clamp(ayS*.0006,0,.08),ssx=1/Math.sqrt(ssy);
  P.body.scale.set(cur.bsx*br*ssx,cur.bsy*(2-br)*ssy,cur.bsx*br*ssx);
  P.head.rotation.set(cur.hx-(vel.by||0)*.02+ptr.y*.22,cur.hy+ptr.x*.5,cur.hz-(vel.rz||0)*.04);
@@ -486,6 +505,7 @@ function frame(now){
  P.browL.rotation.z=-cur.brow;P.browR.rotation.z=cur.brow;P.browL.position.y=P.browR.position.y=onHead(.5,.36,.015).p.y+cur.browY;
  P.mSmile.visible=T.mouth==='smile';P.mO.visible=T.mouth==='o';P.mBig.visible=T.mouth==='big';
  P.capG.visible=T.cap;P.band.visible=T.band;P.apron.visible=T.apron;P.shades.forEach(o=>{o.visible=shK>.03;o.scale.setScalar(Math.max(.01,shK))});P.chef.visible=T.chef;P.glass.visible=T.glass;P.panO.visible=T.pan;P.bellO.visible=T.bell;
+ if(P.vivo)P.vivo.cuadro({t,dt,g:t-mstart,mood,T,cur,f:S.screen==='work'&&mood!=='breathe'&&mood!=='stretch'?clamp(workEff*.75+workPush*.35,0,1):0,bl});
  // accesorios que mantienen su orientación en el mundo
  const inv2=(o,a,f)=>{o.quaternion.copy(a.quaternion).multiply(f.quaternion).invert()};
  inv2(P.glassH,P.armR,P.foreR);inv2(P.bellO,P.armR,P.foreR);inv2(P.panO,P.armL,P.foreL);P.glassH.rotateX(-cur.gt);{const w=P.glass.children[1],lv=Math.max(.05,T.lvl);w.scale.y=lv;w.position.y=-.2+.14*lv}
@@ -501,7 +521,7 @@ function frame(now){
  P.sweat.visible=T.sweat;if(T.sweat){const f=(t*1.3)%1;const p=onHead(-.95,.35,.05).p;P.sweat.position.set(p.x,p.y-f*.5,p.z);P.sweat.scale.setScalar(.8*(1-f*.3))}
  // cuerda
  P.rope.visible=T.rope;if(T.rope){const th=T.ropeT,u=cos(th),pts=[];for(let i=0;i<=16;i++){const s=i/16,x=-1.5+3*s,e=sin(Math.PI*s);const y=-1.05+(u>0?-1.55*u:-3.0*u)*e,z=-1.45*sin(th)*e;pts.push(new THREE.Vector3(x*.95,y+P.body.position.y*0,z))}
-  P.rope.geometry.dispose();P.rope.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),20,.028,6);P.rope.position.y=cur.by}
+  P.rope.geometry.dispose();P.rope.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),20,.028,6);P.rope.position.y=P.vivo?P.body.position.y:cur.by}
  // destellos
  P.sparks.forEach((s,i)=>{s.visible=T.spark;if(T.spark){const f=((t*.9)+i/10)%1,a=i*2.4+t;s.position.set(sin(a)*(1.6+f*.7),.2+f*2.4,cos(a)*.6);s.scale.setScalar(Math.max(.01,1-f)*1.2);s.rotation.set(t*3,t*2,0);s.material.opacity=1-f}});
  P.shadow.material.opacity=1;P.shadow.scale.setScalar(1-Math.min(.45,cur.by*.4));

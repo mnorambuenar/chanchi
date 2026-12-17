@@ -108,6 +108,7 @@ import * as THREE from 'three';
 import {RoomEnvironment} from './vendor/RoomEnvironment.js';
 import {GLTFLoader} from './vendor/loaders/GLTFLoader.js';
 import {montar as montarVivo} from './chanchi-vivo.js';
+import {montarLook} from './chanchi-look.js';
 
 /* =====================================================
    CHANCHI 3D — personaje original, hecho con formas
@@ -258,7 +259,7 @@ function pigFromGLB(gltf){
 }
 
 /* ---------- escena compartida (un solo canvas que se mueve entre pantallas) ---------- */
-let renderer,scene,camera,pig,slot=null,ok=true;
+let renderer,scene,camera,pig,look,slot=null,ok=true;
 const ptr={x:0,y:0,tx:0,ty:0};
 try{
  renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
@@ -291,6 +292,7 @@ try{
  pig.dr=[0,1,2,3,4].map(()=>{const d=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),M.drop);d.visible=false;pig.head.add(d);return d});pig.blush=pig.head.children.filter(o=>o.userData&&o.userData.blush);
  if(!pig.bic){pig.bicS=1.35;pig.bic=[pig.armL,pig.armR].map((a,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.2,24,18),M.skin);m.position.set(i?.15:-.15,-.4,.04);m.visible=false;m.castShadow=true;a.add(m);return m})}pig.root.traverse(o=>{if(o.isMesh&&!o.material.map){o.castShadow=true;o.receiveShadow=true}});
  if(pig.bic&&!pig.bicS)try{pig.vivo=montarVivo({pig,M})}catch(e){console.warn('Chanchi vivo no cargó',e)}
+ if(pig.vivo)try{look=montarLook({THREE,renderer,scene,pig,M,key,rim,rim2,phone:document.getElementById('phone')})}catch(e){console.warn('Look no cargó',e)}
 }catch(e){ok=false;console.warn('WebGL no disponible',e)}
 
 let fitW=0,fitH=0;
@@ -530,6 +532,7 @@ function frame(now){
  // destellos
  P.sparks.forEach((s,i)=>{s.visible=T.spark;if(T.spark){const f=((t*.9)+i/10)%1,a=i*2.4+t;s.position.set(sin(a)*(1.6+f*.7),.2+f*2.4,cos(a)*.6);s.scale.setScalar(Math.max(.01,1-f)*1.2);s.rotation.set(t*3,t*2,0);s.material.opacity=1-f}});
  P.shadow.material.opacity=1;P.shadow.scale.setScalar(1-Math.min(.45,cur.by*.4));
+ if(look)look.cuadro(now,ctx);
  renderer.render(scene,camera);
 }
 requestAnimationFrame(frame);

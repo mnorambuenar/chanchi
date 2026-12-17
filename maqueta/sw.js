@@ -1,6 +1,6 @@
 // Service worker de Chanchi: red primero (siempre la versión nueva), caché como respaldo sin internet.
-const CACHE = 'chanchi-v3';
-const PRE = ['./', 'index.html', 'chanchi.glb', 'chanchi-vivo.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png',
+const CACHE = 'chanchi-v4';
+const PRE = ['./', 'index.html', 'chanchi.glb', 'chanchi-vivo.js', './chanchi-look.js', 'manifest.webmanifest', 'icon-192.png', 'icon-512.png', 'icon-180.png',
   'vendor/three.module.js', 'vendor/three.core.js', 'vendor/RoomEnvironment.js',
   'vendor/loaders/GLTFLoader.js', 'vendor/utils/BufferGeometryUtils.js', 'vendor/utils/SkeletonUtils.js'];
 self.addEventListener('install', e => {

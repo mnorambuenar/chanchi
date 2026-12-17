@@ -291,6 +291,13 @@ Así cada gesto no dice siempre lo mismo.
 | Asomarse | ¿Me estabas mirando? · Te vi. · ¿Jugamos a las escondidas? |
 | Siesta | Zzz… · ¡Ya, ya, estoy despierto! · No estaba durmiendo, estaba pensando. |
 | Karate | ¡Hiyaaa! · Cinturón verde de ensaladas. · Chanchi Ninja. |
+| Mancuernas | Uno… dos… uno… dos… · Esto es por las sopaipillas |
+| Barra | ¡Liviano, liviano! · …no estaba tan liviano |
+| Trotadora | Corro y no avanzo · Igual que mis lunes |
+| Batir | Batir, batir, batir… · Punto nieve, po |
+| Picar | Toc toc toc toc · Corte de chef |
+| Probar la olla | A ver cómo va… · Mmmm… · ¡Quedó de miedo! |
+| Alfombra roja | ¡Gracias, gracias! · Sin empujar, por favor · Sáquenme por el lado bueno |
 | Frío | Brrr… qué frío · ¿Quién abrió la ventana? · Necesito una chaqueta de chancho. |
 | Guitarra | ¡Rock and roll! · ¡SOLO! · ¡WOOO! · ¡Gracias, Santiago! · Esta es mi canción favorita. |
 | Pasarela | Pasarela de Chanchi. · Mírenme, mírenme. · Camino así de natural. |

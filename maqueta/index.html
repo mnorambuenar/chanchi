@@ -314,7 +314,7 @@ addEventListener('pointermove',e=>{if(!slot)return;const r=slot.getBoundingClien
 
 /* ---------- poses ---------- */
 const DEF={yaw:0,gt:0,elbL:0,elbR:0,elfL:.1,elfR:.1,bic:0,bx:0,by:0,bsy:1,bsx:1,rz:0,hx:0,hy:0,hz:0,alx:0,alz:-.28,arx:0,arz:.28,llx:0,lrx:0,legS:1,eye:1,brow:.28,browY:0,tilt:0};
-const FLAG={eff:0,apple:false,appleK:1,bubble:0,balls:false,lvl:1,say:'',wink:false,sniff:false,mouth:'smile',cap:true,chef:false,glass:false,pan:false,bell:false,rope:false,sweat:false,spark:false,ropeT:0,glassUp:0,band:false,shades:false,apron:false};
+const FLAG={eff:0,apple:false,appleK:1,bubble:0,balls:false,lvl:1,say:'',wink:false,sniff:false,mouth:'smile',cap:true,chef:false,glass:false,pan:false,bell:false,rope:false,sweat:false,spark:false,ropeT:0,glassUp:0,band:false,shades:false,apron:false,ctx:''};
 const cur={...DEF},T={...DEF,...FLAG},vel={};
 const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),eo=k=>1-Math.pow(1-clamp(k,0,1),3),ph=(g,b)=>{let a=0;for(let i=0;i<b.length;i++){if(g<b[i])return[i,(g-a)/(b[i]-a)];a=b[i]}return[b.length,1]};
 const sin=Math.sin,cos=Math.cos,abs=Math.abs;
@@ -323,7 +323,7 @@ const SPR={yaw:[62,9.5],hx:[120,10],hy:[110,10],hz:[120,10],alx:[170,14],arx:[17
 const prevT={...DEF},bf={...DEF};let pvy=0,ayS=0,shK=0;
 // atuendo por contexto: colores objetivo de los materiales compartidos (sirve para el GLB y el modelo en codigo)
 const OC=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,new THREE.Color(v)]));
-const OUT={casa:OC({tank:0xf6f1e8,shorts:0x5f9d96,trim:0x3f8b83,band:0xffffff}),gym:OC({tank:0x2f9bd6,shorts:0x27323f,trim:0xd3ea5a,band:0xd3ea5a}),cocina:OC({tank:0xf6f1e8,shorts:0x5f9d96,trim:0x3f8b83,band:0xffffff})};
+const OUT={casa:OC({tank:0xf6f1e8,shorts:0x5f9d96,trim:0x3f8b83,band:0xffffff}),gym:OC({tank:0x2f9bd6,shorts:0x27323f,trim:0xd3ea5a,band:0xd3ea5a}),cocina:OC({tank:0xf6f1e8,shorts:0x5f9d96,trim:0x3f8b83,band:0xffffff}),gala:OC({tank:0xf6f1e8,shorts:0x1d1d23,trim:0x1d1d23,band:0xffffff})};
 const sm01=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
 const specs=g=>{T.shades=g>.3; // los saca de atrás, los muestra, se los lleva a la cara y se los empuja
  const K=[[0,.55,.3,.5,0],[.42,.55,.3,.5,0],[.85,-1.15,.75,.65,.04],[1.2,-1.15,.75,.65,.04],[1.7,-1.5,-.38,1.45,.14],[2.0,-1.62,-.42,1.55,-.16],[2.25,-1.6,-.42,1.5,.06]];
@@ -435,6 +435,13 @@ const MOODS={
  karate:(t,g)=>{const [i]=ph(g,[.9,2.3,3.8,4.2,5.25,6.3,8.5,8.75,9.6]);
   T.say=['Oss.','¡Hiya! ¡Hiya!','¡Bloqueo!','Y ahora…','¡HIYAAA!','Atención…','La grulla…','…','¡HIYAAAAA!','Karate Chanchi'][i];
   T.mouth=i===0||i===9?'smile':i===6?'o':'big';T.brow=.5;T.spark=i===4||i===8},
+ pesas:(t,g)=>{T.say=g<3.4?'Uno… dos… uno… dos…':'Esto es por las sopaipillas';T.sweat=g>3.4},
+ barra:(t,g)=>{T.say=g<3?'¡Liviano, liviano!':'…no estaba tan liviano';T.sweat=true},
+ trotadora:(t,g)=>{T.say=g<3.6?'Corro y no avanzo':'Igual que mis lunes';T.sweat=g>3.6},
+ batir:(t,g)=>{T.say=g<3.6?'Batir, batir, batir…':'Punto nieve, po'},
+ picar:(t,g)=>{T.say=g<4.3?'Toc toc toc toc':'Corte de chef'},
+ probar:(t,g)=>{T.say=g<2?'A ver cómo va…':g<4.4?'Mmmm…':'¡Quedó de miedo!'},
+ estrella:(t,g)=>{T.spark=g>4.1;T.say=g<2.2?'¡Gracias, gracias!':g<4.1?'Sin empujar, por favor':'Sáquenme por el lado bueno'},
  look:(t)=>{T.hy=sin(t*1.5)*.75;T.hx=-.04+sin(t*1.1)*.1;T.by=sin(t*2)*.03;T.eye=1.08},
  sniff:(t)=>{T.hx=.3+sin(t*13)*.05;T.sniff=true;T.by=sin(t*2)*.02;T.alz=-.4;T.arz=.4;T.eye=.8},
  yawn:(t,g)=>{const e=sin(clamp(g/3.2,0,1)*Math.PI);T.mouth=e>.15?'big':'smile';T.hx=-.28*e;T.eye=1-.92*e;T.arz=.28+2.4*e;T.alz=-.28-2.2*e;T.brow=0;T.bsy=1+.03*e;T.by=sin(t*1.6)*.03+e*.05;T.say=e>.5?'Aaaah…':''},
@@ -455,11 +462,15 @@ const MOODS={
 let autoWait=2.2,autoActive=false,autoUntil=0,lastG='',wx=0,wtx=0,fy=0,lastMood='',mstart=0,sp=0,curSay='';
 const AUTO_OK=['idle','oh'],TAU=Math.PI*2;
 const GEST=['look','hello','stretch','sniff','yawn','hop','dance','drink','walk','moon','slip','snack','bubble','shiver','guitar','juggle','sneeze','spin','flex','hiccup','scratch','belly','peek','nap','karate','culturismo'];
-const DUR={culturismo:14.6,snack:4.6,bubble:4.2,shiver:3.6,guitar:8.2,juggle:5,look:3.4,hello:3.2,stretch:9,sniff:2.8,yawn:3.6,hop:2.3,dance:4.2,drink:4.6,walk:6,moon:6,slip:5.4,sneeze:3.6,spin:1.6,dizzy:2.6,flex:7,hiccup:3.4,scratch:3.2,belly:3.2,peek:3,nap:5.4,karate:11.6,strut:6,kiss:3.8,pose:6.1,hips:5.9,moonend:3.6,cook:4.6};
+const DUR={culturismo:14.6,snack:4.6,bubble:4.2,shiver:3.6,guitar:8.2,juggle:5,look:3.4,hello:3.2,stretch:9,sniff:2.8,yawn:3.6,hop:2.3,dance:4.2,drink:4.6,walk:6,moon:6,slip:5.4,sneeze:3.6,spin:1.6,dizzy:2.6,flex:7,hiccup:3.4,scratch:3.2,belly:3.2,peek:3,nap:5.4,karate:11.6,pesas:6.5,barra:6,trotadora:7,batir:5.5,picar:5.5,probar:6,estrella:6,jump:5.5,squat:6.5,strut:6,kiss:3.8,pose:6.1,hips:5.9,moonend:3.6,cook:4.6};
 const NEXT={spin:'dizzy',moon:'moonend'},SWAG=['strut','kiss','pose','hips'];
 const SAY={"look": ["¿Qué habrá por ahí?", "¿Escuchaste eso?", "Ojo con las ardillas."], "hello": ["¡Hola, po!", "¡Eeeh, hola!", "¡Aquí estoy, aquí estoy!"], "stretch": ["Estirando… crac, crac", "Mi espalda dice hola", "Ahhh, qué rico."], "sniff": ["Mmm, huele a once…", "¿Sopaipillas?", "Huele a pan recién hecho."], "yawn": ["Uf, qué sueñito…", "Aaaah… me dormí con los ojos abiertos."], "hop": ["¡Salto porque sí!", "Estaba muy quieto.", "¡Hop, hop!"], "dance": ["¡Un bailecito!", "Esta canción la conozco.", "¡Que suene la cumbia!"], "drink": ["Una aguita, que se pasa."], "walk": ["Voy a dar una vuelta.", "Estiro las patitas.", "Ya vuelvo."], "moon": ["Moonwalk a la chilena"], "spin": ["¡Pirueta!", "¡Miren, no me caí!", "Triple giro, casi."], "flex": ["¡Mira estos músculos!"], "scratch": ["¿Dónde dejé las llaves?", "Me pica la oreja.", "Yo sé que tenía algo que hacer…"], "belly": ["¡Qué rico estuvo el almuerzo!", "Una sopaipilla más y reviento.", "Estoy lleno de felicidad."], "peek": ["¿Me estabas mirando?", "Te vi.", "¿Jugamos a las escondidas?"], "karate": ["¡Hiyaaa!", "Cinturón verde de ensaladas.", "Chanchi Ninja."], "hiccup": ["¡Hic!", "Me asusté solo.", "Tomé el agua muy rápido."], "nap": ["Zzz…", "¡Ya, ya, estoy despierto!", "No estaba durmiendo, estaba pensando."], "shiver": ["Brrr… qué frío", "¿Quién abrió la ventana?", "Necesito una chaqueta de chancho."], "guitar": ["¡Rock and roll!", "¡Gracias, Santiago!", "Esta es mi canción favorita."], "strut": ["Pasarela de Chanchi.", "Mírenme, mírenme.", "Camino así de natural."], "pose": ["Portada de revista.", "Mi lado bueno es este.", "Click, click… no se muevan."], "cook": ["¡Ya huele rico!", "Un salteadito rápido.", "Ojo con la sartén."], "hips": ["¡Con ritmo, po!", "Esto no se enseña, se nace.", "Mueve el esqueleto."]};
 let workEff=0,workPush=0,workSay='';
 let mood='idle',moodTimer=null,t=0,last=performance.now(),blink=0,nextBlink=2;
+// cada pestaña tiene su repertorio; inicio y avisos hacen de todo
+const REPERTORIO={train:['pesas','barra','trotadora','jump','squat','flex','culturismo'],cook:['cook','batir','picar','probar'],prog:['estrella','strut','pose','kiss','hips']};
+const TODOS=[...GEST,'pesas','barra','trotadora','cook','batir','picar','probar','estrella'];
+const CTXM={gym:['pesas','barra','trotadora','jump','squat'],cocina:['cook','batir','picar','probar'],gala:['estrella','strut','pose','kiss','hips']};
 function setMood(m,ms){autoActive=false;mood=m;clearTimeout(moodTimer);if(ms)moodTimer=setTimeout(()=>{mood=S.baseMood},ms)}
 
 function frame(now){
@@ -469,7 +480,7 @@ function frame(now){
  const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
  if(mood!==lastMood){lastMood=mood;mstart=t;for(const k in DEF)bf[k]=prevT[k]}
  if(AUTO_OK.includes(S.baseMood)){
-  if(!autoActive&&mood===S.baseMood){autoWait-=dt;if(autoWait<=0){let g;do{g=(S.screen==='cook'&&Math.random()<.6)?'cook':(S.notif.swag!==false&&Math.random()<.14)?SWAG[Math.floor(Math.random()*SWAG.length)]:GEST[Math.floor(Math.random()*GEST.length)]}while(g===lastG);lastG=g;
+  if(!autoActive&&mood===S.baseMood){autoWait-=dt;if(autoWait<=0){let g;do{const L=REPERTORIO[S.screen]||(S.notif.swag!==false&&Math.random()<.14?SWAG:TODOS);g=L[Math.floor(Math.random()*L.length)]}while(g===lastG);lastG=g;
     if(g==='walk'||g==='moon'||g==='strut'){wtx=Math.max(-1.5,Math.min(1.5,(Math.random()<.5?-1:1)*(.6+Math.random()*1)));if(abs(wtx-wx)<.5)wtx=wx>0?-1.3:1.3}
     mood=g;autoActive=true;autoUntil=t+DUR[g]}}
   else if(autoActive){const wk=mood==='walk'||mood==='moon'||mood==='strut',arrived=wk&&abs(wtx-wx)<.03;
@@ -489,8 +500,8 @@ function frame(now){
   if(e>.2||ps>0)T.sweat=true;
   T.rz+=sin(t*47)*.014*ps;T.hx+=sin(t*31)*.02*ps;
   if(workSay)T.say=workSay}
- const ctx=S.screen==='work'||S.screen==='train'||S.screen==='done'?'gym':S.screen==='cook'?'cocina':'casa';
- if(ctx==='gym'){T.cap=false;T.band=true}T.apron=ctx==='cocina';if(ctx==='cocina'){T.chef=true;T.cap=false}
+ const ctx=Object.keys(CTXM).find(k=>CTXM[k].includes(mood))||(['work','train','done'].includes(S.screen)?'gym':S.screen==='cook'?'cocina':S.screen==='prog'?'gala':'casa');T.ctx=ctx;
+ if(ctx==='gym'){T.cap=false;T.band=true}if(ctx==='gala')T.cap=false;T.apron=ctx==='cocina';if(ctx==='cocina'){T.chef=true;T.cap=false}
  {const oc=OUT[ctx],kk=1-Math.exp(-dt*5);for(const k in oc)M[k].color.lerp(oc[k],kk)}
  shK+=((T.shades?1:0)-shK)*(1-Math.exp(-dt*14));
  const say=T.say||(autoActive&&SAY[mood]?pv(SAY[mood]):'');if(say!==curSay){curSay=say;setCaption(say)}

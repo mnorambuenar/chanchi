@@ -492,6 +492,12 @@ export function montar({pig,M,clamp:_c,onReady}){
  }
  const boca=P.mSmile;
  P.apple.position.set(-.1,-.62,.4); // en la punta de los dedos: dentro del puño no se veía
+ // campanita: con mango en el puño y la campana colgando por debajo
+ {const [campana,badajo]=P.bellS.children;campana.position.y=-.66;badajo.position.y=-.9;
+  const palo=new THREE.MeshPhysicalMaterial({color:0x8a5a35,roughness:.5,clearcoat:.4});
+  const mango=new THREE.Mesh(new THREE.CylinderGeometry(.065,.075,.66,20),palo);mango.position.y=-.01;mango.castShadow=true;
+  const pomo=new THREE.Mesh(new THREE.SphereGeometry(.11,20,16),palo);pomo.position.y=.36;pomo.castShadow=true;
+  P.bellS.add(mango,pomo);}
  U_.uC1.value.set(-.88,boca.position.y+.28,boca.position.z-.32);U_.uC2.value.set(.88,boca.position.y+.28,boca.position.z-.32);
  const hFuzz=ablanda(fuzz,CACHETE,'cachete');hFuzz.color=fuzz.color.clone();
  mallaCabeza.material=hFuzz;
@@ -751,6 +757,12 @@ export function montar({pig,M,clamp:_c,onReady}){
   if(mood==='juggle')malabares(g);
   vaso(T,cur);
   tocar(mood,g);
+  // brazos arriba: con esa cabezota las manos quedaban detrás, así que el hombro se adelanta y la palma mira al frente
+  [P.armL,P.armR].forEach((a,i)=>{
+   if(mood==='guitar'&&(!i||g<3.75))return;
+   const sx=i?1:-1,L=mood==='scratch'||mood==='culturismo'||mood==='juggle'?0:sm((sx*a.rotation.z-1.55)/.75);
+   a.position.x+=sx*.34*L;a.position.y+=.18*L;a.position.z=hombros[i].z+.42*L;a.rotation.z-=sx*.42*L;(i?P.foreR:P.foreL).rotation.z*=1-.85*L;
+   manos[i].mu.rotation.y=sx*PI/2*L;});
   lentes(g,T);
 
   // nariz: se arruga con la fuerza, sube con la risa, cae con el puchero, y de vez en cuando husmea sola

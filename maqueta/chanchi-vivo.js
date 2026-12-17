@@ -158,7 +158,7 @@ const G={
   else if(g<3.05){A.apreta=1}
   else{A.grande=.8;A.ceja=-.6;A.boca='sonrisa';A.triste=1;A.mx=sin(g*5)}},
  shiver:(q,A,g,t)=>{q.cL=q.cR=1.2;A.boca='dientes';A.abre=.3+.5*abs(sin(g*30));A.ceja=-.8;A.ojo=.35;A.mx=g>1.8?sin(g*2.6):0;A.apreta=g>2.7&&g<3.2?1:0},
- guitar:(q,A,g,t)=>{if(g<3.5){q.cL=1.05;q.cR=.55;q.ola=.18;q.mR=.35*sin(g*15);q.mL=.2;
+ guitar:(q,A,g,t)=>{if(g<3.5){q.cL=.42;q.cR=.55;q.ola=.18;q.mR=.35*sin(g*15);q.mL=.2;
    const c=g%1.6;if(c<.95){A.feliz=1;A.ceja=-.6;A.boca='jadeo';A.abre=.6+.4*abs(sin(g*7.5))}else{A.apreta=1;A.boca='dientes';A.abre=.8}}
   else{q.cR=0;q.sp=.4;q.cL=.9;A.grande=.5;A.ceja=-1;A.boca='jadeo';A.abre=1}},
  juggle:(q,A,g,t)=>{const fin=sm((g-4.2)/.4),f=PI*(g-.5)/TB,a=sin(f)*(1-fin);
@@ -586,7 +586,7 @@ export function montar({pig,M,clamp:_c,onReady}){
   gl.position.lerp(p,k);gl.quaternion.slerp(q,k);
  }
  // guitarra eléctrica: cuelga de la guata y las manos la buscan
- const GP={caja:[.42,-1.28,1.3],giro:-.42};
+ const GP={caja:[.04,-.98,1.2],giro:-.58};
  const guitarra=new THREE.Group();guitarra.visible=false;P.body.add(guitarra);
  {const m=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:.3,clearcoat:1,clearcoatRoughness:.15,...o});
   const roja=m(0xc8322b),crema=m(0xfff3e0),madera=m(0xc99a63,{roughness:.55,clearcoat:.2}),negro=m(0x241a1c),metal=m(0xd9dde0,{metalness:.8,roughness:.25});
@@ -628,11 +628,11 @@ export function montar({pig,M,clamp:_c,onReady}){
   tocando=true;
   const e=sm(g/.45),rebote=1+.18*sin(PI*e);
   guitarra.scale.setScalar(Math.max(.01,e*rebote));
-  guitarra.position.set(...GP.caja);guitarra.rotation.set(-.12,.1+(1-e)*TAU,GP.giro+.05*sin(g*7.5));
+  guitarra.position.set(...GP.caja);guitarra.rotation.set(-.12,-.3+(1-e)*TAU,GP.giro+.05*sin(g*7.5));
   root.updateWorldMatrix(true,true);
   const w=sm((g-.25)/.4),fin=sm((g-3.45)/.3);
   const mano=(x,y,z)=>guitarra.localToWorld(new THREE.Vector3(x,y,z));
-  alcanza(P.armL,P.foreL,hombros[0],mano(-.95+.14*sin(g*2.6),-.5,.2),w,[[-2.6,.6],[-1.6,.9],[-2.2,0],[0,.8]],-.16);
+  alcanza(P.armL,P.foreL,hombros[0],mano(-.72+.14*sin(g*2.6),-.68,.4),w,[[-2.6,.6],[-1.6,.9],[-2.2,0],[0,.8]],-.16);
   // la mano va por debajo del mástil, con los dedos subiendo sobre las cuerdas
   muL.rotation.x=muL.rotation.y=0;
   const giro=P.foreL.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(guitarra.getWorldQuaternion(new THREE.Quaternion())).multiply(trasteo);
@@ -757,11 +757,11 @@ export function montar({pig,M,clamp:_c,onReady}){
   if(mood==='juggle')malabares(g);
   vaso(T,cur);
   tocar(mood,g);
-  // brazos arriba: con esa cabezota las manos quedaban detrás, así que el hombro se adelanta y la palma mira al frente
+  // brazos arriba: con esa cabezota las manos quedaban detrás, así que el brazo gira hacia adelante (sin despegar el hombro) y la palma mira al frente
   [P.armL,P.armR].forEach((a,i)=>{
    if(mood==='guitar'&&(!i||g<3.75))return;
    const sx=i?1:-1,L=mood==='scratch'||mood==='culturismo'||mood==='juggle'?0:sm((sx*a.rotation.z-1.55)/.75);
-   a.position.x+=sx*.34*L;a.position.y+=.18*L;a.position.z=hombros[i].z+.42*L;a.rotation.z-=sx*.42*L;(i?P.foreR:P.foreL).rotation.z*=1-.85*L;
+   a.position.x+=sx*.05*L;a.position.y+=.05*L;a.position.z=hombros[i].z+.16*L;a.rotation.z-=sx*Math.max(0,sx*a.rotation.z-2)*L+sx*.1*L;a.rotation.y=-sx*.55*L;(i?P.foreR:P.foreL).rotation.z*=1-.85*L;
    manos[i].mu.rotation.y=sx*PI/2*L;});
   lentes(g,T);
 

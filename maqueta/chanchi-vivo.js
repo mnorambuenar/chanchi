@@ -552,6 +552,33 @@ export function montar({pig,M,clamp:_c,onReady}){
    if(fin){const q=i<2?H[i].clone():P.capG.localToWorld(new THREE.Vector3(0,2.0,.1));if(i===2)root.worldToLocal(q);p.lerp(q,fin);p.y+=.9*sin(PI*fin)*(i===2?1:.3)}
    b.position.copy(p);});
  }
+ // vaso: el borde va a la boca y el brazo lo sigue
+ const vaso0={p:P.glass.position.clone(),q:P.glass.quaternion.clone(),s:P.glass.scale.x};
+ function vaso(T,cur){
+  const gl=P.glass,k=T.glass?sm(clamp(cur.gt/.62,0,1)):0;
+  gl.position.copy(vaso0.p);gl.quaternion.copy(vaso0.q);gl.scale.setScalar(T.glass?1.5:vaso0.s);
+  if(k<.002)return;
+  root.updateWorldMatrix(true,true);
+  const giro=new THREE.Quaternion().setFromEuler(new THREE.Euler(-.5,0,.95));
+  const borde=new THREE.Vector3(-.1,.21,-.1).multiplyScalar(1.5).applyQuaternion(giro);
+  const enCabeza=P.mO.position.clone().add(new THREE.Vector3(0,-.01,.07)).sub(borde);
+  const M1=P.head.matrixWorld.clone().multiply(new THREE.Matrix4().compose(enCabeza,giro,new THREE.Vector3(1.5,1.5,1.5)));
+  const agarre=new THREE.Vector3(.19,-.1,.08).applyMatrix4(M1);
+  const a=P.armR,f=P.foreR,h=new THREE.Vector3();
+  const x=[a.rotation.x,a.rotation.z,f.rotation.x],x0=x.slice(),lim=[[-2.6,.6],[-1.3,.9],[-2.2,0]];
+  const err=()=>{a.rotation.x=x[0];a.rotation.z=x[1];f.rotation.x=x[2];a.updateWorldMatrix(false,true);
+   return f.localToWorld(h.set(-.22,-.55,.26)).distanceToSquared(agarre)};
+  let e=err();
+  for(let paso=.5;paso>.01;paso*=.6)for(let r=0;r<3;r++)for(let i=0;i<3;i++)for(const s of [1,-1]){
+   const v=x[i];x[i]=clamp(v+s*paso,...lim[i]);const n=err();if(n<e)e=n;else x[i]=v}
+  for(let i=0;i<3;i++)x[i]=mez(x0[i],x[i],k);
+  err();
+  P.glassH.quaternion.copy(a.quaternion).multiply(f.quaternion).invert();P.glassH.rotateX(-cur.gt);
+  P.glassH.updateWorldMatrix(true,true);
+  const meta=P.glassH.matrixWorld.clone().invert().multiply(M1),p=new THREE.Vector3(),q=new THREE.Quaternion(),s=new THREE.Vector3();
+  meta.decompose(p,q,s);
+  gl.position.lerp(p,k);gl.quaternion.slerp(q,k);
+ }
  const v3=new THREE.Vector3(),ABAJO=new THREE.Vector3(0,-1,0);
 
  function traduce(cur,o){
@@ -667,6 +694,7 @@ export function montar({pig,M,clamp:_c,onReady}){
   U_.uJ.value.set(ap*.6,jy,ap+abs(jy)*.3);U_.uJc.value=jy*.45;
 
   if(mood==='juggle')malabares(g);
+  vaso(T,cur);
   lentes(g,T);
 
   // nariz: se arruga con la fuerza, sube con la risa, cae con el puchero, y de vez en cuando husmea sola

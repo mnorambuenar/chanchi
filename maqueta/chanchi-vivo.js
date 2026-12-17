@@ -158,7 +158,7 @@ const G={
   else if(g<3.05){A.apreta=1}
   else{A.grande=.8;A.ceja=-.6;A.boca='sonrisa';A.triste=1;A.mx=sin(g*5)}},
  shiver:(q,A,g,t)=>{q.cL=q.cR=1.2;A.boca='dientes';A.abre=.3+.5*abs(sin(g*30));A.ceja=-.8;A.ojo=.35;A.mx=g>1.8?sin(g*2.6):0;A.apreta=g>2.7&&g<3.2?1:0},
- guitar:(q,A,g,t)=>{if(g<3.5){q.cL=.95;q.cR=.55;q.ola=.55;q.mR=.35*sin(g*15);q.mL=.2;
+ guitar:(q,A,g,t)=>{if(g<3.5){q.cL=1.05;q.cR=.55;q.ola=.18;q.mR=.35*sin(g*15);q.mL=.2;
    const c=g%1.6;if(c<.95){A.feliz=1;A.ceja=-.6;A.boca='jadeo';A.abre=.6+.4*abs(sin(g*7.5))}else{A.apreta=1;A.boca='dientes';A.abre=.8}}
   else{q.cR=0;q.sp=.4;q.cL=.9;A.grande=.5;A.ceja=-1;A.boca='jadeo';A.abre=1}},
  juggle:(q,A,g,t)=>{const fin=sm((g-4.2)/.4),f=PI*(g-.5)/TB,a=sin(f)*(1-fin);
@@ -603,26 +603,36 @@ export function montar({pig,M,clamp:_c,onReady}){
   for(let i=0;i<6;i++){pon(new THREE.CylinderGeometry(.006,.006,1.9,5),metal,-.54,(i-2.5)*.022,.135).rotation.z=PI/2}
   for(let i=0;i<3;i++)pon(new THREE.SphereGeometry(.04,12,10),metal,-1.58-i*.09,.2-i*.012,.04);
  }
- function alcanza(a,f,palmaX,meta,k,lim){
-  const h=new THREE.Vector3(),x=[a.rotation.x,a.rotation.z,f.rotation.x],x0=x.slice();
-  const err=()=>{a.rotation.x=x[0];a.rotation.z=x[1];f.rotation.x=x[2];a.updateWorldMatrix(false,true);
-   return f.localToWorld(h.set(palmaX,-.55,.26)).distanceToSquared(meta)};
+ // lleva la mano hasta un punto; con brazos tan cortos, el hombro también se adelanta
+ function alcanza(a,f,base,meta,k,lim,py=-.46){
+  const h=new THREE.Vector3(),x=[a.rotation.x,a.rotation.z,f.rotation.x,0],x0=x.slice();
+  const err=()=>{a.rotation.x=x[0];a.rotation.z=x[1];f.rotation.x=x[2];a.position.z=base.z+x[3];a.updateWorldMatrix(false,true);
+   return f.localToWorld(h.set(0,py,.04)).distanceToSquared(meta)+.002*x[3]*x[3]};
   let e=err();
-  for(let paso=.5;paso>.01;paso*=.6)for(let r=0;r<3;r++)for(let i=0;i<3;i++)for(const s of [1,-1]){
+  for(let paso=.5;paso>.008;paso*=.6)for(let r=0;r<3;r++)for(let i=0;i<4;i++)for(const s of [1,-1]){
    const v=x[i];x[i]=clamp(v+s*paso,...lim[i]);const n=err();if(n<e)e=n;else x[i]=v}
-  for(let i=0;i<3;i++)x[i]=mez(x0[i],x[i],k);
+  for(let i=0;i<4;i++)x[i]=mez(x0[i],x[i],k);
   err();
  }
+ let tocando=false;
+ const muL=manos[0].mu,trasteo=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,-1),new THREE.Vector3(0,-1,0),new THREE.Vector3(-1,0,0)));
  function tocar(mood,g){
-  guitarra.visible=mood==='guitar';if(!guitarra.visible)return;
+  guitarra.visible=mood==='guitar';
+  if(!guitarra.visible){if(tocando){tocando=false;P.armL.position.z=hombros[0].z;P.armR.position.z=hombros[1].z;muL.rotation.x=muL.rotation.y=0}return}
+  tocando=true;
   const e=sm(g/.45),rebote=1+.18*sin(PI*e);
   guitarra.scale.setScalar(Math.max(.01,e*rebote));
   guitarra.position.set(...GP.caja);guitarra.rotation.set(-.12,.1+(1-e)*TAU,GP.giro+.05*sin(g*7.5));
   root.updateWorldMatrix(true,true);
   const w=sm((g-.25)/.4),fin=sm((g-3.45)/.3);
   const mano=(x,y,z)=>guitarra.localToWorld(new THREE.Vector3(x,y,z));
-  alcanza(P.armL,P.foreL,.22,mano(-.95+.14*sin(g*2.6),-.02,.12),w,[[-2.6,.6],[-1.6,.9],[-2.2,0]]);
-  if(fin<1)alcanza(P.armR,P.foreR,-.22,mano(.14,.3*sin(g*15),.25),w*(1-fin),[[-2.6,.6],[-.9,1.3],[-2.2,0]]);
+  alcanza(P.armL,P.foreL,hombros[0],mano(-.95+.14*sin(g*2.6),-.5,.2),w,[[-2.6,.6],[-1.6,.9],[-2.2,0],[0,.8]],-.16);
+  // la mano va por debajo del mástil, con los dedos subiendo sobre las cuerdas
+  muL.rotation.x=muL.rotation.y=0;
+  const giro=P.foreL.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(guitarra.getWorldQuaternion(new THREE.Quaternion())).multiply(trasteo);
+  muL.quaternion.slerp(giro,w);
+  if(fin<1)alcanza(P.armR,P.foreR,hombros[1],mano(.16,.06+.24*sin(g*15),.33),w*(1-fin),[[-2.6,.6],[-.9,1.3],[-2.2,0],[0,.8]]);
+  else P.armR.position.z=hombros[1].z;
  }
  const v3=new THREE.Vector3(),ABAJO=new THREE.Vector3(0,-1,0);
 

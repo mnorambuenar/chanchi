@@ -18,5 +18,9 @@ self.addEventListener('fetch', e => {
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
-  e.waitUntil(clients.matchAll({ type: 'window' }).then(l => l.length ? l[0].focus() : clients.openWindow('./')));
+  const aviso = e.notification.body || '';
+  e.waitUntil(clients.matchAll({ type: 'window' }).then(l => {
+    if (l.length) { l[0].postMessage({ aviso }); return l[0].focus(); }
+    return clients.openWindow(aviso ? './#aviso=' + encodeURIComponent(aviso) : './');
+  }));
 });

@@ -787,6 +787,11 @@ function faceURL(){if(faceImg||!ok)return faceImg;
  return faceImg}
 function showToast(n){const f=faceURL(),d=document.createElement('div');d.className='toast';
  d.innerHTML=`<div class="avatar">${f?`<img src="${f}" alt="Chanchi">`:'🐷'}</div><div><b>Chanchi</b> <span class="note">· ahora</span><br>${n.i} ${esc(n.t)}</div>`;$('#phone').appendChild(d);setTimeout(()=>d.remove(),4500)}
+// el aviso que se tocó, entero y sin irse solo
+function verAviso(txt){if(!txt)return;document.querySelectorAll('.toast.aviso').forEach(x=>x.remove());
+ const d=document.createElement('div');d.className='toast aviso';
+ d.innerHTML=`<div class="avatar">🐷</div><div><b>Chanchi</b><br>${esc(txt)}<br><button class="btn sm" style="margin-top:8px">Listo</button></div>`;
+ d.querySelector('button').onclick=()=>d.remove();$('#phone').appendChild(d)}
 const weekStrip=(clickable)=>{const ti=todayIdx();return `<div class="week">${S.week.map((w,i)=>`<div class="day ${w.rid?'plan':''} ${w.done?'done':''} ${w.rid&&!w.done&&i<ti?'miss':''} ${i===ti?'today':''}"><i>${w.done?'✓':w.rid?(i<ti?'–':'●'):''}</i>${DAYS[i]}</div>`).join('')}</div>`};
 const ring=(p,size=64)=>{const r=size/2-6,c=2*Math.PI*r;return `<svg width="${size}" height="${size}" style="transform:rotate(-90deg)"><circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="rgba(36,50,42,.12)" stroke-width="7" fill="none"/><circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="#3f7d6f" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.min(1,p))}"/></svg>`};
 
@@ -932,12 +937,15 @@ async function scheduleNative(){if(!NATIVE||!S.done||nativePerm!=='granted')retu
  try{const ln=LN();await ln.createChannel({id:'avisos',name:'Avisos de Chanchi',description:'Recordatorios de agua, consejos y datos',importance:4,visibility:1,vibration:true});
   const pend=await ln.getPending();if(pend.notifications.length)await ln.cancel({notifications:pend.notifications.map(x=>({id:x.id}))});
   const now=Date.now(),list=[];
-  for(let off=0;off<7;off++)dayNotifs(off).forEach((n,i)=>{const [h,m]=n.h.split(':').map(Number),at=new Date();at.setDate(at.getDate()+off);at.setHours(h,m,0,0);if(at.getTime()>now)list.push({id:off*100+i+1,title:'Chanchi',body:n.i+' '+n.t,schedule:{at,allowWhileIdle:true},channelId:'avisos',smallIcon:'ic_stat_chanchi'})});
+  for(let off=0;off<7;off++)dayNotifs(off).forEach((n,i)=>{const [h,m]=n.h.split(':').map(Number),at=new Date();at.setDate(at.getDate()+off);at.setHours(h,m,0,0);if(at.getTime()>now)list.push({id:off*100+i+1,title:'Chanchi',body:n.i+' '+n.t,largeBody:n.i+' '+n.t,schedule:{at,allowWhileIdle:true},channelId:'avisos',smallIcon:'ic_stat_chanchi'})});
   if(list.length)await ln.schedule({notifications:list})}catch(e){}}
-async function fireNotif(n){if(NATIVE){if(permState()==='granted'){try{await LN().schedule({notifications:[{id:9000,title:'Chanchi',body:n.i+' '+n.t,schedule:{at:new Date(Date.now()+1500)},channelId:'avisos',smallIcon:'ic_stat_chanchi'}]});return}catch(e){}}showToast(n);return}
+async function fireNotif(n){if(NATIVE){if(permState()==='granted'){try{await LN().schedule({notifications:[{id:9000,title:'Chanchi',body:n.i+' '+n.t,largeBody:n.i+' '+n.t,schedule:{at:new Date(Date.now()+1500)},channelId:'avisos',smallIcon:'ic_stat_chanchi'}]});return}catch(e){}}showToast(n);return}
  if(permState()==='granted'){try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration(),op={body:n.t,icon:'icon-192.png',tag:'chanchi-'+n.h};if(reg){await reg.showNotification('Chanchi '+n.i,op);return}new Notification('Chanchi '+n.i,op);return}catch(e){}}showToast(n)}
 function tickNotifs(){if(!S.done||NATIVE)return;const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
  dayNotifs().forEach(n=>{if(n.h===hm&&!S.fired[n.h]){S.fired[n.h]=1;fireNotif(n)}})}
+if(NATIVE)try{LN().addListener('localNotificationActionPerformed',e=>verAviso(e.notification&&e.notification.body))}catch(e){}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.aviso)verAviso(e.data.aviso)});
+if(location.hash.startsWith('#aviso='))setTimeout(()=>{try{verAviso(decodeURIComponent(location.hash.slice(7)))}catch(e){}history.replaceState(null,'',location.pathname+location.search)},400);
 const swRow=(k,l)=>`<div class="card"><div class="row"><span class="grow">${l}</span><div class="sw ${S.notif[k]?'on':''}" data-sw="${k}"></div></div></div>`;
 V.alerts=()=>`<div class="screen"><div><div class="eyebrow">Avisos</div><h1>Chanchi te avisa</h1></div>${stage('sm')}
  <div class="card"><div class="row"><div class="grow"><b>Avisos del teléfono</b><br><span class="note" id="pst">${permText()}</span></div>${permState()==='default'?'<button class="btn sm" id="perm">Activar</button>':''}</div>

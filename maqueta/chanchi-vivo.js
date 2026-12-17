@@ -665,6 +665,61 @@ export function montar({pig,M,clamp:_c,onReady}){
    c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().add(new THREE.Vector3(0,0,-.28)).normalize());
    c.castShadow=true;cresta.add(c)}
  }
+ // traje de Michael, solo para el moonwalk: fedora, chaqueta de lentejuelas, brazalete, un guante, pantalón, calcetines arrugados y mocasines
+ const michael=[],sinMichael=['badge','badge_dot'].map(f).filter(Boolean);
+ {const pon=(geo,m,en,y=0)=>{const o=new THREE.Mesh(geo,m);o.position.y=y;o.castShadow=o.receiveShadow=true;o.visible=false;en.add(o);michael.push(o);return o};
+  const infla=(x,m,gordo)=>{const g=x.geometry.clone(),p=g.attributes.position,n=g.attributes.normal;
+   for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+n.getX(i)*gordo,p.getY(i)+n.getY(i)*gordo,p.getZ(i)+n.getZ(i)*gordo);
+   const o=new THREE.Mesh(g,m);o.position.copy(x.position);o.quaternion.copy(x.quaternion);o.scale.copy(x.scale);
+   o.castShadow=o.receiveShadow=true;o.visible=false;x.parent.add(o);michael.push(o)};
+  // lentejuelas: puntitos que destellan sobre el color de base
+  const brillante=(opc,cuantos,luz,abierta)=>{const m=new THREE.MeshPhysicalMaterial({roughness:.3,clearcoat:1,clearcoatRoughness:.2,side:THREE.DoubleSide,...opc});
+   m.onBeforeCompile=sh=>{
+    sh.vertexShader='varying vec3 vLente;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvLente=position;');
+    sh.fragmentShader='varying vec3 vLente;\n'+sh.fragmentShader
+     .replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>'+(abierta?'\nif(vLente.z>0.&&abs(vLente.x)<.17+.25*smoothstep(-.85,-.3,vLente.y))discard;':''))
+     .replace('#include <opaque_fragment>',`vec3 ce=floor(vLente*42.);float az=fract(sin(dot(ce,vec3(12.9898,78.233,37.719)))*43758.5453);
+    outgoingLight+=step(${cuantos},az)*${luz}*(.35+fract(az*91.));
+    #include <opaque_fragment>`)};
+   m.customProgramCacheKey=()=>'mj'+cuantos+luz+!!abierta;return m};
+  const lentejuela=abierta=>brillante({color:0x0d0d12},'.8','vec3(.3,.33,.45)',abierta),
+   plata=brillante({color:0xcfd6e2,metalness:.55,emissive:0x596070,emissiveIntensity:.35},'.72','vec3(.95)'),
+   negro=new THREE.MeshPhysicalMaterial({color:0x101014,roughness:.6,sheen:.6,sheenColor:new THREE.Color(0x5a5a68),side:THREE.DoubleSide}),
+   fieltro=new THREE.MeshPhysicalMaterial({color:0x2b2b31,roughness:.8,sheen:.7,sheenColor:new THREE.Color(0x74747f),side:THREE.DoubleSide}),
+   charol=new THREE.MeshPhysicalMaterial({color:0x08080a,roughness:.16,clearcoat:1}),
+   blanco=new THREE.MeshPhysicalMaterial({color:0xffffff,roughness:.85,sheen:.8,sheenColor:new THREE.Color(0xffffff)});
+  const forra=(nombre,m,gordo,clave)=>{const x=f(nombre);if(x)infla(x,ablanda(m,GUATA,clave),gordo)};
+  forra('tank',lentejuela(true),.04,'mj-saco');forra('shorts',negro,.028,'mj-pantalon');forra('waist_trim',charol,.025,'mj-cinturon');
+  // mangas, puños y brazalete (en el brazo del guante)
+  const manga=lentejuela(false);
+  [[P.armL,P.foreL],[P.armR,P.foreR]].forEach(([ar,fo],i)=>{
+   const piel=[];ar.traverse(x=>{if(x.isMesh&&!x.isInstancedMesh&&/^(Arm|Fore)[LR]_/.test(x.name)&&!/bicep|hand|thumb|finger|band/i.test(x.name))piel.push(x)});
+   piel.forEach(x=>infla(x,manga,.065));
+   const pu=new THREE.TorusGeometry(.265,.105,16,48);pu.scale(1,1,1.35);pon(pu,manga,fo,-.16).rotation.x=PI/2;
+   if(i)pon(new THREE.CylinderGeometry(.355,.345,.17,48,1,true),plata,ar,-.3);
+  });
+  // guante: una sola mano
+  const piezas=[];
+  manos[1].mu.traverse(x=>{if(x.isMesh&&!x.isInstancedMesh&&/^mano(_finger|_thumb)?$/.test(x.name))piezas.push(x)});
+  piezas.forEach(x=>infla(x,plata,x.name==='mano'?.032:.022));
+  // pantalón hasta la canilla, calcetines blancos arrugados y mocasines de charol
+  for(const l of patas){
+   infla(l.thM,negro,.06);
+   pon(new THREE.SphereGeometry(.36,28,20),negro,l.shn);
+   pon(new THREE.CylinderGeometry(.36,.375,.25,32),negro,l.shn,-.12);
+   pon(new THREE.CylinderGeometry(.33,.31,.27,28),blanco,l.shn,-.36);
+   [-.29,-.37,-.45].forEach((y,i)=>pon(new THREE.TorusGeometry(.32-.012*i,.062,12,36),blanco,l.shn,y).rotation.x=PI/2);
+   for(const x of [...l.foot.children]){const k=(/_(shoe|sole|lace)$/.exec(x.name)||[])[1];if(k&&x.isMesh)infla(x,charol,.012)}
+  }
+  // fedora con cinta brillante
+  const h=new THREE.Group();h.position.set(0,.6,0);h.rotation.x=-.13;h.visible=false;P.capG.parent.add(h);michael.push(h);michael.sombrero=h;
+  const parte=(geo,m)=>{const o=new THREE.Mesh(geo,m);o.castShadow=o.receiveShadow=true;h.add(o);return o};
+  const perfil=[[1.285,.56],[1.28,.75],[1.22,1.05],[1.12,1.35],[1.02,1.5],[.75,1.56],[.4,1.47],[0,1.43]].map(([x,y])=>new THREE.Vector2(x,y));
+  const copa=new THREE.LatheGeometry(perfil,64);copa.scale(1,1,.93);parte(copa,fieltro);
+  const ala=new THREE.LatheGeometry([[1.25,.6],[1.5,.56],[1.68,.6],[1.74,.67],[1.68,.67],[1.5,.63],[1.25,.67]].map(([x,y])=>new THREE.Vector2(x,y)),72);ala.scale(.96,1,.95);parte(ala,fieltro);
+  const cinta=new THREE.CylinderGeometry(1.287,1.3,.29,64,1,true);cinta.scale(1,1,.933);
+  parte(cinta,plata).position.y=.8;
+ }
  let tocando=false;
  const muL=manos[0].mu,trasteo=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,-1),new THREE.Vector3(0,-1,0),new THREE.Vector3(-1,0,0)));
  function tocar(mood,g){
@@ -803,6 +858,7 @@ export function montar({pig,M,clamp:_c,onReady}){
   if(mood==='juggle')malabares(g);
   vaso(T,cur);
   tocar(mood,g);
+  {const si=mood==='moon'||mood==='moonend';michael.forEach(o=>o.visible=si);sinMichael.forEach(o=>o.visible=!si);if(si)P.capG.visible=false}
   // brazos arriba: con esa cabezota las manos quedaban detrás, así que el brazo gira hacia adelante (sin despegar el hombro) y la palma mira al frente
   [P.armL,P.armR].forEach((a,i)=>{
    if(mood==='guitar'&&(!i||g<6.55))return;
@@ -826,11 +882,13 @@ export function montar({pig,M,clamp:_c,onReady}){
   ore+=(quiere-ore)*(1-Math.exp(-dt*9));atras+=(echa-atras)*(1-Math.exp(-dt*9));
   const or=clamp(-vy*.14,-.55,.55),aleteo=contento?.13*sin(t*13):0;
   // con el jockey puesto salen por el costado; si sale volando, se paran
-  const puesto=P.capG.visible&&P.capG.position.y-gorro.y<.25?1:0;
+  const puesto=michael.sombrero.visible||P.capG.visible&&P.capG.position.y-gorro.y<.25?1:0;
   bajoGorro+=(puesto-bajoGorro)*(1-Math.exp(-dt*14));
   [P.earL,P.earR].forEach((e,i)=>{const sx=i?1:-1,tiron=Math.pow(Math.max(0,sin(t*.63+i*2.6)),30)*sin(t*30)*.22;
    e.position.set(sx*mez(.7,.97,bajoGorro),mez(1.5,1.3,bajoGorro),mez(.3,.22,bajoGorro));
-   e.rotation.set(or*.3-.22*atras,sx*.5*atras,-sx*(.12*bajoGorro+or*.25+sin(t*1.7+i)*.03-.34*ore+aleteo+tiron))});
+   e.rotation.set(or*.3-.22*atras,sx*.5*atras,-sx*(.12*bajoGorro+or*.25+sin(t*1.7+i)*.03-.34*ore+aleteo+tiron));
+   if(michael.sombrero.visible){const O=[1.06,.98,.12,.75,0]; // con fedora salen por debajo del ala
+    e.position.set(sx*O[0],O[1],O[2]);e.rotation.set(0,sx*O[4],-sx*(O[3]+.06*sin(t*1.7+i)+.4*or))}});
  }
  return {cuadro,propio:m=>!!EJ[m]};
 }

@@ -295,13 +295,13 @@ try{
  if(pig.vivo)try{look=montarLook({THREE,renderer,scene,pig,M,key,rim,rim2,phone:document.getElementById('phone')})}catch(e){console.warn('Look no cargó',e)}
 }catch(e){ok=false;console.warn('WebGL no disponible',e)}
 
-let fitW=0,fitH=0;
+let fitW=0,fitH=0,camZ=12.4;
 function fitSize(force){
  if(!slot)return;const w=Math.max(120,slot.clientWidth),h=Math.max(120,slot.clientHeight);
  if(!force&&w===fitW&&h===fitH)return;fitW=w;fitH=h;
  renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h,false);
  camera.aspect=w/h;camera.position.z=Math.max(12.4,6.4/(2*Math.tan(THREE.MathUtils.degToRad(14))*camera.aspect));
- camera.lookAt(0,-.2,0);camera.updateProjectionMatrix();
+ camZ=camera.position.z;camera.lookAt(0,-.2,0);camera.updateProjectionMatrix();
 }
 function setCaption(txt){if(!slot)return;let c=slot.querySelector('.caption');if(!c){c=document.createElement('div');c.className='caption';slot.appendChild(c)}c.textContent=txt;c.classList.toggle('on',!!txt)}
 function mountPig(el){
@@ -478,6 +478,69 @@ const TODOS=[...GEST,'pesas','barra','trotadora','cook','batir','picar','probar'
 const CTXM={gym:['pesas','barra','trotadora','jump','squat'],cocina:['cook','batir','picar','probar'],gala:['estrella','strut','pose','kiss','hips']};
 function setMood(m,ms){autoActive=false;mood=m;clearTimeout(moodTimer);if(ms)moodTimer=setTimeout(()=>{mood=S.baseMood},ms)}
 
+/* ---------- cámara: filmada como un corto, no como un visor ----------
+   ángulo bajo y de tres cuartos, encuadre descentrado, cada gesto con su plano (a cortes), empuje lento dentro del plano,
+   pulso de cámara en mano irregular, lente más abierta en los primeros planos y fondo que se desenfoca al acercarse */
+const cam={dz:1,ax:0,ay:0,tx:0,ty:0,rl:0};
+let camLado=1,camUlt='',camBlur=-1,camFov=28;
+const PLANOS={
+ cara:{d:.84,p:.1,y:.6,a:.34,l:-.07},   // primer plano: gestos de la cara
+ medio:{d:.97,p:.07,y:.12,a:.4,l:-.1},   // plano medio: todo lo demás
+ sigue:{d:1,p:0,y:.1,a:.45,l:-.12}};     // seguimiento: camina
+const TOMAS={look:'cara',hello:'cara',sniff:'cara',yawn:'cara',sneeze:'cara',hiccup:'cara',peek:'cara',bubble:'cara',snack:'cara',drink:'cara',kiss:'cara',nap:'cara',
+ walk:'sigue',strut:'sigue',moon:'sigue',trotadora:'sigue'};
+function toma(m,g,t){
+ const dur=DUR[m]||5,e=sm01(g/dur),L=camLado,
+  ruido=(f,k)=>sin(t*f+k)+.6*sin(t*f*2.13+k*1.7)+.3*sin(t*f*4.37+k*.6);
+ const pl=PLANOS[TOMAS[m]||'medio'];
+ const r={dz:pl.d-pl.p*e,ax:L*pl.a*(1-.3*e),ay:pl.l,tx:-L*.22,ty:pl.y,rl:0,v:3.2};
+ switch(m){
+  case 'idle':case 'oh':case 'breathe':case 'x':r.dz=1.03-.02*(.5+.5*sin(t*.17));r.ax=L*.16+.03*ruido(.21,0);r.ay=-.05+.02*ruido(.17,2);r.ty=.05;r.v=1.4;break;
+  case 'walk':case 'strut':case 'moon':case 'trotadora':r.tx=(m==='trotadora'?0:wx*.85+Math.sign(wtx-wx)*.45);r.v=1.5;break;
+  case 'nap':r.v=1.2;break;
+  case 'moonend':r.dz=.9-.06*e;r.ay=-.16;break;
+  case 'slip':r.rl=-.17*sin(Math.PI*sm01((g-.8)/1.6));r.v=4;break;
+  case 'spin':case 'dizzy':r.ax=L*(.2+.5*sm01(g/2));r.rl=.05*sm01(g/1.6)*(1-sm01((g-1.6)/1));break;
+  case 'hop':case 'jump':case 'cheer':case 'squat':r.ty=.2+cur.by*.5;r.v=4;break;
+  case 'guitar':r.dz=.92-.06*e;r.ax=L*.34;r.ay=-.12;break;
+  case 'karate':{const f=sm01((g-8)/1);r.ax=L*(.62-1.15*sm01(g/8.5))*(1-f);r.dz=mez(.98,.82,f);r.ay=mez(-.1,-.22,f);r.v=2.2;break}
+  case 'culturismo':
+   if(g<1.1){r.dz=1.04;r.ay=-.05}
+   else if(g<3.7){r.dz=.88;r.ay=-.14;r.ax=L*.32}
+   else if(g<6){r.dz=.93;r.ax=-L*.38;r.ay=-.08}
+   else if(g<7.9){r.dz=.84;r.ty=.4;r.ax=L*.2;r.ay=-.06}
+   else if(g<10.2){r.dz=.96;r.ax=L*.3*(1-sm01((g-8)/2));r.ay=.04}
+   else if(g<12.3){const f=sm01((g-10.2)/1.3);r.dz=mez(.95,.86,f);r.ay=-.2*f;r.ax=L*.22;r.ty=.1*f+(g>11.6?.45:0);r.v=4.5}
+   else{r.dz=1.05;r.ay=.06;r.ax=L*.3}
+   r.v=Math.max(r.v,3.6);break;
+  case 'barra':r.dz=.9-.05*e;r.ay=-.17;r.ax=L*.3;break;
+  case 'pesas':r.ay=-.14;break;
+  case 'batir':r.dz=.8-.05*e;r.ty=-.2;r.ay=.07;r.ax=L*.3;break;
+  case 'picar':r.dz=.76-.04*e;r.ty=-.36;r.ay=.1;r.ax=L*.28;break;
+  case 'probar':r.dz=mez(.84,.74,sm01((g-2)/.9));r.ty=.1;r.ay=-.03;r.ax=L*.3;break;
+  case 'cook':r.dz=.93;r.ty=-.05;r.ay=.03;break;
+  case 'estrella':r.dz=.97-.08*e;r.ax=L*(.55-1*sm01(g/6));r.ay=-.12;r.v=2.6;break;
+  case 'pose':case 'kiss':r.ay=-.13;break;
+ }
+ // pulso de cámara en mano: irregular, nunca una onda limpia
+ r.ax+=.012*ruido(.93,1);r.ay+=.009*ruido(.71,4);r.rl+=.006*ruido(1.31,2);r.tx+=.025*ruido(.57,3);r.dz*=1+.005*ruido(.43,5);
+ return r}
+let fondosEl=null;
+function camara(dt,g0){
+ if(mood!==camUlt){camUlt=mood;camLado=-camLado} // cada plano nuevo cambia de lado, como un corte
+ const w=S.screen==='work'?{dz:1,ax:.03*sin(t*.23),ay:.02*sin(t*.31+1),v:2}:toma(mood,g0,t),k=1-Math.exp(-dt*(w.v||2.2));
+ for(const n of ['dz','ax','ay','tx','ty','rl'])cam[n]+=((w[n]??0)-cam[n])*k;
+ // lente: más abierta cuanto más cerca (más perspectiva), compensando la distancia para no cambiar el tamaño
+ const fov=28+clamp((1-cam.dz)*60,0,11);
+ if(abs(fov-camFov)>.05){camFov=fov;camera.fov=fov;camera.updateProjectionMatrix()}
+ const R=camZ*cam.dz*Math.tan(THREE.MathUtils.degToRad(14))/Math.tan(THREE.MathUtils.degToRad(fov/2)),cy=cos(cam.ay),oy=-.2+cam.ty;
+ camera.position.set(cam.tx+R*sin(cam.ax)*cy,oy+R*sin(cam.ay),R*cos(cam.ax)*cy);
+ camera.up.set(sin(cam.rl),cos(cam.rl),0);camera.lookAt(cam.tx,oy,0);
+ // el fondo se mueve menos que el chanchito (paralaje), se acerca con la cámara y se desenfoca más en los primeros planos
+ if(!fondosEl||!fondosEl.isConnected)fondosEl=document.querySelector('.fondos');
+ if(fondosEl){fondosEl.style.transform=`translate(${clamp(-cam.ax*70-cam.tx*18,-42,42).toFixed(1)}px,${clamp(cam.ty*14+cam.ay*60,-30,30).toFixed(1)}px) scale(${(1.16+(1-cam.dz)*.3).toFixed(3)}) rotate(${(-cam.rl*.6).toFixed(3)}rad)`;
+  const b=Math.round(clamp((1-cam.dz)*40,0,5))*.8;if(b!==camBlur){camBlur=b;fondosEl.style.filter=b?`blur(${b}px)`:''}}}
+
 function frame(now){
  requestAnimationFrame(frame);
  if(!ok||!slot||!slot.isConnected)return;
@@ -550,6 +613,7 @@ function frame(now){
  P.sparks.forEach((s,i)=>{s.visible=T.spark;if(T.spark){const f=((t*.9)+i/10)%1,a=i*2.4+t;s.position.set(sin(a)*(1.6+f*.7),.2+f*2.4,cos(a)*.6);s.scale.setScalar(Math.max(.01,1-f)*1.2);s.rotation.set(t*3,t*2,0);s.material.opacity=1-f}});
  P.shadow.material.opacity=1;P.shadow.scale.setScalar(1-Math.min(.45,cur.by*.4));
  if(look)look.cuadro(now,ctx);
+ camara(dt,g0);
  renderer.render(scene,camera);
 }
 requestAnimationFrame(frame);

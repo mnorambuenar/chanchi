@@ -579,6 +579,51 @@ export function montar({pig,M,clamp:_c,onReady}){
   meta.decompose(p,q,s);
   gl.position.lerp(p,k);gl.quaternion.slerp(q,k);
  }
+ // guitarra eléctrica: cuelga de la guata y las manos la buscan
+ const GP={caja:[.42,-1.28,1.3],giro:-.42};
+ const guitarra=new THREE.Group();guitarra.visible=false;P.body.add(guitarra);
+ {const m=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:.3,clearcoat:1,clearcoatRoughness:.15,...o});
+  const roja=m(0xc8322b),crema=m(0xfff3e0),madera=m(0xc99a63,{roughness:.55,clearcoat:.2}),negro=m(0x241a1c),metal=m(0xd9dde0,{metalness:.8,roughness:.25});
+  const pon=(geo,mt,x,y,z)=>{const o=new THREE.Mesh(geo,mt);o.position.set(x,y,z);o.castShadow=true;guitarra.add(o);return o};
+  const s=new THREE.Shape();
+  s.moveTo(-.34,.13);s.bezierCurveTo(-.55,.62,-.3,.66,-.14,.38);s.bezierCurveTo(-.02,.26,.1,.3,.22,.42);
+  s.bezierCurveTo(.72,.82,.92,-.78,.22,-.46);s.bezierCurveTo(.06,-.36,-.04,-.3,-.16,-.42);s.bezierCurveTo(-.4,-.68,-.58,-.5,-.34,-.13);s.closePath();
+  const g=new THREE.ExtrudeGeometry(s,{depth:.13,bevelEnabled:true,bevelSize:.035,bevelThickness:.035,bevelSegments:4,curveSegments:24});g.translate(0,0,-.065);
+  pon(g,roja,0,0,0);
+  const placa=new THREE.Shape();placa.absellipse(.06,-.02,.27,.19,0,TAU);
+  pon(new THREE.ShapeGeometry(placa,32),crema,0,0,.104);
+  for(const x of [-.06,.14])pon(new THREE.BoxGeometry(.1,.3,.04),negro,x,0,.12);
+  pon(new THREE.BoxGeometry(.07,.3,.06),metal,.4,0,.12);
+  for(const [x,y] of [[.3,-.3],[.43,-.33]])pon(new THREE.CylinderGeometry(.045,.045,.07,16),metal,x,y,.13).rotation.x=PI/2;
+  pon(new THREE.BoxGeometry(1.2,.15,.09),madera,-.88,0,.04);
+  for(let i=0;i<7;i++)pon(new THREE.BoxGeometry(.018,.15,.012),metal,-.42-i*.16,0,.09);
+  const c=new THREE.Shape();c.moveTo(0,.085);c.bezierCurveTo(-.1,.12,-.25,.22,-.36,.17);c.bezierCurveTo(-.44,.1,-.42,-.06,-.34,-.1);c.bezierCurveTo(-.22,-.14,-.1,-.09,0,-.085);c.closePath();
+  const gc=new THREE.ExtrudeGeometry(c,{depth:.09,bevelEnabled:false,curveSegments:16});gc.translate(0,0,-.005);
+  pon(gc,roja,-1.46,0,0);
+  for(let i=0;i<6;i++){pon(new THREE.CylinderGeometry(.006,.006,1.9,5),metal,-.54,(i-2.5)*.022,.135).rotation.z=PI/2}
+  for(let i=0;i<3;i++)pon(new THREE.SphereGeometry(.04,12,10),metal,-1.58-i*.09,.2-i*.012,.04);
+ }
+ function alcanza(a,f,palmaX,meta,k,lim){
+  const h=new THREE.Vector3(),x=[a.rotation.x,a.rotation.z,f.rotation.x],x0=x.slice();
+  const err=()=>{a.rotation.x=x[0];a.rotation.z=x[1];f.rotation.x=x[2];a.updateWorldMatrix(false,true);
+   return f.localToWorld(h.set(palmaX,-.55,.26)).distanceToSquared(meta)};
+  let e=err();
+  for(let paso=.5;paso>.01;paso*=.6)for(let r=0;r<3;r++)for(let i=0;i<3;i++)for(const s of [1,-1]){
+   const v=x[i];x[i]=clamp(v+s*paso,...lim[i]);const n=err();if(n<e)e=n;else x[i]=v}
+  for(let i=0;i<3;i++)x[i]=mez(x0[i],x[i],k);
+  err();
+ }
+ function tocar(mood,g){
+  guitarra.visible=mood==='guitar';if(!guitarra.visible)return;
+  const e=sm(g/.45),rebote=1+.18*sin(PI*e);
+  guitarra.scale.setScalar(Math.max(.01,e*rebote));
+  guitarra.position.set(...GP.caja);guitarra.rotation.set(-.12,.1+(1-e)*TAU,GP.giro+.05*sin(g*7.5));
+  root.updateWorldMatrix(true,true);
+  const w=sm((g-.25)/.4),fin=sm((g-3.45)/.3);
+  const mano=(x,y,z)=>guitarra.localToWorld(new THREE.Vector3(x,y,z));
+  alcanza(P.armL,P.foreL,.22,mano(-.95+.14*sin(g*2.6),-.02,.12),w,[[-2.6,.6],[-1.6,.9],[-2.2,0]]);
+  if(fin<1)alcanza(P.armR,P.foreR,-.22,mano(.14,.3*sin(g*15),.25),w*(1-fin),[[-2.6,.6],[-.9,1.3],[-2.2,0]]);
+ }
  const v3=new THREE.Vector3(),ABAJO=new THREE.Vector3(0,-1,0);
 
  function traduce(cur,o){
@@ -695,6 +740,7 @@ export function montar({pig,M,clamp:_c,onReady}){
 
   if(mood==='juggle')malabares(g);
   vaso(T,cur);
+  tocar(mood,g);
   lentes(g,T);
 
   // nariz: se arruga con la fuerza, sube con la risa, cae con el puchero, y de vez en cuando husmea sola

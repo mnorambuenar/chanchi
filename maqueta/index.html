@@ -352,7 +352,7 @@ const MOODS={
   else{T.sweat=true;T.eye=.9;T.mouth='o';T.hx=.08;T.say='…me asusté'}},
  shiver:(t,g)=>{const s=sin(t*38);T.alz=.55;T.arz=-.55;T.alx=T.arx=-.3;T.elfL=T.elfR=1.9;T.rz=s*.03;T.hx=.12;T.eye=.55;T.mouth='o';T.llx=s*.06;T.lrx=-s*.06;T.by=s*.012;T.sweat=true;T.say=g<1.8?'Brrr… qué frío':'¿Quién abrió la ventana?'},
  guitar:(t,g)=>{const b=sin(g*7.5),f=sin(g*3.75);
-  if(g<3.5){T.alx=-1.0;T.alz=-.9;T.elfL=.5;T.arx=-.6;T.arz=.1;T.elfR=1.2+sin(g*15)*.35;T.hx=.2+b*.15;T.rz=f*.08;T.mouth='big';T.eye=.15;T.llx=-.5*Math.max(0,f);T.by=abs(b)*.05;T.spark=g>2;T.say=g<1.5?'Guitarra invisible…':'¡Rock and roll!'}
+  if(g<3.5){T.alx=-1.0;T.alz=-.9;T.elfL=.5;T.arx=-.6;T.arz=.1;T.elfR=1.2+sin(g*15)*.35;T.hx=.2+b*.15;T.rz=f*.08;T.mouth='big';T.eye=.15;T.llx=-.5*Math.max(0,f);T.by=abs(b)*.05;T.spark=g>2;T.say=g<1.5?'Esta me la sé…':'¡Rock and roll!'}
   else{T.alz=-.5;T.arz=2.45;T.elbR=.5;T.hx=-.1;T.mouth='big';T.eye=.2;T.spark=true;T.by=.1;T.say='¡Gracias, Santiago!'}},
  juggle:(t,g)=>{T.balls=true;T.alx=T.arx=-.75;T.alz=-.22;T.arz=.22;T.elfL=T.elfR=1.15;T.hx=-.16;T.mouth='o';T.eye=.9;T.by=-.03+sin(g*7.5)*.025;T.say=g<4.3?'¡Malabares!':'¡Tachán!'},
  jog:(t)=>{const w=sin(t*5.2);T.llx=-.8*Math.max(0,w);T.lrx=-.8*Math.max(0,-w);T.alx=w*.6;T.arx=-w*.6;T.elfL=T.elfR=1.35;T.alz=-.32;T.arz=.32;T.by=abs(w)*.1;T.bx=.1;T.hx=.03;T.hz=w*.03;T.eye=.85;T.mouth='smile'},
@@ -362,7 +362,7 @@ const MOODS={
   else if(i===1){const p=sin(g*7.5);T.bx=.4;T.hx=-.1;T.alx=T.arx=-.4;T.alz=-.15;T.arz=.15;T.by=-.12+p*.025;T.legS=.94;T.bsy=1+p*.03;T.bsx=1-p*.02;T.mouth=p>0?'big':'o';T.eye=.3;T.sweat=true;T.say=g<2.6?'Uf… uf…':'Dame un segundito…'}
   else if(i===2){const e=eo(Math.min(1,k*4));T.glass=true;T.glassUp=1;T.arx=-1.5*e;T.arz=.28-.88*e;T.elfR=.1+.35*e;T.hx=-.1*(1-e)-.14*e;T.bx=.4*(1-e);T.gt=.7*e;T.eye=.12;T.mouth='o';T.lvl=1-.75*k;T.sweat=true;T.say='Glu, glu, glu…'}
   else{MOODS.cheer(t);T.say=g<9.5?'Cansado… pero feliz':''}},
- strut:(t,g)=>{const w=sin(t*5);T.llx=w*.5;T.lrx=-w*.5;T.alx=-w*.2;T.arx=w*.2;T.alz=-.2;T.arz=.62;T.elfR=1.7;T.rz=w*.08;T.bx=-.05;T.hx=-.12;T.hz=-w*.05;T.by=abs(sin(t*5))*.05;T.brow=.12;T.eye=.75;T.mouth='smile';specs(g)},
+ strut:(t,g)=>{const w=sin(t*5)*sm01((g-2.45)/.35);T.llx=w*.5;T.lrx=-w*.5;T.alx=-w*.2;T.arx=w*.2;T.alz=-.2;T.arz=.62;T.elfR=1.7;T.rz=w*.08;T.bx=-.05;T.hx=-.12;T.hz=-w*.05;T.by=abs(w)*.05;T.brow=.12;T.eye=.75;T.mouth='smile';specs(g)},
  kiss:(t,g)=>{const [i,k]=ph(g,[.7,1.5,2.4]);
   if(i===0){T.hz=.14*eo(k);T.wink=k>.4;T.eye=.9;T.brow=.15;T.say='¿Me llamabas?'}
   else if(i===1){const e=eo(k);T.arx=-.9-.65*e;T.arz=-.1-.55*e;T.elfR=.5+.45*e;T.hz=.14;T.wink=true;T.mouth='o';T.hx=.05;T.say='Mmm…'}
@@ -474,7 +474,7 @@ function frame(now){
   else if(autoActive){const wk=mood==='walk'||mood==='moon'||mood==='strut',arrived=wk&&abs(wtx-wx)<.03;
    if(t>autoUntil||arrived){const nx=NEXT[mood];if(nx&&(!arrived||mood==='moon')){mood=nx;autoUntil=t+DUR[nx]}else{autoActive=false;mood=S.baseMood;autoWait=2.5+Math.random()*4}}}
  }
- const walking=(mood==='walk'||mood==='moon'||mood==='strut')&&abs(wtx-wx)>.03;
+ const walking=(mood==='walk'||mood==='moon'||(mood==='strut'&&t-mstart>2.55))&&abs(wtx-wx)>.03; // en la pasarela primero se pone los lentes
  if(walking)wx+=Math.sign(wtx-wx)*Math.min(abs(wtx-wx),dt*(mood==='strut'?.8:mood==='moon'?.65:1.1));
  fy+=((walking?(mood==='moon'?-1:(mood==='walk'||mood==='strut')?1:0)*Math.sign(wtx-wx)*.95:0)-fy)*(1-Math.exp(-dt*6));
  if(mood==='spin')sp+=dt*10;else if(mood==='moonend'&&t-mstart<.9)sp+=dt*7;else{sp=((sp%TAU)+TAU)%TAU;if(sp>Math.PI)sp-=TAU;sp*=Math.exp(-dt*5)}

@@ -22,16 +22,19 @@ function pelaje(mesh,largo,cara){
    vH=float(gl_InstanceID+1)/${CAPAS}.;vP=position;
    vec3 abajo=(vec4(0.,-1.,0.,0.)*modelMatrix).xyz; abajo=normalize(abajo);
    vec3 ai=(vec4(uViento,0.)*modelMatrix).xyz;
-   transformed+=normal*largo*vH+(abajo*.55+ai)*largo*vH*vH;`);
+   transformed+=normal*largo*vH*(1.-.45*vH)+(abajo*1.25+ai)*largo*vH*vH;`);
   s.fragmentShader=`varying float vH;varying vec3 vP;
    vec3 h3(vec3 p){p=vec3(dot(p,vec3(127.1,311.7,74.7)),dot(p,vec3(269.5,183.3,246.1)),dot(p,vec3(113.5,271.9,124.6)));return fract(sin(p)*43758.5453);}
   \n`+s.fragmentShader.replace('#include <color_fragment>',
    `#include <color_fragment>
-   vec3 cel=vP*68.;vec3 ce=floor(cel);vec3 r=h3(ce);
+   vec3 cel=mat3(.8,.36,-.48,-.6,.48,-.64,0.,.8,.6)*(vP+.006*sin(vP.yzx*47.)+.004*sin(vP.zxy*91.))*135.;vec3 ce=floor(cel);vec3 r=h3(ce);
    float d=length(fract(cel)-.2-.6*r);
    float alto=.45+.55*r.x;
    if(vH>alto||d>.72*(1.-vH/alto*.8))discard;
-   diffuseColor.rgb*=mix(.86,1.25,vH)*(.94+.12*r.y)*vec3(1.08,.97,.93);`);
+   diffuseColor.rgb=mix(diffuseColor.rgb*vec3(1.13,.99,1.0),vec3(1.,.87,.87),.1+.6*vH)*(.97+.06*r.y);`)
+   .replace('#include <opaque_fragment>',`float halo=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),2.2);
+   outgoingLight+=halo*vec3(.42,.32,.28)*(.35+.65*vH);
+   #include <opaque_fragment>`);
  };
  m.customProgramCacheKey=()=>'pelaje';
  const im=new THREE.InstancedMesh(geo,m,CAPAS),I=new THREE.Matrix4();
@@ -41,7 +44,7 @@ function pelaje(mesh,largo,cara){
 }
 const lineas=[];root.traverse(o=>{if(o.isLineSegments&&o.geometry.attributes.tip)lineas.push(o)});
 for(const l of lineas){const m=l.parent;viejo.push(l);
- pelaje(m,/head/.test(m.name)?.105:/thumb|finger/.test(m.name)?.024:/mano/.test(m.name)?.04:.075,m.name==='head');}
+ pelaje(m,/head/.test(m.name)?.058:/thumb|finger/.test(m.name)?.014:/mano/.test(m.name)?.024:.046,m.name==='head');}
 
 /* ---------- ojos: iris, pupila y córnea húmeda ---------- */
 function irisTex(){

@@ -324,7 +324,7 @@ const prevT={...DEF},bf={...DEF};let pvy=0,ayS=0,shK=0;
 // atuendo por contexto: colores objetivo de los materiales compartidos (sirve para el GLB y el modelo en codigo)
 const OC=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,new THREE.Color(v)]));
 const OUT={casa:OC({tank:0xf6f1e8,shorts:0x5f9d96,trim:0x3f8b83,band:0xffffff}),gym:OC({tank:0x2f9bd6,shorts:0x27323f,trim:0xd3ea5a,band:0xd3ea5a}),cocina:OC({tank:0xf6f1e8,shorts:0x5f9d96,trim:0x3f8b83,band:0xffffff}),gala:OC({tank:0xf6f1e8,shorts:0x1d1d23,trim:0x1d1d23,band:0xffffff})};
-const sm01=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const sm01=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};const mez=(a,b,k)=>a+(b-a)*k;
 const specs=g=>{T.shades=g>.3; // los saca de atrás, los muestra, se los lleva a la cara y se los empuja
  const K=[[0,.55,.3,.5,0],[.42,.55,.3,.5,0],[.85,-1.15,.75,.65,.04],[1.2,-1.15,.75,.65,.04],[1.7,-1.5,-.38,1.45,.14],[2.0,-1.62,-.42,1.55,-.16],[2.25,-1.6,-.42,1.5,.06]];
  if(g>2.75)return;let i=0;while(i<K.length-2&&g>K[i+1][0])i++;
@@ -419,8 +419,13 @@ const MOODS={
    else{T.hy=.55;T.hz=-.2;T.rz=.08;T.by+=.3*abs(sin((u-1.25)*3.4));T.spark=true;T.mouth='big';T.say='¡MUAC!'}}
   else if(i===3){const e=sm01(u/1.35);T.alz=-.72;T.arz=.72;T.elbL=T.elbR=-.95;T.elfL=T.elfR=.1;T.bsx=1+.13*e;T.bsy=1+.04*e;T.bx=-.16*e;T.hx=-.12*e;T.bic=1.5*e;T.rz=u>1.1?sin(g*11)*.05:sin(g*30)*.025*e;T.by+=u>1.1?.07*abs(sin(g*11)):-.12*e;T.mouth='smile';T.say=u<1.1?'Ojo con esto…':'Puras calugas'}
   else if(i===4){const w=sin(g*7.5)*clamp((u-.7)*2,0,1);T.yaw=Math.PI;doble();T.elbL=T.elbR=1.5+.3*abs(w);T.bic=1.5+.7*abs(w);T.rz=w*.24;T.hz=-w*.12;T.llx=w*.3;T.lrx=-w*.3;T.by+=.12*abs(w);T.hy=u>1.3?1.25:0;T.spark=u>1.3;T.mouth='big';T.say=u<1.2?'Y por atrás…':'…también hay talento'}
-  else if(i===5){const e=sm01(u/1.3);T.bx=.34;T.hx=-.3;T.by-=.42*e;T.bsy-=.08*e;T.alx=T.arx=-.95;T.alz=-.35;T.arz=.35;T.elfL=T.elfR=1.35+tr;T.elbL=T.elbR=-.35;T.bic=1+1.6*e;T.bsx+=.16*e;T.rz=sin(g*33)*.05*e;T.hz=sin(g*29)*.07*e;T.sweat=true;T.mouth='o';
-   if(u>1.45){T.by+=.55;T.bsy+=.18;T.bx=-.1}T.say=u<1.45?'MÁXIMA POTENCIAAA':'…¡mi jockey!'}
+  else if(i===5){ // máxima potencia: junta fuerza con los puños y la suelta en un rugido con los brazos abiertos
+   const e=sm01(u/1.3),r=u>1.45?1:sm01(u/1.45);
+   T.bx=-.12*r;T.hx=.14*r;T.by-=.14*e;T.bsx+=.1*e;
+   T.alx=T.arx=mez(-.5,-.1,r);T.alz=-mez(.35,1.75,r);T.arz=mez(.35,1.75,r);
+   T.elfL=T.elfR=mez(1.35,0,r)+tr*(1-r);T.elbL=T.elbR=mez(-.2,1.15,r)+tr*r;
+   T.bic=1+1.6*e;T.rz=sin(g*33)*.05*e;T.hz=sin(g*29)*.06*e;T.sweat=true;T.spark=u>.7;T.mouth='big';
+   if(u>1.45){T.by+=.5;T.bsy+=.16;T.bx=-.1}T.say=u<1.45?'MÁXIMA POTENCIAAA':'…¡mi jockey!'}
   else{const b=abs(sin(u*5))*Math.exp(-u*.85);T.by+=b*.7;T.alz=-2.25-b*.3;T.arz=2.25+b*.3;T.elbL=T.elbR=.2;T.llx=T.lrx=b*.4;T.spark=true;T.bic=1.2;T.hx=-.12;T.wink=u>1.2;T.mouth='big';T.say=u<.75?'…':'¡MISTER CHANCHI 2026!'}},
  moon:(t,g)=>{const w=sin(g*7);T.llx=w*.4;T.lrx=-w*.4;T.alz=-.45;T.arz=.45;T.elfL=T.elfR=.5;T.bx=-.04;T.hz=sin(g*3.5)*.05;T.by=.04+abs(w)*.04;T.eye=.55;T.hx=-.04},
  moonend:(t,g)=>{const [i,k]=ph(g,[.9]);
@@ -501,7 +506,7 @@ function frame(now){
   T.rz+=sin(t*47)*.014*ps;T.hx+=sin(t*31)*.02*ps;
   if(workSay)T.say=workSay}
  const ctx=Object.keys(CTXM).find(k=>CTXM[k].includes(mood))||(['work','train','done'].includes(S.screen)?'gym':S.screen==='cook'?'cocina':S.screen==='prog'?'gala':'casa');T.ctx=ctx;
- if(ctx==='gym'){T.cap=false;T.band=true}if(ctx==='gala')T.cap=false;T.apron=ctx==='cocina';if(ctx==='cocina'){T.chef=true;T.cap=false}
+ if(ctx==='gym'){T.cap=mood==='culturismo';T.band=mood!=='culturismo'}if(ctx==='gala')T.cap=false;T.apron=ctx==='cocina';if(ctx==='cocina'){T.chef=true;T.cap=false}
  {const oc=OUT[ctx],kk=1-Math.exp(-dt*5);for(const k in oc)M[k].color.lerp(oc[k],kk)}
  shK+=((T.shades?1:0)-shK)*(1-Math.exp(-dt*14));
  const say=T.say||(autoActive&&SAY[mood]?pv(SAY[mood]):'');if(say!==curSay){curSay=say;setCaption(say)}

@@ -266,10 +266,10 @@ const G={
   else if(c<6.5){A.mx=-.7;A.my=.5*sin(t*4.2);A.grande=.5;A.ceja=-.7;A.boca='o';A.abre=.4}
   else{A.feliz=1;A.ceja=-.8;A.boca='jadeo';A.abre=.7}},
  gafas:(q,A,g)=>{q.ola=.03;
-  if(g<.42){q.cR=.9;A.mx=.9;A.my=-.6;A.boca='sonrisa';A.torcida=1;A.oreja=.3}
-  else if(g<1.2){q.cR=.75;q.mR=.45*sin(g*7);A.mx=.95;A.cr=1.3;A.boca='sonrisa';A.torcida=1.2;A.oreja=.8}
-  else if(g<1.75){q.cR=.75;A.ojo=.6;A.ceja=-.6;A.boca='o';A.abre=.1;A.oreja=.2}
-  else{q.cR=g<2.3?.15:.4;q.sp=.2;A.cr=1.3;A.boca='sonrisa';A.torcida=1.3;A.nariz=.7*tramo(g,1.9,2.5,.2);A.oreja=1}},
+  if(g<.42){q.cR=1;A.mx=.9;A.my=-.6;A.boca='sonrisa';A.torcida=1;A.oreja=.3}
+  else if(g<1.2){q.cR=.95;A.mx=.95;A.cr=1.3;A.boca='sonrisa';A.torcida=1.2;A.oreja=.8}
+  else if(g<1.75){q.cR=.95;A.ojo=.6;A.ceja=-.6;A.boca='o';A.abre=.1;A.oreja=.2}
+  else{q.cR=g<2.3?.95:.4;q.sp=0;A.cr=1.3;A.boca='sonrisa';A.torcida=1.3;A.nariz=.7*tramo(g,1.9,2.5,.2);A.oreja=1}},
  strut:(q,A,g,t)=>{q.cR=.2;q.cL=.3;q.ola=.2;A.cr=.9;A.ceja=-.3;A.boca='sonrisa';A.torcida=1},
  kiss:(q,A,g)=>{q.cR=g>1.5?0:.6;q.sp=g>1.5?.4:0;
   if(g<.7){A.cr=1;A.torcida=1}else if(g<2.4){A.ceja=-.6;A.boca='o';A.abre=g<1.5?.1:.5;A.cachete=g<1.5?.09:0}else{A.boca='sonrisa';A.torcida=1;A.cr=.7}},
@@ -456,79 +456,65 @@ export function montar({pig,M,clamp:_c,onReady}){
    ablanda(new THREE.MeshStandardMaterial({map:tex,transparent:true,depthWrite:false,roughness:.8}),GUATA,'guata-letras'));
   x.position.set(0,0,0);x.scale.set(1,1,1);x.material=ablanda(x.material,GUATA,'guata-delantal');
   P.apron.add(letras)}}
- // músculos que brotan bajo la polera (se ubican lanzando rayos contra la tela)
- const musculos=new THREE.Group(),bultos=[];P.body.add(musculos);musculos.visible=false;
- {const telas=['tank','torso','shorts'].map(n=>f(n)).filter(Boolean).map(x=>new THREE.Mesh(x.geometry,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})));
-  telas.forEach(x=>x.updateMatrixWorld(true));
-  const rc=new THREE.Raycaster();
-  const toca=(o,dir)=>{rc.set(o,dir.normalize());return rc.intersectObjects(telas)[0]};
-  const frente=(x,y)=>toca(new THREE.Vector3(x,y,4),new THREE.Vector3(0,0,-1));
-  const tela=f('tank').material, raya=new THREE.MeshBasicMaterial({color:0x5b4a44,transparent:true,opacity:0,depthWrite:false});
-  musculos.userData.raya=raya;
-  const bulto=(h,n,rx,ry,rz,lado)=>{if(!h)return;const m=new THREE.Mesh(new THREE.SphereGeometry(1,32,20),tela);
-   m.position.copy(h.point).addScaledVector(n,-rz*.25);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),n);m.castShadow=m.receiveShadow=true;
-   musculos.add(m);bultos.push({m,rx,ry,rz,lado})};
-  const surco=pts=>{const q=pts.map(([x,y])=>{const h=frente(x,y);return h&&h.point.clone().add(new THREE.Vector3(0,0,.03))}).filter(Boolean);
-   if(q.length>2)musculos.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q),24,.022,6),raya))};
-  for(const sx of [-1,1]){
-   let h=frente(sx*.37,-.74);bulto(h,new THREE.Vector3(sx*.3,.05,1).normalize(),.36,.25,.2,sx);
-   for(const y of [-1.08,-1.31]){h=frente(sx*.165,y);bulto(h,new THREE.Vector3(sx*.15,-.15,1).normalize(),.145,.105,.11,0)}
-   h=toca(new THREE.Vector3(sx*4,-.82,.15),new THREE.Vector3(-sx,0,0));bulto(h,new THREE.Vector3(sx,0,.25).normalize(),.3,.48,.3,0);
-   surco([[sx*.06,-.95],[sx*.25,-1.01],[sx*.45,-.99],[sx*.62,-.86]]);
-  }
-  surco([[0,-.66],[0,-.85],[0,-1.03],[0,-1.2],[0,-1.4]]);
- }
- // brazos musculosos: deltoide, bíceps con punta, tríceps, antebrazo y vena (reemplazan la bola que se inflaba)
+ // brazos musculosos: deltoide, bíceps con punta, tríceps, antebrazo (reemplazan la bola que se inflaba)
  P.bic.forEach(m=>m.removeFromParent());
  const brazos=[[-1,P.armL,P.foreL],[1,P.armR,P.foreR]].map(([sx,ar,fo])=>{
-  const pieza=(en,rx,ry,rz,x,y,z,punta)=>{const g=new THREE.SphereGeometry(1,40,28),p=g.attributes.position;
+  const pieza=(en,rx,ry,rz,x,y,z,punta,afina=0)=>{const g=new THREE.SphereGeometry(1,40,28),p=g.attributes.position;
    for(let i=0;i<p.count;i++){let a=p.getX(i);const b=p.getY(i);
     if(punta&&a*sx>0)a*=1+punta*Math.exp(-((b+.05)**2)*5.5);
-    p.setXYZ(i,a*rx,b*ry,p.getZ(i)*rz)}
+    p.setXYZ(i,a*rx*(1+afina*b),b*ry,p.getZ(i)*rz*(1+afina*b))}
    g.computeVertexNormals();const m=new THREE.Mesh(g,fuzz);m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;en.add(m);pelusa(m,.026);return m};
   const delt=pieza(ar,.33,.25,.33,sx*.07,-.03,.02,.12);
-  const bi=pieza(ar,.25,.27,.27,sx*.17,-.31,.04,.55);
+  const bi=pieza(ar,.27,.3,.28,sx*.17,-.31,.04,.14);
   const tri=pieza(ar,.19,.29,.24,-sx*.13,-.27,0,0);
-  const ante=pieza(fo,.29,.25,.29,sx*.03,-.15,.02,.15);
-  const pts=[[.2,-.17],[.28,-.07],[.34,.02],[.3,.1],[.22,.17]].map(([x,y],i)=>new THREE.Vector3(sx*x,y,.25-.35*x*x+(i%2)*.015));
-  bi.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.019,6),new THREE.MeshStandardMaterial({color:0xd98f86,roughness:.6})));
+  const ante=pieza(fo,.205,.27,.215,sx*.02,-.13,.02,.06,.26);
   const lado=sx<0?'L':'R';
   return {sx,delt,bi,tri,ante,fo,alto:f('Arm'+lado+'_arm'),codo:f('Arm'+lado+'_elbow'),y:fo.position.y};
  });
- // espalda esculpida: un relieve continuo sobre la polera, con sombra en los surcos
- let lomoMalla=null,dorso=null;
- {const telas=['tank','torso'].map(n=>f(n)).filter(Boolean).map(x=>new THREE.Mesh(x.geometry,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})));
+ // músculos del torso: no abultan, se dibujan con luz y sombra sobre la polera (en una guata redonda cualquier volumen parece chichón)
+ const torsoDibujado=(dir,clave,pinta)=>{
+  const telas=['tank','torso'].map(n=>f(n)).filter(Boolean).map(x=>new THREE.Mesh(x.geometry,new THREE.MeshBasicMaterial({side:THREE.DoubleSide})));
   telas.forEach(x=>x.updateMatrixWorld(true));
-  const rc=new THREE.Raycaster(),NX=72,NY=56,X0=-1,X1=1,Y0=-1.42,Y1=-.3;
-  const gota=(x,y,cx,cy,rx,ry,giro,alto)=>{const c=cos(giro),si=sin(giro),dx=x-cx,dy=y-cy,u=(dx*c+dy*si)/rx,v=(-dx*si+dy*c)/ry,d=u*u+v*v;return d<1?alto*Math.pow(1-d,.55):0};
-  const lados=(x,y)=>{const ax=abs(x);return [
-   gota(ax,y,.48,-.9,.53,.185,.93,.17),     // dorsal
-   gota(ax,y,.26,-.66,.2,.135,-.55,.125),  // omóplato
-   gota(ax,y,.2,-.46,.34,.12,-.4,.11),  // trapecio
-   gota(ax,y,.105,-1.08,.085,.3,0,.075)]};// lumbar
-  const alto=(x,y)=>Math.max(...lados(x,y))*(1-.75*Math.exp(-((x/.04)**2)));
-  const pos0=[],rel=[],col=[],ind=[],ok_=[];
-  for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){
-   const x=mez(X0,X1,i/NX),y=mez(Y0,Y1,j/NY);
-   rc.set(new THREE.Vector3(x,y,-4),new THREE.Vector3(0,0,1));
-   const h=rc.intersectObjects(telas)[0];ok_.push(!!h);
-   const z=h?h.point.z:0,a=alto(x,y),e=.035;
-   const hondo=Math.max(0,(alto(x-e,y)+alto(x+e,y)+alto(x,y-e)+alto(x,y+e))/4-a);
-   const canal=Math.exp(-((x/.035)**2))*sm((y+1.32)/.15)*(1-sm((y+.5)/.15));
-   const sombra=clamp(1-9*hondo-.3*canal,.5,1);
-   pos0.push(x,y,z-.006);rel.push(x*.35*a,0,-a);
-   col.push(sombra,sombra*.97,sombra*.95,clamp(a*30+canal,0,1));
-  }
+  const rc=new THREE.Raycaster(),NX=64,NY=48,X0=-.85,X1=.85,Y0=-1.36,Y1=-.4,pos=[],uv=[],ind=[],hay=[];
+  for(let j=0;j<=NY;j++)for(let i=0;i<=NX;i++){const x=mez(X0,X1,i/NX),y=mez(Y0,Y1,j/NY);
+   rc.set(new THREE.Vector3(x,y,4*dir),new THREE.Vector3(0,0,-dir));
+   const h=rc.intersectObjects(telas)[0];hay.push(!!h);
+   pos.push(x,y,(h?h.point.z:0)+.012*dir);uv.push(i/NX,j/NY)}
   for(let j=0;j<NY;j++)for(let i=0;i<NX;i++){const n=j*(NX+1)+i,r=n+NX+1;
-   if(ok_[n]&&ok_[n+1]&&ok_[r]&&ok_[r+1])ind.push(n,r,n+1,n+1,r,r+1)}
+   if(hay[n]&&hay[n+1]&&hay[r]&&hay[r+1])ind.push(n,n+1,r,n+1,r+1,r)}
+  const c=document.createElement('canvas');c.width=1024;c.height=578;const k=c.getContext('2d'),E=1024/(X1-X0);
+  k.setTransform(E,0,0,-E,-X0*E,Y1*E);k.lineCap=k.lineJoin='round';
+  const trazo=(color,ancho,blur,camino)=>{k.filter='blur('+blur+'px)';k.strokeStyle=color;k.lineWidth=ancho;k.beginPath();camino();k.stroke()};
+  const luz=(a,x,y,rx,ry,blur)=>{k.filter='blur('+blur+'px)';k.fillStyle='rgba(255,255,255,'+a+')';k.beginPath();k.ellipse(x,y,rx,ry,0,0,TAU);k.fill()};
+  pinta(k,(a,ancho,camino)=>{trazo('rgba(28,58,88,'+a*.45+')',ancho*3,16,camino);trazo('rgba(28,58,88,'+a+')',ancho,4,camino)},luz);
+  const tex=new THREE.CanvasTexture(c);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=4;
   const g=new THREE.BufferGeometry();g.setIndex(ind);
-  g.setAttribute('position',new THREE.Float32BufferAttribute(pos0.slice(),3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,4));
-  g.computeVertexNormals();
-  const t0=f('tank').material,m=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.72,transparent:true,side:THREE.DoubleSide});
-  m.color=t0.color;
-  lomoMalla=new THREE.Mesh(g,m);lomoMalla.visible=false;lomoMalla.receiveShadow=true;P.body.add(lomoMalla);
-  dorso={pos0,rel,antes:-1};
- }
+  g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+  const m=new THREE.Mesh(g,ablanda(new THREE.MeshBasicMaterial({map:tex,transparent:true,depthWrite:false,side:THREE.DoubleSide,opacity:0}),GUATA,clave));
+  m.visible=false;P.body.add(m);return m};
+ const pecho=torsoDibujado(1,'guata-pecho',(k,sombra,luz)=>{
+  for(const sx of [-1,1]){
+   luz(.2,sx*.32,-.66,.21,.09,26);
+   sombra(.4,.026,()=>{k.moveTo(sx*.045,-.84);k.bezierCurveTo(sx*.2,-.95,sx*.48,-.95,sx*.63,-.72)});
+   for(const [y,a] of [[-.99,.3],[-1.115,.27],[-1.24,.22]]){
+    luz(.17,sx*.115,y+.012,.07,.035,11);
+    sombra(a,.017,()=>{k.moveTo(sx*.04,y-.052);k.quadraticCurveTo(sx*.12,y-.078,sx*.2,y-.04)})}
+   sombra(.2,.017,()=>{k.moveTo(sx*.245,-.95);k.quadraticCurveTo(sx*.275,-1.12,sx*.215,-1.3)});
+  }
+  sombra(.32,.018,()=>{k.moveTo(0,-.67);k.lineTo(0,-1.3)});
+ });
+ const lomoMalla=torsoDibujado(-1,'guata-lomo',(k,sombra,luz)=>{
+  for(const sx of [-1,1]){
+   luz(.26,sx*.3,-.66,.17,.11,22);                  // omóplato
+   luz(.17,sx*.53,-.88,.1,.18,24);                  // dorsal
+   luz(.17,sx*.105,-1.06,.055,.15,16);              // lumbar
+   sombra(.3,.022,()=>{k.moveTo(sx*.1,-.83);k.quadraticCurveTo(sx*.3,-.84,sx*.5,-.65)});   // bajo el omóplato
+   sombra(.36,.026,()=>{k.moveTo(sx*.73,-.7);k.bezierCurveTo(sx*.76,-.98,sx*.55,-1.14,sx*.29,-1.17)}); // borde del dorsal
+   sombra(.26,.018,()=>{k.moveTo(sx*.2,-.93);k.quadraticCurveTo(sx*.235,-1.08,sx*.19,-1.23)});          // columna lumbar
+  }
+  sombra(.4,.024,()=>{k.moveTo(0,-.5);k.lineTo(0,-1.25)});
+ });
+ P.tail.visible=false; // sin colita
  // jockey: copa que se ve y visera curva pegada a ella
  {P.capG.clear();
   const g=new THREE.Group();g.position.set(0,.6,0);g.rotation.x=-.1;P.capG.add(g);
@@ -596,19 +582,36 @@ export function montar({pig,M,clamp:_c,onReady}){
  let hom=0,fuerza=0,lomo=0,bajoGorro=1;
  const hocico={p:P.snout.position.clone(),r:P.snout.rotation.clone()};
  let ore=0,atras=0;
- // lentes: un solo objeto que viaja de la mano a la cara
+ // lentes: un solo objeto, que va en la mano desde que lo saca hasta que se lo deja puesto
+ let llevaMano=null;
  const gafas=new THREE.Group(),puesta=P.shades[2].position.clone();gafas.position.copy(puesta);P.head.add(gafas);
  P.shades.forEach(o=>{P.head.remove(o);o.position.sub(puesta);gafas.add(o)});
+ const patillas=[-1,1].map(sx=>{const m=new THREE.Mesh(new THREE.CapsuleGeometry(.026,.62,4,8),P.shades[0].children[0].material);
+  m.position.set(sx*.8,.02,-.47);m.rotation.set(PI/2,0,-sx*.12);m.castShadow=true;gafas.add(m);return m});
+ const patilla=new THREE.Vector3(.8,-.02,-.14),asir=new THREE.Vector3();
  function lentes(g,T){
-  gafas.visible=!!T.shades;if(!gafas.visible)return;
+  gafas.visible=!!T.shades&&g>.4;if(!T.shades)return;
   P.shades.forEach(o=>{o.visible=true;o.scale.setScalar(1)});
+  asir.set(.86,-.5,.06).lerp(patilla,sm((g-1.3)/.3)); // los muestra tomados por abajo y se los pone tomados de la patilla
+  const k=sm((g-1.66)/.19),empuje=sm((g-1.92)/.16),sc=mez(.78,1,k);
+  gafas.scale.setScalar(sc);
+  gafas.rotation.set(.16*k*(1-empuje),.12*(1-k),sm((g-.5)/.4)*(1-sm((g-1.22)/.35))*(-.12+.13*sin(g*7)));
+  const caida=new THREE.Vector3(0,-.15*(1-empuje),.05*(1-empuje)),puestos=puesta.clone().add(caida);
+  const w=sm((g-.05)/.3)*(1-sm((g-2.28)/.45));
+  if(w>0){
+   root.updateWorldMatrix(true,true);
+   const enCara=root.worldToLocal(P.head.localToWorld(asir.clone().add(puestos)));
+   const R=[[.42,1.05,-1.3,-.55],[.7,1.6,-.6,.7],[.98,1.72,-.05,1.65],[1.22,1.72,-.05,1.65],[1.55,1.35,.72,2]];
+   const meta=new THREE.Vector3();
+   if(g<1.55){let n=0;while(n<R.length-2&&g>R[n+1][0])n++;
+    const a=R[n],b=R[n+1],u=sm((g-a[0])/(b[0]-a[0]));meta.set(mez(a[1],b[1],u),mez(a[2],b[2],u),mez(a[3],b[3],u))}
+   else meta.set(1.35,.72,2).lerp(enCara,sm((g-1.58)/.25));
+   llevaMano(1,meta,w);
+  }
   root.updateWorldMatrix(true,true);
-  const mano=P.head.worldToLocal(P.foreR.localToWorld(new THREE.Vector3(-.16,-.78,.4)));
-  const k=sm((g-1.22)/.55),empuje=sm((g-1.88)/.16);
-  gafas.position.copy(mano).lerp(puesta,k);gafas.position.z+=.55*sin(PI*k);
-  gafas.position.y-=.13*k*(1-empuje);
-  gafas.rotation.set(.18*k*(1-empuje),-.5*(1-k),(1-k)*(.25*sin(g*7)-.2));
-  gafas.scale.setScalar(mez(.72,1,k));
+  const enMano=P.head.worldToLocal(manos[1].mu.localToWorld(new THREE.Vector3(0,-.25,0)))
+   .sub(asir.clone().multiplyScalar(sc).applyEuler(gafas.rotation));
+  gafas.position.copy(enMano).lerp(puestos,k);gafas.position.z+=.6*sin(PI*sm((g-1.25)/.6));
  }
  const palma=(i)=>{const sx=i?1:-1;return root.worldToLocal((i?P.foreR:P.foreL).localToWorld(new THREE.Vector3(-sx*.22,-.62,.26)))};
  function malabares(g){
@@ -985,6 +988,7 @@ export function montar({pig,M,clamp:_c,onReady}){
     if(e<em-1e-4){em=e;mejor=v}
     if(sol[i]&&em<.004)break}
    sol[i]=mejor;pone(mejor)};
+  llevaMano=lleva;
   return (mood,g,t,T)=>{
    if(!set.parent&&root.parent){root.parent.add(set)}
    const gala=T.ctx==='gala',ver={pesas:mood==='pesas',barra:mood==='barra',trotadora:mood==='trotadora',batir:mood==='batir',picar:mood==='picar',probar:mood==='probar',
@@ -1103,22 +1107,14 @@ export function montar({pig,M,clamp:_c,onReady}){
    if(k.alto)k.alto.scale.y=est;if(k.codo)k.codo.position.y=-e;
    k.bi.position.y=-.31*est;k.tri.position.y=-.27*est;}
   fuerza+=(Q.musculo-fuerza)*(1-Math.exp(-dt*10));
-  musculos.visible=fuerza>.02;
-  if(musculos.visible){musculos.userData.raya.opacity=.28*fuerza*fuerza;
-   for(const k of bultos){const baile=k.lado&&mood==='culturismo'&&g>7.1?1+.55*Math.max(0,k.lado*sin(g*11)):1;
-    k.m.scale.set(k.rx*(.6+.4*fuerza),k.ry*(.6+.4*fuerza)*baile,k.rz*fuerza*baile)}}
   lomo+=(Q.espalda-lomo)*(1-Math.exp(-dt*10));
-  lomoMalla.visible=lomo>.02;
-  if(lomoMalla.visible){lomoMalla.material.opacity=sm(lomo*2);
-   const at=lomoMalla.geometry.attributes.position,w=.3*sin(g*7.5);
-   for(let i=0,n=at.count;i<n;i++){const k=i*3,d=dorso,b=lomo*(1+w*Math.sign(d.pos0[k]));
-    at.array[k]=d.pos0[k]+d.rel[k]*b;at.array[k+2]=d.pos0[k+2]+d.rel[k+2]*b}
-   at.needsUpdate=true;lomoMalla.geometry.computeVertexNormals()}
+  const baile=mood==='culturismo'&&g>7.1?.3*abs(sin(g*11)):0;
+  pecho.visible=fuerza>.02;pecho.material.opacity=sm(fuerza)*(.78+baile);
+  lomoMalla.visible=lomo>.02;lomoMalla.material.opacity=sm(lomo)*(.82+.18*sin(g*7.5));
   for(const k of brazos){const m=sm(cur.bic),pump=clamp(cur.bic-1,0,1.6);
    for(const x of [k.delt,k.bi,k.tri,k.ante]){x.visible=cur.bic>.06;x.scale.setScalar(.6+.4*m)}
    k.bi.scale.set((.6+.4*m)*(1+.34*pump),(.6+.4*m)*(1+.1*pump),(.6+.4*m)*(1+.14*pump));
-   k.bi.position.x=k.sx*(.04+.13*m+.04*pump);k.delt.scale.multiplyScalar(1+.07*pump);
-   k.bi.children[k.bi.children.length-1].visible=pump>.35;}
+   k.bi.position.x=k.sx*(.04+.13*m+.04*pump);k.delt.scale.multiplyScalar(1+.07*pump);}
   { // culturismo: el jockey sale disparado con la fuerza y vuelve a caerle en la cabeza
    const u=mood==='culturismo'?(g-11.65)/1.35:-1,h=u>0&&u<1?sin(PI*u):0;
    P.capG.position.y=gorro.y+1.15*h;P.capG.position.x=gorro.x;
@@ -1181,6 +1177,7 @@ export function montar({pig,M,clamp:_c,onReady}){
   // brazos arriba: con esa cabezota las manos quedaban detrás, así que el brazo gira hacia adelante (sin despegar el hombro) y la palma mira al frente
   [P.armL,P.armR].forEach((a,i)=>{
    if(mood==='guitar'&&(!i||g<6.55))return;
+   if(i&&T.shades&&g<2.75)return;
    const sx=i?1:-1,L=mood==='scratch'||mood==='culturismo'||mood==='juggle'||['barra','batir','picar','probar','estrella'].includes(mood)?0:sm((sx*a.rotation.z-1.55)/.75);
    a.position.x+=sx*.05*L;a.position.y+=.05*L;a.position.z=hombros[i].z+.16*L;a.rotation.z-=sx*Math.max(0,sx*a.rotation.z-2)*L+sx*.1*L;a.rotation.y=-sx*.55*L;(i?P.foreR:P.foreL).rotation.z*=1-.85*L;
    manos[i].mu.rotation.y=sx*PI/2*L;});

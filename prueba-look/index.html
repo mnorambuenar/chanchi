@@ -1,0 +1,1096 @@
+<!DOCTYPE html>
+<html lang="es-CL">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Chanchi — maqueta</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="theme-color" content="#dfe5da">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Chanchi">
+<base href="../maqueta/"><script>Storage.prototype.setItem=()=>{};if(navigator.serviceWorker)navigator.serviceWorker.register=()=>new Promise(()=>{});</script>
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js"}}</script>
+<style>
+:root{--ink:#24322a;--soft:#5b6b60;--green:#2f6a5d;--green2:#3f7d6f;--terra:#d9825f;--glass:rgba(255,255,255,.62);--line:rgba(255,255,255,.85)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#dfe5da;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);font-size:15px}
+.phone{width:100%;max-width:400px;height:100vh;max-height:840px;position:relative;overflow:hidden;display:flex;flex-direction:column;
+ background:radial-gradient(130% 60% at 15% 0%,#fff 0%,#f6f3ec 38%,rgba(246,243,236,0) 65%),linear-gradient(180deg,#eceee4 0%,#dce6d5 55%,#c9d9c3 100%);box-shadow:0 20px 60px #0003}
+@media(min-width:500px){.phone{border-radius:38px;border:9px solid #1d2520;height:840px}}
+/* fondo desenfocado tipo foto */
+.bg{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.bg i{position:absolute;border-radius:50%;filter:blur(34px)}
+.bg i:nth-child(1){width:220px;height:220px;right:-70px;top:38%;background:#7fa66b;opacity:.55}
+.bg i:nth-child(2){width:160px;height:160px;right:30px;top:46%;background:#a9c98f;opacity:.55}
+.bg i:nth-child(3){width:260px;height:260px;left:-120px;top:-60px;background:#fff;opacity:.9}
+.bg i:nth-child(4){width:200px;height:120px;left:-40px;bottom:14%;background:#b9cdb0;opacity:.7}
+.tag{white-space:nowrap;position:absolute;top:6px;left:50%;transform:translateX(-50%);font-size:10px;letter-spacing:.04em;color:var(--soft);background:#ffffff99;border-radius:10px;padding:2px 9px;z-index:6}
+#app{display:flex;flex-direction:column;flex:1;min-height:0;position:relative;z-index:1}
+.screen{flex:1;overflow-y:auto;padding:30px 20px 14px;display:flex;flex-direction:column;gap:14px;animation:fade .35s ease}
+.screen::-webkit-scrollbar{width:0}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-size:25px;line-height:1.15;margin:0;font-weight:700;letter-spacing:-.015em}h2{font-size:17px;margin:0;font-weight:700}p{margin:0}
+.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--soft);font-weight:600}
+.card{background:var(--glass);backdrop-filter:blur(16px) saturate(1.2);-webkit-backdrop-filter:blur(16px) saturate(1.2);border:1px solid var(--line);border-radius:22px;padding:15px;box-shadow:0 10px 30px rgba(40,60,45,.08)}
+.btn{white-space:nowrap;border:0;border-radius:999px;padding:14px 24px;font:inherit;font-weight:650;font-size:15px;background:linear-gradient(180deg,var(--green2),var(--green));color:#fff;cursor:pointer;box-shadow:0 8px 18px rgba(47,106,93,.28);transition:transform .12s,box-shadow .12s}
+.btn:active{transform:scale(.97);box-shadow:0 3px 8px rgba(47,106,93,.25)}
+.btn.sec{background:rgba(255,255,255,.7);color:var(--ink);border:1px solid var(--line);box-shadow:0 4px 12px rgba(40,60,45,.08)}
+.btn.sm{padding:9px 16px;font-size:13px}
+.row{display:flex;gap:10px;align-items:center}.grow{flex:1}.center{text-align:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid rgba(36,50,42,.16);background:rgba(255,255,255,.6);border-radius:999px;padding:9px 15px;font:inherit;font-weight:550;font-size:14px;color:var(--ink);cursor:pointer;transition:.15s}
+.chip.on{background:var(--green);color:#fff;border-color:var(--green)}
+input.txt{width:100%;padding:13px 15px;border-radius:16px;border:1px solid rgba(36,50,42,.18);background:rgba(255,255,255,.8);font:inherit;font-size:16px;outline:none}
+input.txt:focus{border-color:var(--green)}
+.bubble{position:relative;background:rgba(255,255,255,.78);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:20px;padding:13px 16px;line-height:1.45;font-weight:500;box-shadow:0 10px 30px rgba(40,60,45,.1);animation:pop .4s cubic-bezier(.2,1.3,.4,1)}
+.bubble:before{content:"Chanchi";display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--terra);font-weight:700;margin-bottom:3px}
+@keyframes pop{from{transform:translateY(8px) scale(.96);opacity:0}to{transform:none;opacity:1}}
+.tabs{display:flex;background:rgba(255,255,255,.7);backdrop-filter:blur(18px);border-top:1px solid var(--line);padding:8px 6px 12px;position:relative;z-index:2}
+.tab{flex:1;border:0;background:none;font:inherit;font-size:11px;font-weight:600;color:#7a877e;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px}
+.tab svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}.tab.on{color:var(--green)}
+.bar{height:8px;background:rgba(36,50,42,.1);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,#6aa98a,var(--green2));border-radius:99px;transition:width .5s}
+.dots{display:flex;gap:6px;justify-content:center}.dots i{width:7px;height:7px;border-radius:50%;background:rgba(36,50,42,.2);transition:.3s}.dots i.on{background:var(--green);width:22px;border-radius:6px}
+.stage{position:relative;width:100%;height:290px;flex:none}
+.stage.sm{height:200px}.stage.xs{height:230px}
+.stage canvas{width:100%!important;height:100%!important;display:block;touch-action:manipulation}
+.drops{display:flex;gap:6px;margin-top:8px}
+.drops svg{width:24px;height:24px;fill:rgba(36,50,42,.12);transition:.35s}.drops svg.on{fill:#6bb5dd;transform:scale(1.08)}
+.recipe h2{margin-bottom:3px}.note{font-size:12px;color:var(--soft)}
+.ring{width:150px;height:150px;position:relative}.ring svg{transform:rotate(-90deg)}
+.ring div{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:42px;font-weight:700}
+.toast{position:absolute;top:16px;left:14px;right:14px;background:rgba(255,255,255,.88);backdrop-filter:blur(18px);border:1px solid var(--line);border-radius:20px;padding:11px 13px;display:flex;gap:11px;align-items:center;box-shadow:0 14px 36px #0003;z-index:9;animation:drop .5s cubic-bezier(.2,1.2,.4,1);font-size:14px}
+@keyframes drop{from{transform:translateY(-130%)}to{transform:none}}
+.avatar{width:40px;height:40px;border-radius:12px;background:linear-gradient(145deg,#f8d9c6,#eab59d);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+.sw{position:relative;width:46px;height:27px;background:rgba(36,50,42,.2);border-radius:99px;cursor:pointer;flex:none;transition:.2s}.sw:after{content:"";position:absolute;top:3px;left:3px;width:21px;height:21px;background:#fff;border-radius:50%;box-shadow:0 2px 4px #0003;transition:.2s}.sw.on{background:var(--green2)}.sw.on:after{left:22px}
+.stat{font-weight:700;display:flex;gap:6px;align-items:center}
+.caption{position:absolute;top:2px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.88);backdrop-filter:blur(10px);border:1px solid var(--line);border-radius:999px;padding:6px 15px;font-weight:650;font-size:13px;white-space:nowrap;box-shadow:0 6px 18px rgba(40,60,45,.14);opacity:0;transition:opacity .25s;pointer-events:none;z-index:2}.caption.on{opacity:1}
+.fallback{display:flex;height:100%;align-items:center;justify-content:center;font-size:60px}
+.avatar img{width:100%;height:100%;object-fit:cover;border-radius:12px;display:block}
+.week{display:flex;justify-content:space-between;gap:4px}
+.day{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;font-size:11px;font-weight:650;color:var(--soft)}
+.day i{width:30px;height:30px;border-radius:50%;border:2px dashed rgba(36,50,42,.18);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:13px;color:rgba(63,125,111,.7)}
+.day.plan i{border:2px solid rgba(63,125,111,.45)}
+.day.done i{background:var(--green2);border-color:var(--green2);color:#fff}
+.day.miss i{background:rgba(217,130,95,.16);border-color:rgba(217,130,95,.5);color:#b5603f}.day.today{color:var(--ink)}.day.today i{box-shadow:0 0 0 3px rgba(217,130,95,.35)}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tile{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:12px 14px;display:flex;flex-direction:column;gap:2px}
+.tile b{font-size:17px}.tile span{font-size:12px;color:var(--soft)}
+.mini{display:inline-block;font-size:12px;font-weight:600;border-radius:999px;padding:4px 10px;background:rgba(36,50,42,.07);color:var(--soft)}
+.mini.big{font-size:13px;background:rgba(63,125,111,.12);color:var(--green)}
+.mini.ok{background:rgba(63,125,111,.16);color:var(--green)}.mini.warn{background:rgba(217,130,95,.16);color:#a95a38}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:rgba(255,255,255,.8);font:inherit;font-size:20px;font-weight:700;color:var(--green);cursor:pointer;line-height:1}
+.stepper button:active{transform:scale(.92)}
+.rcard{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font:inherit;color:var(--ink);background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:12px 14px;cursor:pointer}
+.hscroll{flex:none;display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.hscroll::-webkit-scrollbar{display:none}
+.cat{flex:none;border:1px solid rgba(36,50,42,.14);background:rgba(255,255,255,.6);border-radius:16px;padding:8px 12px;font:inherit;font-size:12px;font-weight:650;color:var(--ink);cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:70px}
+.cat span{font-size:22px;line-height:1}.cat.on{background:var(--green);color:#fff;border-color:var(--green)}
+.tray{display:flex;flex-wrap:wrap;gap:6px}.tray .chip{padding:6px 11px;font-size:13px}
+.achs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ach{background:var(--glass);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.ach .medal{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:23px;background:rgba(36,50,42,.08);filter:grayscale(1);opacity:.55}
+.ach.on .medal{background:linear-gradient(145deg,#ffe9a8,#f2c765);filter:none;opacity:1;box-shadow:0 4px 12px rgba(214,160,40,.35)}
+.ach b{font-size:14px}.ach span{font-size:12px;color:var(--soft);line-height:1.3}.ach em{font-size:11px;color:var(--soft);font-style:normal}
+.ach .bar{width:100%;height:6px}
+.card.stat[data-go]{cursor:pointer}
+.how{margin:6px 0 8px;padding-left:20px;line-height:1.45;font-size:14px}.how li{margin-bottom:3px}
+details.ex{border-top:1px solid rgba(36,50,42,.07);padding:6px 0}details.ex summary{display:flex;gap:10px;align-items:center;cursor:pointer;list-style:none}details.ex summary::-webkit-details-marker{display:none}details.ex .how{margin-left:6px}
+.stepper.s button{width:30px;height:30px;font-size:16px}
+.drops{flex-wrap:wrap}
+</style>
+</head>
+<body>
+<div class="phone" id="phone"><div class="bg"><i></i><i></i><i></i><i></i></div><div class="tag">MAQUETA · tus datos se guardan en este teléfono</div><div id="app"></div></div>
+
+<script type="module">
+import * as THREE from 'three';
+import {RoomEnvironment} from './vendor/RoomEnvironment.js';
+import {GLTFLoader} from './vendor/loaders/GLTFLoader.js';
+import {montar as montarVivo} from './chanchi-vivo.js';
+
+/* =====================================================
+   CHANCHI 3D — personaje original, hecho con formas
+   ===================================================== */
+const mat=(c,o={})=>new THREE.MeshPhysicalMaterial({color:c,roughness:.55,...o});
+const M={
+ skin:mat(0xf2bda9,{sheen:1,sheenRoughness:.5,sheenColor:new THREE.Color(0xffa896),clearcoat:.14,clearcoatRoughness:.6,emissive:0xff8f78,emissiveIntensity:.07}),
+ pink:mat(0xe58a9c,{emissive:0xff6f8a,emissiveIntensity:.06,sheen:1,sheenColor:new THREE.Color(0xffc4cc),clearcoat:.25,clearcoatRoughness:.5,roughness:.45}),
+ pinkIn:mat(0xd9768a,{roughness:.6}),
+ nostril:mat(0x9c4a60,{roughness:.8}),
+ dark:mat(0x241a1c,{roughness:.2,clearcoat:1,clearcoatRoughness:.1}),
+ white:mat(0xffffff,{roughness:.2,emissive:0xffffff,emissiveIntensity:.8}),
+ trim:mat(0x3f8b83,{roughness:.7}),
+ tank:mat(0xf6f1e8,{roughness:.85,sheen:1,sheenColor:new THREE.Color(0xffffff),side:THREE.DoubleSide}),
+ shorts:mat(0x5f9d96,{roughness:.8,side:THREE.DoubleSide}),
+ cap:mat(0xc96a4a,{roughness:.65,sheen:.4,sheenColor:new THREE.Color(0xffc9b0)}),
+ capDark:mat(0xa9573a,{roughness:.6}),
+ shoe:mat(0xf1ece2,{roughness:.6}),
+ sole:mat(0x4f9c94,{roughness:.6}),
+ band:mat(0xffffff,{roughness:.9}),
+ brow:mat(0x6a3a26,{roughness:.6}),
+ mouth:mat(0x6b2d33,{roughness:.5}),
+ tongue:mat(0xe37a8b,{roughness:.5}),
+ rope:mat(0xfffdf6,{roughness:.4}),
+ gold:mat(0xe8b94a,{roughness:.25,metalness:.6}),
+ glass:mat(0xe9f6ff,{transparent:true,opacity:.45,roughness:.05,clearcoat:1}),
+ water:mat(0x7fc2ea,{transparent:true,opacity:.85,roughness:.1}),
+ pan:mat(0x3b3b3f,{roughness:.35,metalness:.5}),
+ wood:mat(0x8a5a3a,{roughness:.7}),
+ chef:mat(0xffffff,{roughness:.9}),
+ drop:mat(0x9fd8ff,{transparent:true,opacity:.8,roughness:.1}),
+ mat:mat(0x9db9a4,{roughness:.95}),
+ spark:new THREE.MeshBasicMaterial({color:0xffd75e,transparent:true})
+};
+function blobTex(rgb,inner,outer=0){const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d');const g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,`rgba(${rgb},${inner})`);g.addColorStop(1,`rgba(${rgb},${outer})`);x.fillStyle=g;x.fillRect(0,0,128,128);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+const mesh=(geo,m,p=[0,0,0],s=[1,1,1])=>{const o=new THREE.Mesh(geo,m);o.position.set(...p);o.scale.set(...s);return o};
+const sph=(r,m,p,s,seg=40)=>mesh(new THREE.SphereGeometry(r,seg,seg*.7|0),m,p,s);
+
+const HR={x:1.22,y:1.08,z:1.12},HC=.6;                    // cabeza: radios y centro
+function onHead(ax,ay,out=0){const x=HR.x*Math.cos(ay)*Math.sin(ax),y=HR.y*Math.sin(ay),z=HR.z*Math.cos(ay)*Math.cos(ax);
+ const n=new THREE.Vector3(x/HR.x**2,y/HR.y**2,z/HR.z**2).normalize();return {p:new THREE.Vector3(x,y+HC,z).addScaledVector(n,out),n}}
+function place(o,ax,ay,out){const {p,n}=onHead(ax,ay,out);o.position.copy(p);o.lookAt(p.clone().add(n));return o}
+
+function buildPig(){
+ const root=new THREE.Group(),body=new THREE.Group();root.add(body);
+ // torso + ropa
+ body.add(sph(1,M.skin,[0,-1,0],[1.04,1.08,.96],48));
+ body.add(Object.assign(mesh(new THREE.SphereGeometry(1.02,48,32,0,Math.PI*2,.5,1.5),M.tank,[0,-1,0],[1.04,1.08,.96])));
+ body.add(Object.assign(mesh(new THREE.SphereGeometry(1.035,48,32,0,Math.PI*2,1.9,.95),M.shorts,[0,-1,0],[1.04,1.08,.96])));
+ const neck=mesh(new THREE.TorusGeometry(.5,.04,12,56),M.trim,[0,-.07,.02],[1.04,1,.96]);neck.rotation.x=Math.PI/2;body.add(neck);
+ const waist=mesh(new THREE.TorusGeometry(.98,.05,12,64),M.trim,[0,-1.34,0],[1.04,1,.96]);waist.rotation.x=Math.PI/2;body.add(waist);
+ const tail=mesh(new THREE.TorusGeometry(.14,.05,12,24,Math.PI*1.6),M.pink,[0,-1.45,-.82]);body.add(tail);
+ // piernas
+ const leg=(sx)=>{const g=new THREE.Group();g.position.set(sx*.42,-1.78,.02);
+  g.add(mesh(new THREE.CapsuleGeometry(.27,.32,10,20),M.skin,[0,-.34,0]));
+  g.add(sph(.3,M.shoe,[0,-.66,.14],[1.05,.62,1.5],28));
+  g.add(sph(.31,M.sole,[0,-.8,.14],[1.06,.2,1.52],28));
+  body.add(g);return g};
+ const legL=leg(-1),legR=leg(1);
+ // brazos
+ const arm=(sx)=>{const g=new THREE.Group();g.position.set(sx*.95,-.42,.04);
+  g.add(mesh(new THREE.CapsuleGeometry(.28,.45,10,20),M.skin,[0,-.42,0]));
+  g.add(mesh(new THREE.TorusGeometry(.285,.06,12,28),M.band,[0,-.64,0],[1,1,1]).rotateX(Math.PI/2));
+  g.add(sph(.3,M.skin,[0,-.92,0],[1,1,1],28));g.add(sph(.1,M.skin,[-sx*.2,-.86,.2],[1,1.3,1],16));
+  body.add(g);return g};
+ const armL=arm(-1),armR=arm(1);
+ // cabeza
+ const head=new THREE.Group();body.add(head);
+ head.add(sph(1,M.skin,[0,HC,0],[HR.x,HR.y,HR.z],64));
+ const ear=(sx)=>{const g=new THREE.Group();const b=onHead(sx*.8,.55,-.02).p;g.position.copy(b);g.rotation.set(.95,sx*.3,-sx*.62);
+  const prof=[[0,-.02],[.4,0],[.46,.12],[.43,.3],[.35,.5],[.25,.66],[.14,.77],[.07,.83],[0,.85]];const eg=new THREE.LatheGeometry(prof.map(q=>new THREE.Vector2(q[0],q[1])),40),ig=new THREE.LatheGeometry(prof.map(q=>new THREE.Vector2(q[0]*.66,q[1]*.8)),32);
+  g.add(mesh(eg,M.pink,[0,0,0],[1,1,.28]));g.add(mesh(ig,M.pinkIn,[0,.04,.055],[1,1,.26]));head.add(g);return g};
+ const earL=ear(-1),earR=ear(1);
+ // gorro
+ const capG=new THREE.Group();head.add(capG);
+ const cap=mesh(new THREE.SphereGeometry(1,56,32,0,Math.PI*2,0,1.12),M.cap,[0,HC-.02,-.04],[HR.x*1.06,HR.y*1.2,HR.z*1.08]);cap.rotation.x=-.28;capG.add(cap);
+ const brim=sph(.62,M.capDark,[0,1.3,1.15],[1.3,.13,1.05],40);brim.rotation.x=.3;capG.add(brim);
+ capG.add(sph(.11,M.capDark,[0,1.92,-.25],[1,1,1],16));
+ // gorro de chef
+ const chef=new THREE.Group();chef.position.set(0,1.7,0);
+ chef.add(mesh(new THREE.CylinderGeometry(.75,.8,.5,36),M.chef,[0,0,0]));
+ [[-.45,.5,0],[.45,.5,0],[0,.62,.12],[0,.55,-.35],[-.2,.85,0],[.25,.85,.05]].forEach(p=>chef.add(sph(.45,M.chef,p,[1,.9,1],28)));
+ chef.visible=false;head.add(chef);
+ // cara
+ const eye=(sx)=>{const g=new THREE.Group();const {p,n}=onHead(sx*.5,.1,.02);g.position.copy(p);g.lookAt(p.clone().add(n));
+  g.add(sph(.135,M.dark,[0,0,0],[1,1.2,.6],28));g.add(sph(.045,M.white,[.04,.07,.07],[1,1,1],12));g.add(sph(.02,M.white,[-.04,-.04,.075],[1,1,1],10));head.add(g);return g};
+ const eyeL=eye(-1),eyeR=eye(1);
+ const brow=(sx)=>{const g=new THREE.Group();const {p,n}=onHead(sx*.5,.36,.015);g.position.copy(p);g.lookAt(p.clone().add(n));
+  const m=mesh(new THREE.CapsuleGeometry(.032,.2,6,12),M.brow);m.rotation.z=Math.PI/2;g.add(m);head.add(g);return g};
+ const browL=brow(-1),browR=brow(1);
+ const blush=(sx)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.78,.62),new THREE.MeshBasicMaterial({map:blobTex('240,105,118',.7),transparent:true,depthWrite:false}));
+  m.userData.blush=true;place(m,sx*.92,-.18,.012);head.add(m)};blush(-1);blush(1);
+ const snout=new THREE.Group();place(snout,0,-.2,.04);head.add(snout);
+ const disc=new THREE.Mesh(new THREE.LatheGeometry([[0,.15],[.2,.15],[.3,.14],[.37,.09],[.4,0],[.37,-.09],[.3,-.14],[.2,-.15],[0,-.15]].map(p=>new THREE.Vector2(p[0],p[1])),48),M.pink);
+ disc.scale.set(1.12,1,.86);disc.rotation.x=Math.PI/2;snout.add(disc);
+ [-1,1].forEach(sx=>{const n=sph(.07,M.nostril,[sx*.15,-.01,.152],[.75,1.3,.35],16);snout.add(n)});
+ // bocas
+ const mSmile=mesh(new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(-.2,0,0),new THREE.Vector3(0,-.16,0),new THREE.Vector3(.2,0,0)),20,.024,8),M.mouth);
+ place(mSmile,0,-.66,.02);head.add(mSmile);
+ const mO=sph(.075,M.mouth,[0,0,0],[1,1.15,.5],20);place(mO,0,-.64,.02);head.add(mO);
+ const mBig=new THREE.Group();mBig.add(sph(.2,M.mouth,[0,-.02,0],[1,.8,.5],28));mBig.add(sph(.11,M.tongue,[0,-.07,.04],[1,.55,.4],20));place(mBig,0,-.64,.02);head.add(mBig);
+ // gota de sudor
+ const sweat=sph(.1,M.drop,[0,0,0],[.8,1.2,.7],16);sweat.visible=false;head.add(sweat);
+ // accesorios
+ const glass=new THREE.Group();glass.add(mesh(new THREE.CylinderGeometry(.2,.16,.42,24,1,true),M.glass));glass.add(mesh(new THREE.CylinderGeometry(.18,.155,.28,24),M.water,[0,-.06,0]));glass.position.set(0,.3,.18);glass.scale.setScalar(1.9);glass.visible=false;
+ const glassH=new THREE.Group();glassH.position.set(0,-.95,.05);glassH.add(glass);armR.add(glassH);
+ const panO=new THREE.Group();panO.position.set(0,-.92,0);const panG=new THREE.Group();panO.add(panG);
+ panG.add(mesh(new THREE.CylinderGeometry(.55,.48,.12,32),M.pan,[0,0,.62]));panG.add(mesh(new THREE.CylinderGeometry(.06,.06,.7,12),M.wood,[0,0,.15]).rotateX(Math.PI/2));panO.visible=false;armL.add(panO);
+ const bellO=new THREE.Group();bellO.position.set(0,-.95,.05);const bellS=new THREE.Group();bellO.add(bellS);
+ const bellGeo=new THREE.LatheGeometry([[0,.36],[.1,.34],[.2,.24],[.28,.05],[.36,-.12],[.38,-.2],[.0,-.2]].map(p=>new THREE.Vector2(p[0],p[1])),32);
+ const bell=mesh(bellGeo,M.gold,[0,-.18,0]);bell.material=M.gold.clone();bell.material.side=THREE.DoubleSide;bellS.add(bell);bellS.add(sph(.07,M.gold,[0,-.42,0],[1,1,1],12));bellO.visible=false;armR.add(bellO);
+ const rope=mesh(new THREE.BufferGeometry(),M.rope);rope.visible=false;root.add(rope);
+ const sparks=[];for(let i=0;i<10;i++){const s=mesh(new THREE.OctahedronGeometry(.12),M.spark.clone());s.visible=false;root.add(s);sparks.push(s)}
+ // sombra de contacto y tapete
+ const shadow=new THREE.Mesh(new THREE.PlaneGeometry(3.4,2.4),new THREE.MeshBasicMaterial({map:blobTex('20,30,20',.42),transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-2.55;root.add(shadow);
+ const sh=new THREE.Shape(),w=2.9,d=1.7,r=.18;sh.moveTo(-w+r,-d);sh.lineTo(w-r,-d);sh.quadraticCurveTo(w,-d,w,-d+r);sh.lineTo(w,d-r);sh.quadraticCurveTo(w,d,w-r,d);sh.lineTo(-w+r,d);sh.quadraticCurveTo(-w,d,-w,d-r);sh.lineTo(-w,-d+r);sh.quadraticCurveTo(-w,-d,-w+r,-d);
+ const yoga=mesh(new THREE.ExtrudeGeometry(sh,{depth:.07,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:3}),M.mat,[0,-2.6,0]);yoga.rotation.x=-Math.PI/2;yoga.visible=false;root.add(yoga);
+ return {foreL:new THREE.Group(),foreR:new THREE.Group(),snout,root,body,head,armL,armR,legL,legR,earL,earR,eyeL,eyeR,browL,browR,mSmile,mO,mBig,capG,chef,sweat,glass,glassH,panO,panG,bellO,bellS,rope,sparks,shadow,tail,yoga};
+}
+
+/* ---------- chanchito modelado en Blender (chanchi.glb) ---------- */
+function pigFromGLB(gltf){
+ const root=new THREE.Group();root.add(gltf.scene);
+ const f=n=>{const o=gltf.scene.getObjectByName(n);if(!o)throw new Error('falta '+n);return o};
+ gltf.scene.traverse(o=>{if(o.isMesh){const m=M[o.material.name];if(m)o.material=m}});
+ const body=f('Body'),head=f('Head'),armL=f('ArmL'),armR=f('ArmR'),foreL=f('ForeL'),foreR=f('ForeR'),bicL=f('BicepL'),bicR=f('BicepR'),legL=f('LegL'),legR=f('LegR'),earL=f('EarL'),earR=f('EarR'),tail=f('Tail'),snout=f('Snout');
+ earL.rotation.set(.95,-.3,.62);earR.rotation.set(.95,.3,-.62);
+ const eyeL=f('EyeL'),eyeR=f('EyeR'),browL=f('BrowL'),browR=f('BrowR'),mSmile=f('MouthSmile'),mO=f('MouthO'),mBig=f('MouthBig'),capG=f('Cap');
+ [-1,1].forEach(sx=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(.78,.62),new THREE.MeshBasicMaterial({map:blobTex('240,105,118',.7),transparent:true,depthWrite:false}));m.userData.blush=true;place(m,sx*.92,-.18,.012);head.add(m)});
+ const chef=new THREE.Group();chef.position.set(0,1.7,0);
+ chef.add(mesh(new THREE.CylinderGeometry(.75,.8,.5,36),M.chef,[0,0,0]));
+ [[-.45,.5,0],[.45,.5,0],[0,.62,.12],[0,.55,-.35],[-.2,.85,0],[.25,.85,.05]].forEach(p=>chef.add(sph(.45,M.chef,p,[1,.9,1],28)));
+ chef.visible=false;head.add(chef);
+ const sweat=sph(.1,M.drop,[0,0,0],[.8,1.2,.7],16);sweat.visible=false;head.add(sweat);
+ const glass=new THREE.Group();glass.add(mesh(new THREE.CylinderGeometry(.2,.16,.42,24,1,true),M.glass));glass.add(mesh(new THREE.CylinderGeometry(.18,.155,.28,24),M.water,[0,-.06,0]));glass.position.set(0,.3,.18);glass.scale.setScalar(1.9);glass.visible=false;
+ const glassH=new THREE.Group();glassH.position.set(0,-.45,.05);glassH.add(glass);foreR.add(glassH);
+ const panO=new THREE.Group();panO.position.set(0,-.42,0);const panG=new THREE.Group();panO.add(panG);
+ panG.add(mesh(new THREE.CylinderGeometry(.55,.48,.12,32),M.pan,[0,0,.62]));panG.add(mesh(new THREE.CylinderGeometry(.06,.06,.7,12),M.wood,[0,0,.15]).rotateX(Math.PI/2));panO.visible=false;foreL.add(panO);
+ const bellO=new THREE.Group();bellO.position.set(0,-.45,.05);const bellS=new THREE.Group();bellO.add(bellS);
+ const bellGeo=new THREE.LatheGeometry([[0,.36],[.1,.34],[.2,.24],[.28,.05],[.36,-.12],[.38,-.2],[.0,-.2]].map(p=>new THREE.Vector2(p[0],p[1])),32);
+ const bell=mesh(bellGeo,M.gold,[0,-.18,0]);bell.material=M.gold.clone();bell.material.side=THREE.DoubleSide;bellS.add(bell);bellS.add(sph(.07,M.gold,[0,-.42,0],[1,1,1],12));bellO.visible=false;foreR.add(bellO);
+ const rope=mesh(new THREE.BufferGeometry(),M.rope);rope.visible=false;root.add(rope);
+ const sparks=[];for(let i=0;i<10;i++){const s=mesh(new THREE.OctahedronGeometry(.12),M.spark.clone());s.visible=false;root.add(s);sparks.push(s)}
+ const shadow=new THREE.Mesh(new THREE.PlaneGeometry(3.4,2.4),new THREE.MeshBasicMaterial({map:blobTex('20,30,20',.42),transparent:true,depthWrite:false}));shadow.rotation.x=-Math.PI/2;shadow.position.y=-2.55;root.add(shadow);
+ const sh=new THREE.Shape(),w=2.9,d=1.7,r=.18;sh.moveTo(-w+r,-d);sh.lineTo(w-r,-d);sh.quadraticCurveTo(w,-d,w,-d+r);sh.lineTo(w,d-r);sh.quadraticCurveTo(w,d,w-r,d);sh.lineTo(-w+r,d);sh.quadraticCurveTo(-w,d,-w,d-r);sh.lineTo(-w,-d+r);sh.quadraticCurveTo(-w,-d,-w+r,-d);
+ const yoga=mesh(new THREE.ExtrudeGeometry(sh,{depth:.07,bevelEnabled:true,bevelSize:.03,bevelThickness:.03,bevelSegments:3}),M.mat,[0,-2.6,0]);yoga.rotation.x=-Math.PI/2;yoga.visible=false;root.add(yoga);
+ return {foreL,foreR,bic:[bicL,bicR],snout,root,body,head,armL,armR,legL,legR,earL,earR,eyeL,eyeR,browL,browR,mSmile,mO,mBig,capG,chef,sweat,glass,glassH,panO,panG,bellO,bellS,rope,sparks,shadow,tail,yoga};
+}
+
+/* ---------- escena compartida (un solo canvas que se mueve entre pantallas) ---------- */
+let renderer,scene,camera,pig,slot=null,ok=true;
+const ptr={x:0,y:0,tx:0,ty:0};
+try{
+ renderer=new THREE.WebGLRenderer({antialias:true,alpha:true,powerPreference:'high-performance'});
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.08;
+ scene=new THREE.Scene();
+ const pm=new THREE.PMREMGenerator(renderer);scene.environment=pm.fromScene(new RoomEnvironment(),.04).texture;scene.environmentIntensity=.38;
+ const key=new THREE.DirectionalLight(0xffe2c2,1.9);key.position.set(-3,5,6);key.castShadow=true;key.shadow.mapSize.set(1024,1024);Object.assign(key.shadow.camera,{left:-4,right:4,top:5,bottom:-4,near:1,far:20});key.shadow.radius=6;key.shadow.bias=-.0004;key.shadow.normalBias=.03;scene.add(key);
+ const rim=new THREE.DirectionalLight(0xffb066,2.6);rim.position.set(4,3.5,-4.5);scene.add(rim);
+ const rim2=new THREE.DirectionalLight(0xffc99a,1.3);rim2.position.set(-5,2.5,-3.5);scene.add(rim2);
+ scene.add(new THREE.HemisphereLight(0xfff1e2,0xb89a86,.5));
+ camera=new THREE.PerspectiveCamera(28,1,.1,100);camera.position.set(0,0,12.4);camera.lookAt(0,-.2,0);
+ try{if(!/[?&]v=code/.test(location.search)){pig=pigFromGLB(await new GLTFLoader().loadAsync('./chanchi.glb'))}}catch(e){console.warn('No cargó chanchi.glb, uso el modelo en código',e);pig=null}
+ if(!pig)pig=buildPig();scene.add(pig.root);
+ pig.food=[[0xe0453a,.13,[.12,0,.55]],[0x6fae4e,.11,[-.14,0,.7]],[0xf0902f,.1,[.05,0,.78]],[0xf3ead2,.12,[-.2,0,.5]],[0xf2c230,.1,[.22,0,.72]],[0x6fae4e,.09,[0,0,.62]]].map(([c,r,p])=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,12),new THREE.MeshStandardMaterial({color:c,roughness:.6}));m.userData.p=p;m.position.set(...p);m.position.y=.1;m.scale.set(1,.8,1);pig.panG.add(m);return m});
+ {const yel=new THREE.MeshStandardMaterial({color:0xf2cf3b,roughness:.5}),brn=new THREE.MeshStandardMaterial({color:0x6b4a2b,roughness:.7});
+  const pl=new THREE.Group();for(let i=0;i<3;i++){const a=i*2.094+.4,f=new THREE.Mesh(new THREE.SphereGeometry(.32,18,12),yel);f.scale.set(1,.13,.4);f.position.set(Math.cos(a)*.34,.03,Math.sin(a)*.34);f.rotation.y=-a;f.rotation.z=.12;pl.add(f)}
+  const core=new THREE.Mesh(new THREE.SphereGeometry(.14,14,10),yel);core.scale.set(1,.5,1);core.position.y=.05;pl.add(core);
+  const stem=new THREE.Mesh(new THREE.CylinderGeometry(.04,.07,.4,8),brn);stem.position.set(0,.2,0);stem.rotation.z=.7;pl.add(stem);
+  pl.scale.setScalar(1.7);pl.visible=false;pl.position.set(.1,-2.5,.95);pig.root.add(pl);pig.peel=pl}
+ scene.add(pig.yoga);pig.yoga.position.set(0,-2.34,0);pig.yoga.scale.setScalar(.9);
+ {const bub=new THREE.Mesh(new THREE.SphereGeometry(.6,28,20),new THREE.MeshPhysicalMaterial({color:0xbfe3ff,emissive:0x5aa9ff,emissiveIntensity:.18,transparent:true,opacity:.5,side:THREE.DoubleSide,roughness:.05,metalness:0,clearcoat:1,iridescence:1}));bub.position.set(0,-.35,1.7);bub.visible=false;pig.head.add(bub);pig.bubble=bub;
+  const ap=new THREE.Group();ap.add(new THREE.Mesh(new THREE.SphereGeometry(.2,18,14),new THREE.MeshStandardMaterial({color:0xd63a3a,roughness:.4})));const lf=new THREE.Mesh(new THREE.SphereGeometry(.07,10,8),new THREE.MeshStandardMaterial({color:0x4f9a4a}));lf.scale.set(1.6,.4,.8);lf.position.set(.07,.22,0);ap.add(lf);const stm=new THREE.Mesh(new THREE.CylinderGeometry(.015,.015,.1,6),new THREE.MeshStandardMaterial({color:0x5b3a22}));stm.position.y=.21;ap.add(stm);ap.position.set(0,-.4,.22);ap.visible=false;pig.foreR.add(ap);pig.apple=ap;
+  pig.balls=[0xe0453a,0xf2c230,0x4a8fd6].map(c=>{const b=new THREE.Mesh(new THREE.SphereGeometry(.2,16,12),new THREE.MeshStandardMaterial({color:c,roughness:.4}));b.visible=false;pig.root.add(b);return b})}
+ {const hb=mesh(new THREE.TorusGeometry(1,.1,12,64),M.trim,[0,HC+.58,-.02],[1.04,.96,1]);hb.rotation.x=Math.PI/2-.12;hb.visible=false;pig.head.add(hb);pig.band=hb;
+  const lens=sx=>{const g=new THREE.Group(),{p,n}=onHead(sx*.5,.1,.13);g.position.copy(p);g.lookAt(p.clone().add(n));g.add(sph(.25,M.dark,[0,0,0],[1.18,.86,.28],28));pig.head.add(g);return g};
+  const br=new THREE.Group(),{p:bp,n:bn}=onHead(0,.14,.12);br.position.copy(bp);br.lookAt(bp.clone().add(bn));const bm=mesh(new THREE.CapsuleGeometry(.03,.26,6,10),M.dark);bm.rotation.z=Math.PI/2;br.add(bm);pig.head.add(br);
+  pig.shades=[lens(-1),lens(1),br];pig.shades.forEach(o=>o.visible=false);
+  const apM=mat(0xb83a30,{roughness:.8,side:THREE.DoubleSide}),apr=new THREE.Group();apr.add(mesh(new THREE.SphereGeometry(1.07,40,24,Math.PI/2-.62,1.24,.7,1.45),apM,[0,-1,0],[1.04,1.08,.96]));
+  const sp=mesh(new THREE.TorusGeometry(.53,.035,8,48),apM,[0,-.07,.02],[1.04,1,.96]);sp.rotation.x=Math.PI/2;apr.add(sp);apr.visible=false;pig.body.add(apr);pig.apron=apr}
+ pig.dr=[0,1,2,3,4].map(()=>{const d=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),M.drop);d.visible=false;pig.head.add(d);return d});pig.blush=pig.head.children.filter(o=>o.userData&&o.userData.blush);
+ if(!pig.bic){pig.bicS=1.35;pig.bic=[pig.armL,pig.armR].map((a,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.2,24,18),M.skin);m.position.set(i?.15:-.15,-.4,.04);m.visible=false;m.castShadow=true;a.add(m);return m})}pig.root.traverse(o=>{if(o.isMesh&&!o.material.map){o.castShadow=true;o.receiveShadow=true}});
+ if(pig.bic&&!pig.bicS)try{pig.vivo=montarVivo({pig,M})}catch(e){console.warn('Chanchi vivo no cargó',e)}
+ window.__escena={THREE,renderer,scene,camera,pig,M,key,rim,rim2};
+}catch(e){ok=false;console.warn('WebGL no disponible',e)}
+
+let fitW=0,fitH=0;
+function fitSize(force){
+ if(!slot)return;const w=Math.max(120,slot.clientWidth),h=Math.max(120,slot.clientHeight);
+ if(!force&&w===fitW&&h===fitH)return;fitW=w;fitH=h;
+ renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(w,h,false);
+ camera.aspect=w/h;camera.position.z=Math.max(12.4,6.4/(2*Math.tan(THREE.MathUtils.degToRad(14))*camera.aspect));
+ camera.lookAt(0,-.2,0);camera.updateProjectionMatrix();
+}
+function setCaption(txt){if(!slot)return;let c=slot.querySelector('.caption');if(!c){c=document.createElement('div');c.className='caption';slot.appendChild(c)}c.textContent=txt;c.classList.toggle('on',!!txt)}
+function mountPig(el){
+ slot=el;curSay='';if(!ok){el.innerHTML='<div class="fallback">🐷</div>';return}
+ el.appendChild(renderer.domElement);
+ fitSize(true);
+ pig.yoga.visible=['train','work'].includes(S.screen);
+}
+addEventListener('pointermove',e=>{if(!slot)return;const r=slot.getBoundingClientRect();ptr.tx=Math.max(-1,Math.min(1,(e.clientX-(r.left+r.width/2))/(innerWidth*.45)));ptr.ty=Math.max(-1,Math.min(1,(e.clientY-(r.top+r.height/3))/(innerHeight*.45)))});
+
+/* ---------- poses ---------- */
+const DEF={yaw:0,gt:0,elbL:0,elbR:0,elfL:.1,elfR:.1,bic:0,bx:0,by:0,bsy:1,bsx:1,rz:0,hx:0,hy:0,hz:0,alx:0,alz:-.28,arx:0,arz:.28,llx:0,lrx:0,legS:1,eye:1,brow:.28,browY:0,tilt:0};
+const FLAG={eff:0,apple:false,appleK:1,bubble:0,balls:false,lvl:1,say:'',wink:false,sniff:false,mouth:'smile',cap:true,chef:false,glass:false,pan:false,bell:false,rope:false,sweat:false,spark:false,ropeT:0,glassUp:0,band:false,shades:false,apron:false};
+const cur={...DEF},T={...DEF,...FLAG},vel={};
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),eo=k=>1-Math.pow(1-clamp(k,0,1),3),ph=(g,b)=>{let a=0;for(let i=0;i<b.length;i++){if(g<b[i])return[i,(g-a)/(b[i]-a)];a=b[i]}return[b.length,1]};
+const sin=Math.sin,cos=Math.cos,abs=Math.abs;
+// resorte [rigidez, amortiguacion] por articulacion: cabeza llega tarde al cuerpo, antebrazos tarde a los brazos
+const SPR={yaw:[62,9.5],hx:[120,10],hy:[110,10],hz:[120,10],alx:[170,14],arx:[170,14],alz:[170,14],arz:[170,14],elbL:[140,12],elbR:[140,12],elfL:[140,12],elfR:[140,12],llx:[230,18],lrx:[230,18],eye:[260,22]};
+const prevT={...DEF},bf={...DEF};let pvy=0,ayS=0,shK=0;
+// atuendo por contexto: colores objetivo de los materiales compartidos (sirve para el GLB y el modelo en codigo)
+const OC=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,new THREE.Color(v)]));
+const OUT={casa:OC({tank:0xf6f1e8,shorts:0x5f9d96,trim:0x3f8b83,band:0xffffff}),gym:OC({tank:0x2f9bd6,shorts:0x27323f,trim:0xd3ea5a,band:0xd3ea5a}),cocina:OC({tank:0xf6f1e8,shorts:0x5f9d96,trim:0x3f8b83,band:0xffffff})};
+const sm01=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const specs=g=>{T.shades=g>.3; // los saca de atrás, los muestra, se los lleva a la cara y se los empuja
+ const K=[[0,.55,.3,.5,0],[.42,.55,.3,.5,0],[.85,-1.15,.75,.65,.04],[1.2,-1.15,.75,.65,.04],[1.7,-1.5,-.38,1.45,.14],[2.0,-1.62,-.42,1.55,-.16],[2.25,-1.6,-.42,1.5,.06]];
+ if(g>2.75)return;let i=0;while(i<K.length-2&&g>K[i+1][0])i++;
+ const a=K[i],b=K[i+1],k=sm01((g-a[0])/(b[0]-a[0])),v=j=>a[j]+(b[j]-a[j])*k,w=sm01(g/.25)*(1-sm01((g-2.3)/.45));
+ T.arx+=(v(1)-T.arx)*w;T.arz+=(v(2)-T.arz)*w;T.elfR+=(v(3)-T.elfR)*w;T.elbR*=1-w;T.hx+=v(4)*w};
+const MOODS={
+
+ march:(t)=>{const w=sin(t*6);T.llx=-1.15*Math.max(0,w);T.lrx=-1.15*Math.max(0,-w);T.alx=w*.7;T.arx=-w*.7;T.by=abs(w)*.07;T.mouth='o';T.sweat=true;T.brow=.4;T.elfL=T.elfR=1.4},
+ jacks:(t)=>{const h=abs(sin(t*4.5));T.by=h*.22;T.alz=-.3-2.4*h;T.arz=.3+2.4*h;T.llx=T.lrx=h*.25;T.mouth='big';T.eye=.4;T.sweat=true;T.brow=.4},
+ lunge:(t)=>{const s=(1-cos(t*3.4))/2;T.llx=-.9*s;T.lrx=.55*s;T.by=-.6*s;T.bsy=1-.03*s;T.alz=-.5;T.arz=.5;T.mouth='o';T.sweat=true;T.brow=.4},
+ twist:(t)=>{const w=sin(t*3);T.alz=-1.45;T.arz=1.45;T.rz=w*.1;T.hy=w*.7;T.bx=0;T.by=sin(t*6)*.02;T.mouth='smile';T.eye=.8},
+ punch:(t)=>{const w=sin(t*8);const eL=Math.max(0,w),eR=Math.max(0,-w);T.alx=-1.55*eL;T.arx=-1.55*eR;T.elfL=1.5*(1-eL)+.1;T.elfR=1.5*(1-eR)+.1;T.alz=-.45;T.arz=.45;T.brow=.55;T.mouth=w>0?'big':'o';T.hz=w*.06;T.by=abs(w)*.05;T.sweat=true},
+ circles:(t)=>{T.alz=-1.55;T.arz=1.55;T.alx=sin(t*4)*.9;T.arx=-sin(t*4)*.9;T.mouth='smile';T.eye=.9;T.by=sin(t*2)*.03},
+ calf:(t)=>{const s=(1-cos(t*4))/2;T.by=s*.2;T.llx=T.lrx=-.12*s;T.alz=-.5-.5*s;T.arz=.5+.5*s;T.mouth='o';T.eye=.8},
+ bend:(t)=>{const s=(1-cos(t*2))/2;T.bx=.5*s;T.hx=-.2*s;T.alx=T.arx=-1.5*s;T.alz=-.2;T.arz=.2;T.by=-.15*s;T.mouth='o';T.eye=.5},
+ breathe:(t)=>{const s=(1-cos(t*1.3))/2;T.alz=-.3-2.6*s;T.arz=.3+2.6*s;T.by=s*.06;T.bsx=1+s*.03;T.eye=.15+.1*(1-s);T.mouth='smile';T.brow=0;T.hx=-.05*s},
+ snack:(t,g)=>{const c=Math.max(0,(g-.7)/1.1),n=Math.min(3,Math.floor(c)),q=c%1,up=g<.7?eo(g/.7):(n>=3?0:(q<.3?1:1-eo((q-.3)/.2))),bit=Math.min(3,n+(q>.25&&c<3?1:0));
+  T.apple=true;T.appleK=1-.24*bit;T.arx=-.6-.66*up;T.arz=-.05-.61*up;T.elfR=.8*(1-up);T.elbR=.15*up;T.hx=.12*up;
+  const chew=g>.9&&up<.6&&c<3.3;T.mouth=chew&&sin(g*18)>0?'o':'smile';T.hy=chew?sin(g*9)*.12:0;T.bsx=chew?1+sin(g*18)*.012:1;T.eye=chew?.6:1;
+  T.say=g<.7?'¡Una manzanita!':c<3?'Ñam, ñam, ñam':'Rica y sana'},
+ bubble:(t,g)=>{const [i,k]=ph(g,[.6,2.8,3.0,4.2]);
+  if(i===0){T.hx=-.15*eo(k);T.mouth='o';T.say='Hago una burbuja…'}
+  else if(i===1){T.bubble=eo(k);T.mouth='o';T.eye=.55;T.hx=-.05;T.hz=sin(g*3)*.04;T.say=k<.5?'Mmm…':'Mmm… más…'}
+  else if(i===2){T.spark=true;T.eye=1.3;T.mouth='big';T.by=.2;T.alz=-1.2;T.arz=1.2;T.say='¡POP!'}
+  else{T.sweat=true;T.eye=.9;T.mouth='o';T.hx=.08;T.say='…me asusté'}},
+ shiver:(t,g)=>{const s=sin(t*38);T.alz=.55;T.arz=-.55;T.alx=T.arx=-.3;T.elfL=T.elfR=1.9;T.rz=s*.03;T.hx=.12;T.eye=.55;T.mouth='o';T.llx=s*.06;T.lrx=-s*.06;T.by=s*.012;T.sweat=true;T.say=g<1.8?'Brrr… qué frío':'¿Quién abrió la ventana?'},
+ guitar:(t,g)=>{const b=sin(g*7.5),f=sin(g*3.75);
+  if(g<3.5){T.alx=-1.0;T.alz=-.9;T.elfL=.5;T.arx=-.6;T.arz=.1;T.elfR=1.2+sin(g*15)*.35;T.hx=.2+b*.15;T.rz=f*.08;T.mouth='big';T.eye=.15;T.llx=-.5*Math.max(0,f);T.by=abs(b)*.05;T.spark=g>2;T.say=g<1.5?'Guitarra invisible…':'¡Rock and roll!'}
+  else{T.alz=-.5;T.arz=2.45;T.elbR=.5;T.hx=-.1;T.mouth='big';T.eye=.2;T.spark=true;T.by=.1;T.say='¡Gracias, Santiago!'}},
+ juggle:(t,g)=>{T.balls=true;T.alx=T.arx=-.75;T.alz=-.22;T.arz=.22;T.elfL=T.elfR=1.15;T.hx=-.16;T.mouth='o';T.eye=.9;T.by=-.03+sin(g*7.5)*.025;T.say=g<4.3?'¡Malabares!':'¡Tachán!'},
+ jog:(t)=>{const w=sin(t*5.2);T.llx=-.8*Math.max(0,w);T.lrx=-.8*Math.max(0,-w);T.alx=w*.6;T.arx=-w*.6;T.elfL=T.elfR=1.35;T.alz=-.32;T.arz=.32;T.by=abs(w)*.1;T.bx=.1;T.hx=.03;T.hz=w*.03;T.eye=.85;T.mouth='smile'},
+ run:(t)=>{const w=sin(t*8.6);T.llx=-1.25*Math.max(0,w);T.lrx=-1.25*Math.max(0,-w);T.alx=w*.95;T.arx=-w*.95;T.elfL=T.elfR=1.55;T.alz=-.4;T.arz=.4;T.by=abs(w)*.17;T.bx=.24;T.rz=w*.03;T.eye=.55;T.brow=.45;T.mouth=w>0?'big':'o';T.sweat=true},
+ winded:(t,g)=>{const [i,k]=ph(g,[.8,4.4,6.6]);
+  if(i===0){const e=eo(k);T.bx=.4*e;T.hx=-.1*e;T.alx=T.arx=-.4*e;T.alz=-.15;T.arz=.15;T.by=-.12*e;T.legS=1-.06*e;T.mouth='o';T.eye=.5;T.sweat=true;T.say='¡Uf…!'}
+  else if(i===1){const p=sin(g*7.5);T.bx=.4;T.hx=-.1;T.alx=T.arx=-.4;T.alz=-.15;T.arz=.15;T.by=-.12+p*.025;T.legS=.94;T.bsy=1+p*.03;T.bsx=1-p*.02;T.mouth=p>0?'big':'o';T.eye=.3;T.sweat=true;T.say=g<2.6?'Uf… uf…':'Dame un segundito…'}
+  else if(i===2){const e=eo(Math.min(1,k*4));T.glass=true;T.glassUp=1;T.arx=-1.5*e;T.arz=.28-.88*e;T.elfR=.1+.35*e;T.hx=-.1*(1-e)-.32*e;T.bx=.4*(1-e);T.gt=.7*e;T.eye=.12;T.mouth='o';T.lvl=1-.75*k;T.sweat=true;T.say='Glu, glu, glu…'}
+  else{MOODS.cheer(t);T.say=g<9.5?'Cansado… pero feliz':''}},
+ strut:(t,g)=>{const w=sin(t*5);T.llx=w*.5;T.lrx=-w*.5;T.alx=-w*.2;T.arx=w*.2;T.alz=-.2;T.arz=.62;T.elfR=1.7;T.rz=w*.08;T.bx=-.05;T.hx=-.12;T.hz=-w*.05;T.by=abs(sin(t*5))*.05;T.brow=.12;T.eye=.75;T.mouth='smile';specs(g)},
+ kiss:(t,g)=>{const [i,k]=ph(g,[.7,1.5,2.4]);
+  if(i===0){T.hz=.14*eo(k);T.wink=k>.4;T.eye=.9;T.brow=.15;T.say='¿Me llamabas?'}
+  else if(i===1){const e=eo(k);T.arx=-.9-.65*e;T.arz=-.1-.55*e;T.elfR=.5+.45*e;T.hz=.14;T.wink=true;T.mouth='o';T.hx=.05;T.say='Mmm…'}
+  else if(i===2){const e=eo(k);T.arx=-1.55+.35*e;T.arz=-.65+1.6*e;T.elfR=.95-.6*e;T.hz=.14;T.wink=true;T.spark=true;T.by=.06*sin(k*Math.PI);T.say='¡Muac!'}
+  else{T.hz=.1;T.wink=(g-2.4)<.5;T.brow=.15;T.say=pv(['Para ti, con cariño.','No te enamores, po.','Es gratis, no más.'])}},
+ pose:(t,g)=>{const gg=Math.max(0,g-2.3),e=eo(gg/.5);T.arz=.28+2.0*e;T.elbR=1.6*e;T.alz=-.28-.4*e;T.elfL=.1+1.5*e;T.rz=.12*e;T.hz=-.1*e;T.hx=-.16*e;T.bx=-.06*e;T.llx=-.1*e;T.lrx=.12*e;T.eye=1-.25*e;T.brow=.28-.16*e;T.by=sin(t*1.6)*.02;T.wink=gg>2.8;specs(g)},
+ hips:(t,g)=>{const gg=Math.max(0,g-2.3),w=sin(gg*6.5);T.alz=-.7;T.arz=.7;T.elbL=T.elbR=-.9;T.elfL=T.elfR=.1;T.rz=w*.12;T.bx=cos(gg*6.5)*.05-.02;T.hz=-w*.1;T.by=abs(w)*.045;T.llx=w*.12;T.lrx=-w*.12;T.mouth='big';T.eye=.4;T.brow=.1;specs(g)},
+ idle:(t)=>{const ws=sin(t*.23)+.6*sin(t*.61+1);T.by=sin(t*2)*.035;T.hz=sin(t*.9)*.05+sin(t*2.3)*.02+sin(t*.31)*.03;T.alz=-.28-sin(t*2)*.03-ws*.02;T.arz=.28+sin(t*2)*.03-ws*.02;T.rz=sin(t*.7)*.012+sin(t*1.9)*.006+ws*.018;T.bx=sin(t*1.1)*.012;T.hy=sin(t*.5)*.08+sin(t*.17)*.1;T.hx=sin(t*.37)*.04-.03;T.llx=Math.max(0,ws-.5)*.08;T.lrx=Math.max(0,-ws-.5)*.08},
+ hello:(t,g)=>{const amp=eo(g/.45)*(1-eo((g-2.5)/.5));T.arz=.28+amp*1.75;T.elbR=amp*(.9+sin(g*10)*.55);T.hz=.12*amp;T.by=sin(t*3)*.03;T.eye=1.05;T.mouth=amp>.5?'big':'smile';T.hx=-.05*amp},
+ jump:(t)=>{const ph=t*7.2,h=Math.max(0,sin(ph));T.by=h*.95;T.bsy=h>0?1.03:.95;T.bsx=h>0?.985:1.03;T.llx=T.lrx=h*.55;T.alz=-.95;T.arz=.95;T.alx=T.arx=-.15;
+   T.mouth='o';T.sweat=true;T.brow=.4;T.rope=true;T.elfL=T.elfR=.9;T.ropeT=ph-Math.PI/2;T.hx=-.04},
+ squat:(t)=>{const s=(1-cos(t*4.2))/2;T.legS=1-.42*s;T.by=-.95*(1-T.legS);T.bsy=1-.05*s;T.alx=T.arx=-1.35*s;T.alz=-.2;T.arz=.2;T.hx=.12*s;T.mouth='o';T.sweat=true;T.brow=.4},
+ drink:(t,g)=>{const [i,k]=ph(g,[.8,2.9,3.7,4.6]);T.glass=true;T.glassUp=1;
+  if(i===0){const e=eo(k);T.arx=-1.5*e;T.arz=.28-.88*e;T.elfR=.1+.35*e;T.hx=.05*e;T.mouth='smile';T.say='¡Una aguita!'}
+  else if(i===1){T.arx=-1.5;T.arz=-.6;T.elfR=.45;T.gt=.7;T.hx=-.32;T.eye=.12;T.mouth='o';T.bsy=1+.03*Math.max(0,sin(g*8));T.lvl=1-.75*k;T.say='Glu, glu, glu…'}
+  else if(i===2){const e=eo(k);T.arx=-1.5*(1-e*.8);T.arz=-.6+.6*e;T.elfR=.45;T.mouth='big';T.eye=.3;T.spark=true;T.lvl=.25;T.say='¡Ahhh, qué rica!'}
+  else{T.arx=-.3;T.elfR=1.0;T.wink=true;T.mouth='smile';T.lvl=.25;T.say='Hidratado y feliz'}},
+ cook:(t)=>{T.chef=true;T.cap=false;T.pan=true;T.alx=-1.3+sin(t*9)*.12;T.alz=-.35;T.arz=.5+sin(t*3)*.15;T.hz=sin(t*2.5)*.08;T.mouth='o';T.browY=.05;T.brow=.1;T.by=abs(sin(t*3))*.05},
+ cheer:(t)=>{T.by=abs(sin(t*6.5))*.45;T.alz=-2.7-sin(t*13)*.18;T.arz=2.7+sin(t*13)*.18;T.elbL=T.elbR=.6+sin(t*13)*.35;T.mouth='big';T.spark=true;T.brow=.1;T.eye=.3;T.bsy=1+sin(t*13)*.015},
+ bell:(t)=>{T.arx=-1.5;T.arz=-.2;T.bell=true;T.hz=sin(t*18)*.05;T.by=sin(t*3)*.03},
+ oh:(t)=>{T.mouth='o';T.eye=1.15;T.brow=.05;T.browY=.07;T.hz=.1;T.by=sin(t*2)*.03},
+
+ slip:(t,g)=>{if(g<.9){T.llx=sin(g*14)*.5;T.lrx=-sin(g*14)*.5;T.by=abs(sin(g*14))*.06;T.alz=-.4;T.arz=.4;T.say='Voy tranquilo…'}
+  else if(g<1.7){const k=(g-.9)/.8;T.bx=-.6;T.by=.95*sin(k*Math.PI*.9);T.llx=T.lrx=-1.1;T.alz=-2.5;T.arz=2.5;T.mouth='big';T.eye=1.25;T.brow=.05;T.say='¡UY, UNA CÁSCARA!'}
+  else if(g<4.0){T.by=-.5;T.llx=T.lrx=-1.15;T.hz=sin(g*2.5)*.14;T.mouth='o';T.eye=.7+.4*sin(g*9);T.spark=true;T.alz=-.9;T.arz=.9;T.say=g<2.8?'¡Auch!':'…todo bien, todo bien'}
+  else{T.by=sin((g-4)*3)*.02;T.say='¡Nadie vio nada!';T.eye=.8;T.hx=.1}},
+ sneeze:(t,g)=>{if(g<1.6){const k=g/1.6;T.hx=-.32*k;T.eye=1-.9*k;T.mouth='o';T.brow=.2;T.say='Aaaa… aaaa…'}
+  else if(g<2.0){T.say='¡¡ACHÚ!!';T.hx=.5;T.by=.2;T.mouth='big';T.eye=.05;T.spark=true;T.alz=-.7;T.arz=.7;T.say='¡¡ACHÚ!!'}
+  else{T.hx=.05;T.hz=sin(g*8)*.05;T.eye=.8;T.say=pv(['Uf, qué resfrío…','Salud, salud, ¡gracias!'])}},
+ spin:(t,g)=>{T.by=abs(sin(g*10))*.18;T.alz=-1.5;T.arz=1.5;T.mouth='big';T.eye=.4;T.llx=sin(g*12)*.3;T.lrx=-sin(g*12)*.3},
+ dizzy:(t,g)=>{T.hz=sin(g*6)*.16;T.hx=sin(g*4.3)*.1;T.rz=sin(g*3)*.07;T.eye=.55+.5*sin(g*22);T.mouth='o';T.spark=true;T.alz=-.8+sin(g*5)*.4;T.arz=.8+sin(g*5.5)*.4;T.say=g<1.8?'¡Qué mareo!':'El piso se mueve…'},
+ flex:(t,g)=>{const [i,k]=ph(g,[.8,1.9,3.1,4.2,5.4,6.6]),tr=sin(g*38)*.07;
+  if(i===0){const e=eo(k);T.by=-.12*e;T.legS=1-.08*e;T.alz=-.45;T.arz=.45;T.elfL=T.elfR=1.5*e+.1;T.hx=.15*e;T.brow=.5;T.mouth='o';T.say='Mira, mira…'}
+  else if(i===1){T.alz=-1.5;T.arz=1.5;T.alx=T.arx=-.1;T.elbL=T.elbR=1.95+tr;T.elfL=T.elfR=0;T.bic=1;T.bsx=1.06;T.hz=sin(g*3)*.06;T.brow=.6;T.mouth='big';T.eye=.5;T.by=.05+sin(g*9)*.015;T.say='¡Doble bíceps!'}
+  else if(i===2){T.arz=1.5;T.elbR=2.0+tr;T.elfR=0;T.bic=1;T.alz=-.55;T.elfL=1.5;T.rz=.1;T.hz=-.1;T.wink=k>.35;T.mouth='smile';T.brow=.2;T.say='¡Y este otro también!'}
+  else if(i===3){T.arz=1.25;T.elbR=2.45+tr;T.elfR=0;T.alz=-.4;T.hy=.65;T.hx=.12;T.bic=1;T.mouth='o';T.eye=.3;T.spark=k>.5;T.rz=.08;T.say='Muac'}
+  else if(i===4){const b=abs(sin(g*7));T.by=b*.3;T.alz=-1.1;T.arz=1.1;T.alx=T.arx=-.7;T.elbL=T.elbR=1.7;T.elfL=T.elfR=0;T.bic=1;T.bsx=1.05;T.mouth='big';T.eye=.3;T.spark=true;T.llx=sin(g*7)*.2;T.lrx=-sin(g*7)*.2;T.say='¡Los 5 minutos de gym!'}
+  else if(k<.45){const e=eo(k/.45);T.bx=.4*e;T.hx=.3*e;T.alx=T.arx=-.2;T.alz=-.2;T.arz=.2;T.sweat=true;T.mouth='o';T.eye=.5;T.say='Uf… ya po…'}
+  else{T.bx=.5;T.hx=.2;T.alz=-.9;T.arz=.9;T.mouth='big';T.spark=true;T.by=-.05;T.say='¡Gracias, gracias!'}},
+ culturismo:(t,g)=>{const B=[1.1,3.7,6.0,7.9,10.2,12.3],[i,k]=ph(g,B),u=g-(i?B[i-1]:0),
+   golpe=Math.exp(-u*3)*sin(u*10),tr=sin(g*36)*.07;
+  T.by=-.2*golpe;T.bsy=1-.1*golpe;T.bsx=1+.08*golpe;
+  const doble=()=>{T.alz=-1.55;T.arz=1.55;T.alx=T.arx=-.1;T.elfL=T.elfR=0;T.elbL=T.elbR=1.55};
+  if(i===0){const e=eo(k);T.by-=.32*e;T.bsy-=.08*e;T.bx=.22*e;T.hx=.1*e;T.alz=-.45;T.arz=.45;T.alx=T.arx=-.7;T.elfL=T.elfR=1.3+sin(g*14)*.25;T.mouth='smile';T.say='Damas y caballeros…'}
+  else if(i===1){if(u<.4){T.by-=.35;T.bsy-=.12;T.bx=.3;T.alx=T.arx=-.6;T.alz=.25;T.arz=-.25;T.elfL=T.elfR=1.4;T.mouth='o';T.say='Con…'}
+   else{const b=Math.pow(abs(sin((u-.4)*4.3)),.7);doble();T.elbL=T.elbR=1.3+.5*b+tr*b;T.bic=.7+1.7*b;T.by+=.22*b-.1;T.bsy+=.07*b-.03;T.bsx+=.1*b;T.bx=-.12*b;T.hy=u<1.45?-.6:.6;T.hz=u<1.45?.14:-.14;T.spark=b>.85;T.mouth='big';T.say='¡DOBLE BÍCEPS!'}}
+  else if(i===2){T.arz=1.5;T.arx=-.25;T.elfR=0;T.elbR=1.75;T.alz=-.72;T.elbL=-.95;T.bic=2.1;
+   if(u<1.25){const e=eo(u/.9);T.hy=.75*e;T.hz=-.32*e;T.rz=-.14*e;T.mouth='o';T.say='Permiso, me tengo que saludar…'}
+   else{T.hy=.55;T.hz=-.2;T.rz=.08;T.by+=.3*abs(sin((u-1.25)*3.4));T.spark=true;T.mouth='big';T.say='¡MUAC!'}}
+  else if(i===3){const e=sm01(u/1.35);T.alz=-.72;T.arz=.72;T.elbL=T.elbR=-.95;T.elfL=T.elfR=.1;T.bsx=1+.13*e;T.bsy=1+.04*e;T.bx=-.16*e;T.hx=-.12*e;T.bic=1.5*e;T.rz=u>1.1?sin(g*11)*.05:sin(g*30)*.025*e;T.by+=u>1.1?.07*abs(sin(g*11)):-.12*e;T.mouth='smile';T.say=u<1.1?'Ojo con esto…':'Puras calugas'}
+  else if(i===4){const w=sin(g*7.5)*clamp((u-.7)*2,0,1);T.yaw=Math.PI;doble();T.elbL=T.elbR=1.5+.3*abs(w);T.bic=1.5+.7*abs(w);T.rz=w*.24;T.hz=-w*.12;T.llx=w*.3;T.lrx=-w*.3;T.by+=.12*abs(w);T.hy=u>1.3?1.25:0;T.spark=u>1.3;T.mouth='big';T.say=u<1.2?'Y por atrás…':'…también hay talento'}
+  else if(i===5){const e=sm01(u/1.3);T.bx=.34;T.hx=-.3;T.by-=.42*e;T.bsy-=.08*e;T.alx=T.arx=-.95;T.alz=-.35;T.arz=.35;T.elfL=T.elfR=1.35+tr;T.elbL=T.elbR=-.35;T.bic=1+1.6*e;T.bsx+=.16*e;T.rz=sin(g*33)*.05*e;T.hz=sin(g*29)*.07*e;T.sweat=true;T.mouth='o';
+   if(u>1.45){T.by+=.55;T.bsy+=.18;T.bx=-.1}T.say=u<1.45?'MÁXIMA POTENCIAAA':'…¡mi jockey!'}
+  else{const b=abs(sin(u*5))*Math.exp(-u*.85);T.by+=b*.7;T.alz=-2.25-b*.3;T.arz=2.25+b*.3;T.elbL=T.elbR=.2;T.llx=T.lrx=b*.4;T.spark=true;T.bic=1.2;T.hx=-.12;T.wink=u>1.2;T.mouth='big';T.say=u<.75?'…':'¡MISTER CHANCHI 2026!'}},
+ moon:(t,g)=>{const w=sin(g*7);T.llx=w*.4;T.lrx=-w*.4;T.alz=-.45;T.arz=.45;T.elfL=T.elfR=.5;T.bx=-.04;T.hz=sin(g*3.5)*.05;T.by=.04+abs(w)*.04;T.eye=.55;T.hx=-.04},
+ moonend:(t,g)=>{const [i,k]=ph(g,[.9]);
+  if(i===0){const e=eo(k*2);T.alz=-.3;T.arz=.3;T.elfL=T.elfR=1.2;T.by=.2*e;T.llx=T.lrx=.22*e;T.mouth='big';T.eye=.4;T.say='¡Y giro!'}
+  else{const e=eo((g-.9)*4);T.by=.22;T.llx=T.lrx=.25;T.arz=.3+2.2*e;T.elbR=.3*e;T.alz=-.3-.6*e;T.hz=.12*e;T.eye=.55;T.mouth='smile';T.spark=true;T.say='¡Moonwalk a la chilena!'}},
+ hiccup:(t,g)=>{const h=(g*1.3)%1,k=Math.exp(-h*8);T.by=k*.25;T.hx=-k*.2;T.mouth=k>.3?'o':'smile';T.bsy=1+k*.04;T.say=k>.3?'¡Hic!':'…'},
+ scratch:(t,g)=>{T.arz=2.55+sin(g*14)*.12;T.hz=-.12;T.eye=.7;T.hx=.05},
+ belly:(t,g)=>{const w=sin(g*7);T.arx=-1.15+w*.12;T.arz=-.35;T.alx=-1.15+sin(g*7+1)*.12;T.alz=.35;T.elbL=T.elbR=-.5;T.elfL=T.elfR=.2;T.bsx=1+w*.015;T.mouth='big';T.eye=.2;T.hz=sin(g*3.5)*.05},
+ peek:(t,g)=>{T.wink=g>.8;T.arz=2.5+sin(g*8)*.2;T.hz=.15;T.hy=.35;T.mouth='smile';T.brow=.1},
+ nap:(t,g)=>{if(g<4){T.hx=.35+sin(g*1.2)*.12;T.eye=.05;T.bsy=1+sin(g*2)*.012;T.mouth='o';T.brow=0;T.say='Zzz…'}
+  else{T.by=.6*Math.max(0,sin((g-4)*5));T.eye=1.3;T.brow=.05;T.mouth='big';T.alz=-1.6;T.arz=1.6;T.say='¡Ya, ya, estoy despierto!'}},
+ karate:(t,g)=>{const [i,k]=ph(g,[.9,1.6,2.2,2.8,3.8,4.6]),guard=()=>{T.alz=-.7;T.arz=.7;T.alx=T.arx=-.5;T.elfL=T.elfR=1.5;T.brow=.55;T.legS=.9;T.by=-.1};
+  if(i===0){guard();T.mouth='o';T.say='Concentración…'}
+  else if(i===1){guard();T.arx=-1.65;T.arz=.2;T.say='¡Hiya!';T.mouth='big';T.bx=.12}
+  else if(i===2){guard();T.alx=-1.65;T.alz=-.2;T.say='¡Hiya!';T.mouth='big'}
+  else if(i===3){guard();T.lrx=-1.5;T.by=.05;T.say='¡HIYAAA!';T.mouth='big';T.spark=true;T.bx=-.1}
+  else if(i===4){T.llx=-1.4;T.alz=-1.9;T.arz=1.9;T.brow=.5;T.mouth='smile';T.say='Karate Chanchi'}
+  else{T.hz=sin(g*8)*.06;T.sweat=true;T.mouth='o';T.say='Casi me caigo…'}},
+ look:(t)=>{T.hy=sin(t*1.5)*.75;T.hx=-.04+sin(t*1.1)*.1;T.by=sin(t*2)*.03;T.eye=1.08},
+ sniff:(t)=>{T.hx=.3+sin(t*13)*.05;T.sniff=true;T.by=sin(t*2)*.02;T.alz=-.4;T.arz=.4;T.eye=.8},
+ yawn:(t,g)=>{const e=sin(clamp(g/3.2,0,1)*Math.PI);T.mouth=e>.15?'big':'smile';T.hx=-.28*e;T.eye=1-.92*e;T.arz=.28+2.4*e;T.alz=-.28-2.2*e;T.brow=0;T.bsy=1+.03*e;T.by=sin(t*1.6)*.03+e*.05;T.say=e>.5?'Aaaah…':''},
+ hop:(t,g)=>{const p=(g*1.9)%1;
+  if(p<.22){const k=eo(p/.22);T.by=-.12*k;T.legS=1-.12*k;T.bsy=1-.06*k;T.alz=-.1;T.arz=.1;T.alx=T.arx=.4*k}
+  else if(p<.78){const h=sin((p-.22)/.56*Math.PI);T.by=h*.75;T.llx=T.lrx=h*.5;T.alz=-.2-1.2*h;T.arz=.2+1.2*h;T.bsy=1.04;T.mouth='big';T.eye=.4}
+  else{const k=(p-.78)/.22;T.by=-.08*(1-k);T.legS=.92+.08*k;T.bsy=.96+.04*k;T.mouth='big'}},
+ dance:(t,g)=>{const beat=g*3.6,b=Math.floor(beat)%4,f=beat%1,bn=abs(sin(beat*Math.PI));T.by=bn*.14;T.mouth='big';T.eye=.35;
+  if(b===0){T.alz=-2.3;T.arz=.5;T.rz=.1;T.hz=-.1;T.llx=.25*sin(f*3)}
+  else if(b===1){T.alz=-.5;T.arz=2.3;T.rz=-.1;T.hz=.1;T.lrx=.25*sin(f*3)}
+  else if(b===2){T.alz=-1.3;T.arz=1.3;T.alx=T.arx=-.9;T.legS=1-.12*bn;T.by=-.05+bn*.1;T.hz=sin(g*6)*.08}
+  else{T.arz=2.4;T.alz=-.3;T.alx=-1.1;T.rz=.12*sin(f*Math.PI*2);T.hy=.4;T.llx=-.35*bn}},
+ walk:(t)=>{const w=sin(t*9);T.llx=w*.55;T.lrx=-w*.55;T.alx=-w*.4;T.arx=w*.4;T.by=abs(w)*.08;T.hz=w*.04;T.rz=w*.055;T.bx=-.02;T.hx=-.07;T.alz=-.34;T.arz=.34},
+ stretch:(t,g)=>{const c=g%9,up=sm01(c/.9)*(1-sm01((c-7.1)/.7)),fin=sm01((c-7.5)/.4),sac=sin(c*19)*.16*fin*(1-sm01((c-8.5)/.5));
+  T.alz=-.28-2.27*up+sac;T.arz=.28+2.27*up+sac;T.elbL=T.elbR=.55*up;T.elfL=T.elfR=.1;T.by=.06*up;T.bsy=1+.05*up;T.hx=-.14*up;T.eye=.5;T.brow=0;T.mouth='smile';
+  T.say=c<2.3?'Arriba, arriba…':c<4.7?'Para un lado…':c<7.1?'…y para el otro':'Ahhh, qué rico'}
+};
+let autoWait=2.2,autoActive=false,autoUntil=0,lastG='',wx=0,wtx=0,fy=0,lastMood='',mstart=0,sp=0,curSay='';
+const AUTO_OK=['idle','oh'],TAU=Math.PI*2;
+const GEST=['look','hello','stretch','sniff','yawn','hop','dance','drink','walk','moon','slip','snack','bubble','shiver','guitar','juggle','sneeze','spin','flex','hiccup','scratch','belly','peek','nap','karate','culturismo'];
+const DUR={culturismo:14.6,snack:4.6,bubble:4.2,shiver:3.6,guitar:4.4,juggle:5,look:3.4,hello:3.2,stretch:9,sniff:2.8,yawn:3.6,hop:2.3,dance:4.2,drink:4.6,walk:6,moon:6,slip:5.4,sneeze:3.6,spin:1.6,dizzy:2.6,flex:7,hiccup:3.4,scratch:3.2,belly:3.2,peek:3,nap:5.4,karate:5.2,strut:6,kiss:3.8,pose:6.1,hips:5.9,moonend:3.6,cook:4.6};
+const NEXT={spin:'dizzy',moon:'moonend'},SWAG=['strut','kiss','pose','hips'];
+const SAY={"look": ["¿Qué habrá por ahí?", "¿Escuchaste eso?", "Ojo con las ardillas."], "hello": ["¡Hola, po!", "¡Eeeh, hola!", "¡Aquí estoy, aquí estoy!"], "stretch": ["Estirando… crac, crac", "Mi espalda dice hola", "Ahhh, qué rico."], "sniff": ["Mmm, huele a once…", "¿Sopaipillas?", "Huele a pan recién hecho."], "yawn": ["Uf, qué sueñito…", "Aaaah… me dormí con los ojos abiertos."], "hop": ["¡Salto porque sí!", "Estaba muy quieto.", "¡Hop, hop!"], "dance": ["¡Un bailecito!", "Esta canción la conozco.", "¡Que suene la cumbia!"], "drink": ["Una aguita, que se pasa."], "walk": ["Voy a dar una vuelta.", "Estiro las patitas.", "Ya vuelvo."], "moon": ["Moonwalk a la chilena"], "spin": ["¡Pirueta!", "¡Miren, no me caí!", "Triple giro, casi."], "flex": ["¡Mira estos músculos!"], "scratch": ["¿Dónde dejé las llaves?", "Me pica la oreja.", "Yo sé que tenía algo que hacer…"], "belly": ["¡Qué rico estuvo el almuerzo!", "Una sopaipilla más y reviento.", "Estoy lleno de felicidad."], "peek": ["¿Me estabas mirando?", "Te vi.", "¿Jugamos a las escondidas?"], "karate": ["¡Hiyaaa!", "Cinturón verde de ensaladas.", "Chanchi Ninja."], "hiccup": ["¡Hic!", "Me asusté solo.", "Tomé el agua muy rápido."], "nap": ["Zzz…", "¡Ya, ya, estoy despierto!", "No estaba durmiendo, estaba pensando."], "shiver": ["Brrr… qué frío", "¿Quién abrió la ventana?", "Necesito una chaqueta de chancho."], "guitar": ["¡Rock and roll!", "¡Gracias, Santiago!", "Esta es mi canción favorita."], "strut": ["Pasarela de Chanchi.", "Mírenme, mírenme.", "Camino así de natural."], "pose": ["Portada de revista.", "Mi lado bueno es este.", "Click, click… no se muevan."], "cook": ["¡Ya huele rico!", "Un salteadito rápido.", "Ojo con la sartén."], "hips": ["¡Con ritmo, po!", "Esto no se enseña, se nace.", "Mueve el esqueleto."]};
+let workEff=0,workPush=0,workSay='';
+let mood='idle',moodTimer=null,t=0,last=performance.now(),blink=0,nextBlink=2;
+function setMood(m,ms){autoActive=false;mood=m;clearTimeout(moodTimer);if(ms)moodTimer=setTimeout(()=>{mood=S.baseMood},ms)}
+
+function frame(now){
+ requestAnimationFrame(frame);
+ if(!ok||!slot||!slot.isConnected)return;
+ fitSize();
+ const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
+ if(mood!==lastMood){lastMood=mood;mstart=t;for(const k in DEF)bf[k]=prevT[k]}
+ if(AUTO_OK.includes(S.baseMood)){
+  if(!autoActive&&mood===S.baseMood){autoWait-=dt;if(autoWait<=0){let g;do{g=(S.screen==='cook'&&Math.random()<.6)?'cook':(S.notif.swag!==false&&Math.random()<.14)?SWAG[Math.floor(Math.random()*SWAG.length)]:GEST[Math.floor(Math.random()*GEST.length)]}while(g===lastG);lastG=g;
+    if(g==='walk'||g==='moon'||g==='strut'){wtx=Math.max(-1.5,Math.min(1.5,(Math.random()<.5?-1:1)*(.6+Math.random()*1)));if(abs(wtx-wx)<.5)wtx=wx>0?-1.3:1.3}
+    mood=g;autoActive=true;autoUntil=t+DUR[g]}}
+  else if(autoActive){const wk=mood==='walk'||mood==='moon'||mood==='strut',arrived=wk&&abs(wtx-wx)<.03;
+   if(t>autoUntil||arrived){const nx=NEXT[mood];if(nx&&(!arrived||mood==='moon')){mood=nx;autoUntil=t+DUR[nx]}else{autoActive=false;mood=S.baseMood;autoWait=2.5+Math.random()*4}}}
+ }
+ const walking=(mood==='walk'||mood==='moon'||mood==='strut')&&abs(wtx-wx)>.03;
+ if(walking)wx+=Math.sign(wtx-wx)*Math.min(abs(wtx-wx),dt*(mood==='strut'?.8:mood==='moon'?.65:1.1));
+ fy+=((walking?(mood==='moon'?-1:(mood==='walk'||mood==='strut')?1:0)*Math.sign(wtx-wx)*.95:0)-fy)*(1-Math.exp(-dt*6));
+ if(mood==='spin')sp+=dt*10;else if(mood==='moonend'&&t-mstart<.9)sp+=dt*7;else{sp=((sp%TAU)+TAU)%TAU;if(sp>Math.PI)sp-=TAU;sp*=Math.exp(-dt*5)}
+ Object.assign(T,DEF,FLAG);const g0=t-mstart,tw=t+.12*sin(t*.37)+.07*sin(t*.91+1);(MOODS[mood]||MOODS.idle)(tw,g0);
+ if(g0<.3){const k=g0/.3,sm=k*k*(3-2*k);for(const key in DEF)T[key]=bf[key]+(T[key]-bf[key])*sm}
+ if(g0<.28&&mood!=='breathe'){const a=sin(g0/.28*Math.PI);T.by-=.07*a;T.bsy-=.03*a;T.hx+=.05*a}
+ {const a=.08*sin(t*.53),b=.08*sin(t*.53+1.7);T.llx*=1+a;T.lrx*=1-b;T.alx*=1+b;T.arx*=1-a}
+ if(S.screen==='work'){const calm=mood==='breathe'||mood==='stretch',e=calm?workEff*.35:workEff,ps=calm?0:workPush;
+  T.eff=Math.min(1,e+ps*.35);T.brow=Math.max(T.brow,.15+.4*(e*.6+ps*.4));T.eye=Math.min(T.eye,1-.45*(e*.4+ps*.6));
+  if(!calm&&ps>.3)T.mouth=sin(t*8)>0?'big':'o';
+  if(e>.2||ps>0)T.sweat=true;
+  T.rz+=sin(t*47)*.014*ps;T.hx+=sin(t*31)*.02*ps;
+  if(workSay)T.say=workSay}
+ const ctx=S.screen==='work'||S.screen==='train'||S.screen==='done'?'gym':S.screen==='cook'?'cocina':'casa';
+ if(ctx==='gym'){T.cap=false;T.band=true}T.apron=ctx==='cocina';if(ctx==='cocina'){T.chef=true;T.cap=false}
+ {const oc=OUT[ctx],kk=1-Math.exp(-dt*5);for(const k in oc)M[k].color.lerp(oc[k],kk)}
+ shK+=((T.shades?1:0)-shK)*(1-Math.exp(-dt*14));
+ const say=T.say||(autoActive&&SAY[mood]?pv(SAY[mood]):'');if(say!==curSay){curSay=say;setCaption(say)}
+ for(const key in DEF)prevT[key]=T[key];
+ for(const key in DEF){const q=SPR[key],K=q?q[0]:190,C=q?q[1]:16,v0=vel[key]||0,v=v0+((T[key]-cur[key])*K-v0*C)*dt;vel[key]=v;cur[key]+=v*dt}cur.eye=Math.max(.02,cur.eye);cur.bic=Math.max(0,cur.bic);
+ ptr.x=ptr.y=0;
+ nextBlink-=dt;if(nextBlink<0){blink=.12+Math.random()*.05;nextBlink=Math.random()<.18?.28:1.6+Math.random()*4.4}if(blink>0)blink-=dt;
+ const bl=blink>0?.08:1,P=pig;
+ const sc=T.rope?.8:.9;P.root.scale.setScalar(sc);P.root.position.y=(1-sc)*2.2*.0-(sc<.9?.15:0);
+ P.root.position.x=wx;P.root.rotation.y=-.2+sin(t*.6)*.07+fy+sp+cur.yaw;P.root.rotation.z=cur.rz;
+ P.body.position.y=cur.by;P.body.rotation.x=cur.bx;const br=1+sin(t*(1.9+T.eff*6))*(.01+T.eff*.02);const svy=vel.by||0,ay=dt>0?(svy-pvy)/dt:0;pvy=svy;ayS+=(ay-ayS)*.3;const ssy=1+clamp(abs(svy)*.014,0,.07)-clamp(ayS*.0006,0,.08),ssx=1/Math.sqrt(ssy);
+ P.body.scale.set(cur.bsx*br*ssx,cur.bsy*(2-br)*ssy,cur.bsx*br*ssx);
+ P.head.rotation.set(cur.hx-(vel.by||0)*.02+ptr.y*.22,cur.hy+ptr.x*.5,cur.hz-(vel.rz||0)*.04);
+ const dA=clamp(svy*.03,-.22,.22);P.armL.rotation.set(cur.alx,0,cur.alz+dA);P.armR.rotation.set(cur.arx,0,cur.arz-dA);P.foreL.rotation.set(-cur.elfL,0,-cur.elbL);P.foreR.rotation.set(-cur.elfR,0,cur.elbR);
+ P.legL.rotation.x=cur.llx;P.legR.rotation.x=cur.lrx;P.legL.scale.y=P.legR.scale.y=cur.legS;
+ P.snout.scale.setScalar(1+(T.sniff?sin(t*22)*.06:sin(t*3.1)*.012));const dr=clamp((vel.by||0)*.09,-.35,.35);P.earL.rotation.z=.62+dr+sin(t*1.7)*.04+(mood==='jump'||mood==='cheer'?sin(t*14)*.14:0);P.earR.rotation.z=-.62-dr-sin(t*1.7+1)*.04-(mood==='jump'||mood==='cheer'?sin(t*14)*.14:0);P.earL.rotation.x=.95+dr*.5;P.earR.rotation.x=.95+dr*.5;
+ P.tail.rotation.z=sin(t*5)*(.3+clamp(abs(vel.by||0)*.08,0,.4))+sin(t*2.3)*.1;
+ {const ld=clamp((T.hy-cur.hy)*.1,-.05,.05);for(const e of [P.eyeL,P.eyeR]){const b=e.userData.b0||(e.userData.b0=e.position.clone());e.position.x=b.x+ld}}
+ P.eyeL.scale.y=cur.eye*bl*(T.wink?.08:1);P.eyeR.scale.y=cur.eye*bl;
+ P.browL.rotation.z=-cur.brow;P.browR.rotation.z=cur.brow;P.browL.position.y=P.browR.position.y=onHead(.5,.36,.015).p.y+cur.browY;
+ P.mSmile.visible=T.mouth==='smile';P.mO.visible=T.mouth==='o';P.mBig.visible=T.mouth==='big';
+ P.capG.visible=T.cap;P.band.visible=T.band;P.apron.visible=T.apron;P.shades.forEach(o=>{o.visible=shK>.03;o.scale.setScalar(Math.max(.01,shK))});P.chef.visible=T.chef;P.glass.visible=T.glass;P.panO.visible=T.pan;P.bellO.visible=T.bell;
+ if(P.vivo)P.vivo.cuadro({t,dt,g:t-mstart,mood,T,cur,f:S.screen==='work'&&mood!=='breathe'&&mood!=='stretch'?clamp(workEff*.75+workPush*.35,0,1):0,bl});
+ // accesorios que mantienen su orientación en el mundo
+ const inv2=(o,a,f)=>{o.quaternion.copy(a.quaternion).multiply(f.quaternion).invert()};
+ inv2(P.glassH,P.armR,P.foreR);inv2(P.bellO,P.armR,P.foreR);inv2(P.panO,P.armL,P.foreL);P.glassH.rotateX(-cur.gt);{const w=P.glass.children[1],lv=Math.max(.05,T.lvl);w.scale.y=lv;w.position.y=-.2+.14*lv}
+ if(T.pan)P.food.forEach((f,i)=>{const h=Math.pow(Math.max(0,sin(t*4.2+i*1.1)),2);f.position.set(f.userData.p[0]+sin(t*2+i)*.03,.1+h*.75,f.userData.p[2]);f.rotation.set(t*5+i,t*4,0)});
+ P.bic.forEach(m=>{const k=cur.bic;m.visible=k>.03;m.scale.setScalar(.01+k*(P.bicS||1.5)*(1+(T.bic?sin(t*30)*.03:0)))});
+ {const sg=t-mstart,on=mood==='slip';P.peel.visible=on;if(on){const k=Math.min(1,Math.max(0,(sg-.8)/.9)),h=sin(k*Math.PI);P.peel.position.set(.1+.7*k,-2.5+h*1.3,.95+.75*k);P.peel.rotation.set(0,k*9,h*1.2)}}
+ P.apple.visible=T.apple;if(T.apple)P.apple.scale.setScalar(.4+1.0*T.appleK);
+ P.bubble.visible=T.bubble>.02;if(P.bubble.visible)P.bubble.scale.setScalar(Math.max(.02,T.bubble)*(1+sin(t*14)*.03));
+ P.balls.forEach((b,i)=>{b.visible=T.balls;if(T.balls&&!P.vivo){const a=t*3.2+i*2.094,c=cos(a);b.position.set(sin(a)*1.0,-.95+(c>0?c*1.9:-c*.4),1.3)}});
+ P.bellS.rotation.z=sin(t*20)*.5;P.panG.rotation.x=sin(t*9)*.06;
+ // gota de sudor
+ P.dr.forEach((d,i)=>{const on=T.eff>i*.16+.05;d.visible=on;if(on){const f=(t*(.8+T.eff*.9)+i*.37)%1,sd=i%2?1:-1;d.position.set(sd*(1.05+f*.3),.95-f*1.3+(i%3)*.1,.5);d.scale.setScalar(.9*(1-f*.5))}});P.blush.forEach(m=>m.scale.setScalar(1+.4*T.eff));
+ P.sweat.visible=T.sweat;if(T.sweat){const f=(t*1.3)%1;const p=onHead(-.95,.35,.05).p;P.sweat.position.set(p.x,p.y-f*.5,p.z);P.sweat.scale.setScalar(.8*(1-f*.3))}
+ // cuerda
+ P.rope.visible=T.rope;if(T.rope){const th=T.ropeT,u=cos(th),pts=[];for(let i=0;i<=16;i++){const s=i/16,x=-1.5+3*s,e=sin(Math.PI*s);const y=-1.05+(u>0?-1.55*u:-3.0*u)*e,z=-1.45*sin(th)*e;pts.push(new THREE.Vector3(x*.95,y+P.body.position.y*0,z))}
+  P.rope.geometry.dispose();P.rope.geometry=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),20,.028,6);P.rope.position.y=P.vivo?P.body.position.y:cur.by}
+ // destellos
+ P.sparks.forEach((s,i)=>{s.visible=T.spark;if(T.spark){const f=((t*.9)+i/10)%1,a=i*2.4+t;s.position.set(sin(a)*(1.6+f*.7),.2+f*2.4,cos(a)*.6);s.scale.setScalar(Math.max(.01,1-f)*1.2);s.rotation.set(t*3,t*2,0);s.material.opacity=1-f}});
+ P.shadow.material.opacity=1;P.shadow.scale.setScalar(1-Math.min(.45,cur.by*.4));
+ renderer.render(scene,camera);
+}
+requestAnimationFrame(frame);
+
+/* =====================================================
+   APP (misma lógica que la versión anterior, estilo nuevo)
+   ===================================================== */
+const S={screen:'tour',tour:0,ob:0,name:'',goals:[],mins:'20 min',equip:[],diet:[],freq:'3',water:0,waterDay:'',streak:0,wg:'8',best:0,grace:1,log:[],seen:null,done:false,age:'',health:[],notif:{night:true,tips:true,facts:true,swag:true,cal:false},fired:{},wkey:'',cooked:false,week:null,ing:[],cat:'verduras',q:'',tipIdx:0,baseMood:'idle',rid:null,exi:0,demo:/[?&]demo/.test(location.search),filter:'todas',tipTimer:null,sug:0,menu:null,ctab:'week',kg:''};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)],app=$('#app');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').trim();
+
+/* ---------- contenido ---------- */
+const TOUR=[
+ {m:'hello',t:'¡Hola, po! Soy <b>Chanchi</b>, tu entrenador de bolsillo. Te ayudo a comer rico y moverte un poco, <b>sin retos ni culpa</b>.'},
+ {m:'jump',t:'Te armo <b>rutinas para hacer en casa</b>, distintas cada día y sin equipo. Yo hago los ejercicios contigo.'},
+ {m:'cook',t:'¿Qué hay en el refri? Marca <b>lo que tienes</b> y te propongo platos y bebidas, a la chilena.'},
+ {m:'bell',t:'Durante el día te avisaré: una aguita, estirar un poco, un dato curioso. Tú decides cada cuánto.'},
+ {m:'cheer',t:'Ojo: yo ando a mi aire, a veces bailo y a veces me resbalo. No me hagas caso. Primero unas preguntas para armar tu plan. ¿Ya po, partimos?'}
+];
+const OB=[
+ {q:'¿Cómo te llamo?',key:'name',type:'text',ph:'Tu nombre o apodo'},
+ {q:'¿Qué quieres lograr? Puedes marcar varias.',key:'goals',multi:true,opts:['Más energía','Bajar de peso','Moverme más','Comer mejor','Menos estrés']},
+ {q:'¿Cuánto tiempo tienes al día para moverte?',key:'mins',opts:['10 min','20 min','30 min','Lo que se pueda']},
+ {q:'¿Qué tienes en casa? Marca todo lo que sirva.',key:'equip',multi:true,excl:'Nada, solo yo',opts:['Nada, solo yo','Una silla','Bandas elásticas','Mancuernas','Tapete de yoga']},
+ {q:'¿Alguna restricción al comer? Marca las que apliquen.',key:'diet',multi:true,excl:'Ninguna',opts:['Ninguna','Vegetariano','Sin gluten','Sin lactosa','Alergia a frutos secos','Diabetes','Hipertensión']},
+ {q:'¿Qué edad tienes?',key:'age',opts:['Menos de 18','18 a 29','30 a 44','45 a 64','65 o más']},
+ {q:'¿Hay algo de tu salud que debamos cuidar? Marca lo que aplique.',key:'health',multi:true,excl:'Ninguna',opts:['Ninguna','Lesión o dolor (rodillas, espalda…)','Problemas del corazón o la presión','Embarazo','Estoy en tratamiento médico'],note:'Chanchi da ideas generales de ejercicio y comida. No reemplaza a tu médico: si marcas algo, consúltalo antes de partir.'},
+ {q:'¿Cuántos vasos de agua quieres tomar al día? Las guías chilenas sugieren de 6 a 8.',key:'wg',opts:['6','8','10'],lab:{6:'6 vasos (lo mínimo sugerido)',8:'8 vasos (la meta clásica)',10:'10 vasos (si haces harto ejercicio)'}},
+ {q:'¿Cada cuánto te aviso?',key:'freq',opts:['2','3','5'],lab:{2:'2 al día (tranqui)',3:'3 al día',5:'5 al día (intenso)'}}
+];
+const TIPS=["Si trabajas sentado, párate 2 minutos cada hora y estira. Tu espalda te lo agradece.", "¿Sin ganas de entrenar? Haz solo 5 minutos. Partir es lo más difícil.", "Sube por las escaleras cuando puedas. Cuenta como ejercicio de verdad.", "Habla por teléfono caminando. Dos tareas en una.", "Ponte los zapatos y sal a dar una vuelta a la manzana. Sin meta, solo salir.", "Después de comer, una caminata corta es una buena excusa para moverse un poco.", "Cambia de postura seguido. La mejor postura es la que se mueve.", "Un baile en la cocina mientras se calienta el agua también cuenta.", "Las legumbres (porotos, lentejas, garbanzos) son baratas, llenan y son lo mejor de la cocina chilena.", "En la feria lo de estación sale más rico y más barato.", "Comer sin pantallas ayuda a notar cuándo ya estás satisfecho.", "Ponle color a tu día: apunta a 5 porciones de fruta y verdura (3 de verdura y 2 de fruta).", "La fruta entera gana al jugo: trae su fibra.", "Las ensaladas no son aburridas si les pones palta, limón y cilantro.", "Cocinar para varios días ahorra plata y tiempo. Una olla de lentejas rinde.", "Si vas a la feria con hambre, compras de más. Come algo antes de ir.", "Prueba una verdura nueva cada semana. Zapallo italiano, acelga, betarraga.", "El pan integral y la marraqueta entran en el plan, con medida y sin culpa.", "Un vaso de agua al despertar: parte fácil y suma.", "Ten una botella a la vista. Lo que se ve, se toma.", "¿No te gusta el agua sola? Agrégale limón, pepino o menta.", "Mejor agua que jugos o bebidas. Las guías chilenas sugieren de 6 a 8 vasos al día.", "Dormir bien ayuda a todo: hambre, humor y energía.", "Cinco respiraciones profundas antes de comer te ayudan a ir más lento.", "Apaga las pantallas un rato antes de dormir. Tu cabeza descansa mejor.", "Si estás estresado, caminar 10 minutos suele ayudar.", "Compararte con otros no suma. Compárate con tu yo de ayer.", "Equivocarse un día no arruina el plan. Se retoma y ya.", "Celebra lo pequeño: terminar una rutina, tomar tu agua, cocinar en casa.", "No tiene que ser perfecto. Tiene que ser constante y entretenido."];
+const FACTS=["Dato: moverse un poquito siempre cuenta; cada movimiento suma para la salud (OMS).", "Dato: la OMS recomienda a los adultos entre 150 y 300 minutos de actividad aeróbica moderada por semana (o 75 a 150 si es intensa).", "Dato: la OMS también recomienda fortalecer los músculos, de todos los grupos principales, 2 o más días por semana.", "Dato: caminar cuenta como actividad física. No necesitas gimnasio.", "Dato: según las Guías Alimentarias de Chile, conviene comer legumbres al menos 2 veces por semana. Son económicas y nutritivas.", "Dato: las guías chilenas recomiendan comer pescado al menos 2 veces por semana.", "Dato: las guías chilenas apuntan a 5 porciones de frutas y verduras al día: 3 de verduras y 2 de frutas.", "Dato: las guías chilenas sugieren de 6 a 8 vasos de agua al día, sin reemplazarla por jugos o bebidas.", "Dato: combinar legumbres con cereales, como lentejas con arroz, mejora la calidad de la proteína (guías chilenas).", "Dato: las guías chilenas recomiendan comer sin pantallas.", "Dato: los adultos deberían dormir 7 o más horas por noche (consenso de las sociedades de medicina del sueño, 2015)."];
+const WORK_START=["¡Vamos, po! Yo hago los ejercicios contigo.", "Partimos suave, sin apuro.", "Agua cerca y buena onda. ¡Dale!", "Hoy toca {r}. Fácil, tú puedes."];
+const WORK_CHANGE=["¡Siguiente! Este te va a gustar.", "Cambio de aire. ¡Vamos!", "Ya, ahora este. Respira y sigue.", "¡Bacán! Sigamos."];
+const WORK_MID=["¡Ya vamos por la mitad! Ya pasó lo difícil.", "Mitad de camino. Tu cuerpo ya se está despertando.", "¡Mitad! Te lo estás ganando."];
+const WORK_LAST=["¡Último! Dale con todo lo que tengas.", "¡Falta poquito! Ya casi, ya casi.", "Este es el final, y lo vas a clavar."];
+const WORK_CAT={"cardio": ["¡Ritmo, ritmo!", "Más rápido… ¡o más tranquilo, como tú puedas!", "Esto es un bailecito disfrazado.", "¡Cómo sudamos, po!"], "fuerza": ["Firme el abdomen.", "Controla, sin apuro.", "Eso, así de bien."], "estirar": ["Suelta los hombros.", "Sin dolor, solo estira.", "Respira hondo… eso."], "respirar": ["Inhala por la nariz…", "…y suelta por la boca.", "Qué rico ese aire."]};
+const PUSH=["¡Un poco más!", "¡Tú puedes!", "¡No pares ahora!", "¡Supérate!"];
+const STOP=["Está bien. Algo es algo, y hoy contó.", "Sin drama. Mañana seguimos, o más rato si quieres."];
+const CURI=["Curioso: crear un hábito nuevo toma en promedio 66 días, aunque va de 18 a 254 según la persona. Lo de los «21 días» es un mito.", "Curioso: la meta de los 10.000 pasos probablemente viene del nombre de un podómetro japonés de 1965, el «Manpo-kei», que significa «medidor de 10.000 pasos».", "Curioso: no hace falta llegar a 10.000 pasos. En un estudio de Harvard con mujeres mayores, el beneficio se estabilizó cerca de los 7.500 pasos al día.", "Curioso: hasta un 60 % de tu cuerpo adulto es agua. El cerebro y el corazón rondan el 73 %, y los huesos, cerca del 31 % (USGS).", "Curioso: en un estudio con casi 20.000 adultos en Inglaterra, quienes pasaban 2 horas o más por semana en la naturaleza decían sentirse mejor. Es una asociación, no una prueba.", "Curioso: en un experimento de Stanford, caminar subió la creatividad un 60 % en promedio frente a estar sentado. Sirve para sacar ideas, no para problemas de una sola respuesta.", "Curioso: la ONU declaró 2016 el Año Internacional de las Legumbres, y desde 2019 cada 10 de febrero es el Día Mundial de las Legumbres.", "Curioso: el glúteo mayor es el músculo más grande y fuerte del cuerpo. Las sentadillas y las estocadas lo hacen trabajar.", "Curioso: tu cerebro pesa cerca del 2 % del cuerpo, pero usa alrededor del 20 % de la energía en reposo.", "Curioso: un recién nacido tiene entre 275 y 300 huesos, según cómo se cuenten, y un adulto 206: muchos se van fusionando al crecer.", "Curioso: unos cerdos aprendieron a mover un cursor en una pantalla con un joystick para ganar premios (estudio de 2021 con 4 cerdos). ¡Orgullo chancho!", "Curioso: los cerdos tienen pocas glándulas sudoríparas que sirvan para refrescarse; por eso les gusta revolcarse en el barro.", "Curioso: mientras duermes, el espacio entre las células del cerebro se agranda y ayuda a eliminar desechos más rápido. Se midió en ratones: en personas falta confirmarlo."];
+const GREET={"m": ["¡Buenos días! ¿Un vaso de agua para partir?", "Buen día, po. Hoy puede ser poquito, no tiene que ser perfecto.", "Mañanita. Estírate un poco antes del café."], "d": ["¡Buen provecho! ¿Qué hay para almorzar? Dime qué tienes y vemos.", "Hora de almuerzo. Harta verdura y una legumbre, ¿ya?", "¿Almorzaste ya o te estoy interrumpiendo?"], "t": ["Tarde de pausa activa: ¿dos minutos de estiramiento?", "Se viene la once. Yo ya estoy pensando en la marraqueta.", "¿Cómo va el día? Un ratito de movimiento no le hace mal a nadie."], "n": ["¡Buenas noches! Una rutina suave para bajar revoluciones, ¿te tinca?", "A esta hora se puede estirar tranquilo. Sin apuro.", "Hoy ya hiciste lo que pudiste. Mañana seguimos."], "mad": ["¿Tú despierto a esta hora? Yo también, pero porque soy chancho.", "Es tarde, po. Mejor a dormir; mañana nos movemos."]};
+const STREAKL={"1": "¡Partiste! Eso ya es lo más difícil.", "3": "¡3 días seguidos! Ya hay hábito en camino.", "7": "¡Una semana completa! Estoy emocionado, en serio.", "14": "¡Dos semanas! Esto ya es parte de tu vida.", "30": "¡Un mes! Te mereces un aplauso de cuerpo entero."};
+const GRACE=["Ayer no pudiste, y no pasa nada. Usé tu día de gracia, la racha sigue.", "Un día de descanso también es parte del plan. Seguimos hoy."];
+const BACK=["¡Volviste! Te eché de menos. Partimos suave.", "Qué bueno verte de nuevo. Sin culpa, desde acá seguimos.", "Retomar también cuenta. Una rutina cortita y listo."];
+const NOGANAS=["Con 5 minutos basta. Si después quieres más, seguimos.", "¿Y si solo caminamos un poquito? También cuenta.", "Ya, hoy rutina express: dos ejercicios y chao."];
+const WATER0="Oye, ¿y el agua? Un vasito y seguimos.";
+const WATERHALF="¡A mitad de camino con el agua!";
+const WATERFULL="¡Meta de agua cumplida! Soy el chancho más hidratado de Chile.";
+const WEEKDONE=["¡Cumpliste todas tus sesiones de la semana! Eso es constancia de verdad.", "¡Semana redonda! Tu cuerpo lo notó y yo también."];
+const FIRSTRUT="¡Primera rutina! Desde acá todo suma.";
+const FIRSTREC="¡Primera receta pedida! Ahora a cocinar, po.";
+const END=["¡Eso estuvo bacán! Hoy sumaste movimiento y quedó marcado en tu semana.", "¡Lo hiciste! Estoy orgulloso de ti, y de mí un poco también.", "Listo, campeón. Ahora toma agua y estira un poco más si quieres.", "¡Misión cumplida! La marraqueta de la once te la ganaste.", "Hoy venciste a la flojera. Mañana ni se va a dar cuenta de quién manda.", "¡Terminamos! Y no me caí ni una vez, ¡récord!"];
+const COOK_THINK=["Mmm, déjame pensar…", "A ver qué tenemos por aquí…", "Revisando el refri con la mirada…"];
+const COOK_OK=["¡Mira lo que encontré!", "Con eso sale algo bueno, ya vas a ver.", "Esto te va a gustar, y es fácil."];
+const COOK_MISS=["Casi lo tienes. Solo te falta {i}.", "Con {i} quedaría perfecto. ¿Tienes algo parecido?", "Se puede hacer sin {i}, solo cambia un poquito."];
+const COOK_NONE=["Hmm, esto es difícil. ¿Tienes arroz, huevos o algo de verdura?"];
+const COOK_FULL="¡Qué plato más completo! Verdura, proteína y algo que llena.";
+const NT={"water": ["¡Hora de una aguita! Un vaso y seguimos.", "Psst… ¿ya tomaste agua? Un vasito.", "Chanchi con sed. ¿Y tú?", "Agua, agua, agua. Es lo único que te pido.", "¿Y si tomamos agua juntos?"], "move": ["Pausa activa de 2 minutos: párate y estira los brazos.", "¿Llevas rato sentado? Párate, camina hasta la cocina y vuelve.", "Dale 5 minutos a tu cuerpo. Yo te acompaño.", "Tu rutina de hoy te espera, y es cortita.", "Hoy toca {r}. ¿Te tinca?"], "food": ["Consejo: arma el plato con harta verdura y una legumbre.", "Dime qué tienes en el refri y te digo qué cocinar.", "¿Ya pensaste en la once? Hay marraqueta, palta y un té.", "Antes de ir a la feria, revisa qué tienes en casa."], "mood": ["¿Cómo vas hoy? Aunque sea poquito, suma.", "Respira profundo 3 veces. Eso es todo lo que te pido.", "Hoy no tiene que ser perfecto. Solo moverse un poco.", "Tu racha está en {N} días. No la dejes sola."], "night": ["Hora de bajar el ritmo. ¿Un estiramiento suave antes de dormir?", "Hoy hiciste lo que pudiste. Buenas noches, de parte de tu chancho."]};
+const rnd=a=>a[Math.floor(Math.random()*a.length)],pk=(a,n=0)=>a[Math.floor(n)%a.length],pv=a=>a[Math.floor(mstart*977)%a.length];
+const CATX={marcha:'cardio',jacks:'cardio',saltos:'cardio',boxeo:'cardio',baile:'cardio',trote:'cardio',carrera:'cardio',sentadillas:'fuerza',silla:'fuerza',estocadas:'fuerza',puntas:'fuerza',giros:'fuerza',tocar:'estirar',lateral:'estirar',circulos:'estirar',respirar:'respirar'};
+
+/* ---- ejercicios y rutinas ---- */
+const EXS={marcha:['Marcha con rodillas altas','march'],jacks:['Jumping jacks','jacks'],saltos:['Saltos de cuerda (sin cuerda)','jump'],sentadillas:['Sentadillas','squat'],silla:['Sentarse y pararse de la silla','squat'],estocadas:['Estocadas','lunge'],giros:['Giros de torso','twist'],boxeo:['Boxeo al aire','punch'],circulos:['Aleteo de brazos','circles'],puntas:['Elevación de talones','calf'],tocar:['Tocar las puntas de los pies','bend'],lateral:['Estiramiento lateral','stretch'],respirar:['Respiración profunda','breathe'],baile:['Baile libre','dance'],trote:['Trote en el lugar','jog'],carrera:['Carrera en el lugar','run']};
+const ROUTINES=[
+ {id:'despertar',n:'Despertar en 5',min:5,lvl:1,tags:['energia','relajo'],desc:'Para soltar el cuerpo apenas te levantas.',steps:[['marcha',50],['circulos',50],['giros',50],['sentadillas',50],['lateral',50],['respirar',50]]},
+ {id:'oficina',n:'Pausa activa de oficina',min:5,lvl:1,tags:['estirar','relajo','silencioso'],desc:'Cinco minutos para destrabar cuello, hombros y espalda.',steps:[['circulos',60],['giros',60],['tocar',60],['lateral',60],['respirar',60]]},
+ {id:'baile',n:'Baile y risas',min:10,lvl:2,tags:['energia','cardio','variado'],desc:'Puro movimiento con buena música (la pones tú).',steps:[['baile',60],['marcha',40],['jacks',40],['boxeo',40],['baile',60],['respirar',30]]},
+ {id:'core',n:'Zona media suave',min:10,lvl:2,tags:['fuerza','variado','silencioso'],desc:'Abdomen y espalda, sin impacto.',steps:[['giros',45],['tocar',45],['estocadas',45],['puntas',45],['giros',45]]},
+ {id:'noche',n:'Relajo antes de dormir',min:8,lvl:1,tags:['relajo','estirar','silencioso'],desc:'Estiramientos lentos para bajar las revoluciones.',steps:[['lateral',50],['tocar',50],['circulos',40],['respirar',60]]},
+ {id:'depto',n:'Cardio silencioso',min:15,lvl:2,tags:['cardio','silencioso'],desc:'Sin saltos: perfecto si vives en departamento.',steps:[['marcha',45],['boxeo',45],['estocadas',45],['giros',45],['puntas',45],['marcha',45],['boxeo',45],['respirar',30]]},
+ {id:'trote',n:'Trote en casa',min:8,lvl:2,tags:['cardio','energia'],desc:'Trote en el lugar con arrancadas. Terminas jadeando, y feliz.',steps:[['marcha',45],['trote',75],['carrera',30],['trote',75],['carrera',30],['trote',60],['marcha',45],['tocar',45],['respirar',45]]},
+ {id:'silla',n:'Fuerza con silla',min:15,lvl:2,needs:['Una silla'],tags:['fuerza','silencioso'],desc:'Piernas y equilibrio usando una silla firme.',steps:[['silla',45],['estocadas',45],['puntas',45],['giros',45],['silla',45],['tocar',30]]},
+ {id:'quemador',n:'Quemador con saltos',min:20,lvl:3,tags:['cardio','energia'],desc:'Intenso y rápido. Ojo con los vecinos de abajo.',steps:[['saltos',45],['jacks',45],['sentadillas',45],['boxeo',45],['saltos',45],['jacks',45],['estocadas',45],['lateral',45]]},
+ {id:'completa',n:'Rutina completa',min:30,lvl:3,tags:['cardio','fuerza','variado'],desc:'Calentamiento, cardio, fuerza y vuelta a la calma.',steps:[['marcha',45],['circulos',45],['saltos',45],['jacks',45],['sentadillas',45],['estocadas',45],['boxeo',45],['giros',45],['puntas',45],['tocar',45],['lateral',45],['respirar',45]]}
+];
+// los minutos salen de la duración real de los pasos (antes eran un número escrito a mano, mucho mayor)
+ROUTINES.forEach(r=>{r.min=Math.max(1,Math.round(r.steps.reduce((a,[,sec])=>a+sec,0)/60))});
+const LVL=['','Suave','Media','Intensa'];
+const HOW={
+ marcha:[['De pie, sube una rodilla hasta la altura de la cadera.','Alterna con la otra pierna y mueve los brazos al ritmo.','Espalda recta y abdomen firme.'],'Sube las rodillas menos: camina en el lugar.'],
+ jacks:[['Parte con los pies juntos y los brazos a los lados.','Salta abriendo las piernas y sube los brazos sobre la cabeza.','Vuelve a juntar todo en el siguiente salto.'],'Da pasos hacia el lado abriendo los brazos, sin saltar.'],
+ saltos:[['Salta con los dos pies juntos, despegando apenas del suelo.','Mueve las muñecas como si giraras una cuerda.','Cae suave sobre la punta de los pies, con las rodillas flexionadas.'],'Sin saltar: sube los talones alternando.'],
+ sentadillas:[['Pies al ancho de los hombros.','Baja llevando las caderas hacia atrás, como si te sentaras.','Rodillas hacia afuera y sin pasar las puntas de los pies. Sube empujando el piso.'],'Baja solo un poco, o apóyate en una silla.'],
+ silla:[['Siéntate al borde de una silla firme, con los pies bien apoyados.','Párate sin usar las manos, o usando poco apoyo.','Siéntate lento, controlando el movimiento.'],'Ayúdate con las manos para pararte.'],
+ estocadas:[['Da un paso largo hacia adelante.','Baja las dos rodillas, sin que la de adelante pase la punta del pie.','Empuja con el pie de adelante para volver. Alterna las piernas.'],'Da un paso más corto, baja menos o apóyate en una pared.'],
+ giros:[['De pie, pies al ancho de los hombros y brazos a la altura del pecho.','Gira el torso a un lado y luego al otro, sin mover mucho las caderas.','Abdomen firme y respira normal.'],'Hazlo sentado en una silla.'],
+ boxeo:[['Piernas firmes, puños cerca de la cara.','Lanza un puño al frente, estirando el brazo, y vuelve.','Alterna y gira un poco el cuerpo en cada golpe.'],'Golpes más lentos y cortos.'],
+ circulos:[['Estira los brazos a los lados.','Haz círculos pequeños hacia adelante y luego hacia atrás.','Hombros relajados y espalda derecha.'],'Círculos más chicos, o descansa los brazos un momento.'],
+ puntas:[['De pie, pies al ancho de las caderas. Puedes apoyarte en una pared o silla.','Sube los talones lo más alto que puedas.','Baja lento, sin dejarte caer.'],'Apóyate con las dos manos.'],
+ tocar:[['De pie, pies al ancho de las caderas.','Baja el torso, con la espalda lo más recta posible, y lleva las manos hacia los pies.','Flexiona un poco las rodillas y sube lento, sin rebotar.'],'Baja solo hasta donde llegues sin molestia.'],
+ lateral:[['De pie, sube un brazo sobre la cabeza.','Inclínate hacia el lado contrario, alargando el costado.','Aguanta respirando unos segundos y cambia de lado.'],'Hazlo sentado.'],
+ respirar:[['De pie o sentado, con la espalda recta y los hombros sueltos.','Inhala lento por la nariz mientras subes los brazos.','Suelta el aire por la boca bajando los brazos.'],'Solo respira, sin mover los brazos.'],
+ trote:[['Trota en el lugar con pasos cortos y livianos.','Brazos doblados, moviéndose al ritmo.','Respira parejo y mantén la espalda erguida.'],'Camina en el lugar, sin despegar mucho los pies.'],
+ carrera:[['Sube las rodillas más alto y rápido, como en una arrancada.','Brazos doblados que bombean fuerte.','Aguanta el tiempo y vuelve al trote suave.'],'Trota más suave, sin subir tanto las rodillas.'],
+ baile:[['Pon la música que más te guste.','Muévete libre: brazos, caderas y pasos, sin pensar si lo haces bien.','Lo importante es moverse y sonreír.'],'Baila solo con los brazos, sentado.']
+};
+const howHtml=x=>{const h=HOW[x.id];if(!h)return'';return `<ol class="how">${h[0].map(t=>`<li>${esc(t)}</li>`).join('')}</ol><p class="note"><b>Más fácil:</b> ${esc(h[1])}</p>`};
+const stepsOf=r=>r.steps.map(([id,sec])=>({id,n:EXS[id][0],mood:EXS[id][1],sec}));
+const secOf=st=>S.demo?Math.max(6,Math.round(st.sec/5)):st.sec;
+const routine=id=>ROUTINES.find(r=>r.id===id);
+const MET={marcha:3.5,trote:7,carrera:9,jacks:7,saltos:8,sentadillas:5,silla:3.5,estocadas:4.5,giros:3,boxeo:5.5,circulos:2.5,puntas:3,tocar:2.3,lateral:2.3,respirar:1.5,baile:5};
+const kgNum=()=>{const v=parseFloat(String(S.kg).replace(',','.'));return v>=30&&v<=250?v:0};
+const kcalOf=rid=>{const r=routine(rid);if(!r)return 0;const kg=kgNum()||70;return Math.round(r.steps.reduce((a,[id,sec])=>a+((MET[id]||3)-1)*3.5*kg/200*sec/60,0)/5)*5};
+const kcalWeek=()=>{const d=new Date();d.setDate(d.getDate()-todayIdx());const mk=fmt(d);return (S.log||[]).filter(l=>l.date>=mk).reduce((a,l)=>a+kcalOf(l.rid),0)};
+const kcalTot=()=>(S.log||[]).reduce((a,l)=>a+kcalOf(l.rid),0);
+
+/* ---- plan semanal ---- */
+const DAYS=['L','M','X','J','V','S','D'],DAYN=['Lun','Mar','Mié','Jue','Vie','Sáb','Dom'];
+const todayIdx=()=>(new Date().getDay()+6)%7;
+const minsNum=()=>({'10 min':10,'20 min':20,'30 min':30}[S.mins]||10);
+const hasImpact=r=>r.steps.some(([id])=>id==='saltos'||id==='jacks'||id==='trote'||id==='carrera');
+function impactSens(){return S.age==='65 o más'||S.health.some(h=>h!=='Ninguna'&&!/tratamiento/.test(h))}
+const eligible=r=>(!r.needs||r.needs.some(n=>S.equip.includes(n)))&&!(impactSens()&&hasImpact(r));
+const GTAG={'Más energía':['energia'],'Bajar de peso':['cardio'],'Moverme más':['variado'],'Comer mejor':[],'Menos estrés':['relajo','estirar']};
+const score=r=>{let s=0;S.goals.forEach(g=>(GTAG[g]||[]).forEach(x=>{if(r.tags.includes(x))s+=2}));return s-Math.abs(r.min-minsNum())/4};
+const ranked=()=>ROUTINES.filter(eligible).map(r=>({r,s:score(r)})).sort((a,b)=>b.s-a.s).map(o=>o.r);
+const fmt=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const dateOf=i=>{const d=new Date();d.setDate(d.getDate()-todayIdx()+i);return fmt(d)};
+const whenLbl=dt=>{const t=fmt(new Date()),y=new Date();y.setDate(y.getDate()-1);return dt===t?'Hoy':dt===fmt(y)?'Ayer':dt.slice(8)+'/'+dt.slice(5,7)};
+function genPlan(){const n=minsNum()>=30?5:S.mins==='Lo que se pueda'?3:4,pat={3:[0,2,4],4:[0,1,3,5],5:[0,1,2,4,5]}[n],l=ranked().slice(0,Math.max(3,n)),ti=todayIdx();S.log=S.log||[];
+ S.wkey=dateOf(0);
+ S.week=DAYS.map((d,i)=>{let rid=null;const k=pat.indexOf(i);if(i<ti){const lg=S.log.find(x=>x.date===dateOf(i));rid=lg?lg.rid:null}else if(k>=0)rid=l[k%l.length].id;return {d,rid,done:false}});syncDone()}
+function syncDone(){S.week.forEach((w,i)=>{w.done=!!w.rid&&(S.log||[]).some(l=>l.date===dateOf(i))})}
+function syncWeek(){if(!S.week||S.wkey!==dateOf(0))genPlan();else syncDone()}
+const todayPlan=()=>{syncWeek();return S.week[todayIdx()]};
+const weekStats=()=>{syncWeek();let plan=0,done=0,sess=0,sd=0;S.week.forEach(w=>{if(w.rid){const m=routine(w.rid).min;plan+=m;sess++;if(w.done){done+=m;sd++}}});return {plan,done,sess,sd}};
+
+/* ---- alimentos por grupo ---- */
+const CAT=[
+ {id:'verduras',l:'Verduras',e:'🥬',items:[['tomate','🍅'],['cebolla','🧅'],['zanahoria','🥕'],['zapallo','🎃'],['zapallo italiano','🥒'],['papa','🥔'],['choclo','🌽'],['lechuga','🥬'],['palta','🥑'],['pimentón','🫑'],['ajo','🧄'],['espinaca','🥬'],['brócoli','🥦'],['coliflor','🥦'],['betarraga','🟣'],['apio','🥬'],['pepino','🥒'],['repollo','🥬'],['acelga','🥬'],['champiñones','🍄'],['berenjena','🍆'],['porotos verdes','🫛'],['cilantro','🌿'],['perejil','🌿']]},
+ {id:'frutas',l:'Frutas',e:'🍎',items:[['manzana','🍎'],['plátano','🍌'],['naranja','🍊'],['limón','🍋'],['pera','🍐'],['uva','🍇'],['frutilla','🍓'],['durazno','🍑'],['sandía','🍉'],['melón','🍈'],['kiwi','🥝'],['mandarina','🍊'],['piña','🍍'],['arándanos','🫐'],['ciruela','🟣'],['cerezas','🍒']]},
+ {id:'proteinas',l:'Proteínas',e:'🍗',items:[['huevos','🥚'],['pollo','🍗'],['carne de vacuno','🥩'],['pavo','🦃'],['atún (lata)','🐟'],['jurel (lata)','🐟'],['merluza','🐟'],['salmón','🍣'],['reineta','🐟'],['jamón','🥓'],['vienesas','🌭'],['longaniza','🌭'],['tofu','⬜'],['machas','🦪'],['choritos','🦪']]},
+ {id:'legumbres',l:'Legumbres',e:'🫘',items:[['porotos','🫘'],['lentejas','🫘'],['garbanzos','🫘'],['arvejas','🫛'],['porotos negros','🫘'],['soya','🫘']]},
+ {id:'cereales',l:'Cereales y pan',e:'🍚',items:[['arroz','🍚'],['fideos','🍝'],['marraqueta','🥖'],['pan de molde','🍞'],['avena','🥣'],['quinoa','🌾'],['tortilla','🫓'],['harina','🌾'],['cuscús','🌾'],['galletas de agua','🍘'],['sémola','🌾']]},
+ {id:'lacteos',l:'Lácteos',e:'🥛',items:[['leche','🥛'],['yogurt','🥛'],['queso','🧀'],['quesillo','🧀'],['mantequilla','🧈'],['crema','🥛'],['leche vegetal','🥛']]},
+ {id:'despensa',l:'Despensa',e:'🧂',items:[['aceite','🫒'],['sal','🧂'],['azúcar','🍬'],['ají','🌶️'],['orégano','🌿'],['comino','🌿'],['merkén','🌶️'],['vinagre','🍶'],['mayonesa','🥫'],['salsa de tomate','🥫'],['mostaza','🥫'],['mermelada','🍓'],['miel','🍯'],['nueces','🌰'],['maní','🥜'],['pasas','🍇'],['cacao','🍫'],['manjar','🍮']]},
+ {id:'liquidos',l:'Líquidos',e:'🥤',items:[['agua','💧'],['agua con gas','🫧'],['jugo natural','🍊'],['jugo de caja','🧃'],['té','🍵'],['café','☕'],['bebida','🥤'],['caldo','🍲'],['kombucha','🫖']]}
+];
+const ALL=CAT.flatMap(c=>c.items.map(([n,e])=>({n,e,c:c.id})));
+const emoOf=n=>(ALL.find(a=>norm(a.n)===norm(n))||{e:'🍽️'}).e;
+const catOf=n=>(ALL.find(a=>norm(a.n)===norm(n))||{c:'otros'}).c;
+const STAPLES=['arroz','huevos','cebolla','aceite','sal','marraqueta','tomate'];
+
+/* ---- recetas (G = grupos de alternativas) ---- */
+const G=(...a)=>a;
+const FRD=['manzana','plátano','naranja','pera','uva','frutilla','durazno','sandía','melón','kiwi','mandarina','piña','arándanos','ciruela','cerezas'],VG=['tomate','cebolla','zanahoria','zapallo','zapallo italiano','papa','choclo','pimentón','espinaca','brócoli','coliflor','acelga','apio','pepino','repollo','berenjena','champiñones'];
+const REC=[
+ {n:'Porotos con riendas',e:'🫘',k:'plato',time:40,need:G(['porotos'],['zapallo'],['cebolla']),opt:G(['fideos'],['ajo'],['comino'],['choclo']),steps:'Cocina los porotos con zapallo en trozos y un sofrito de cebolla y ajo. Agrega fideos al final y comino al gusto.',tip:'Legumbres 2 veces por semana: lo recomiendan las Guías Alimentarias.'},
+ {n:'Tortilla de verduras',e:'🍳',k:'plato',time:15,need:G(['huevos'],['cebolla','zapallo italiano','espinaca','zanahoria','pimentón']),opt:G(['tomate'],['queso']),steps:'Saltea las verduras picadas, agrega los huevos batidos y cocina tapado a fuego bajo unos 8 minutos.',tip:'Llena el plato de color: cuantas más verduras, mejor.'},
+ {n:'Ensalada chilena con atún',e:'🥗',k:'plato',time:10,need:G(['tomate'],['cebolla'],['atún (lata)','jurel (lata)']),opt:G(['palta'],['limón'],['cilantro']),steps:'Tomate y cebolla en pluma con limón, sal y cilantro. Agrega el atún escurrido y palta encima.',tip:'Rápida, fresca y sin cocinar nada.'},
+ {n:'Arroz con huevo y verduras',e:'🍚',k:'plato',time:20,need:G(['arroz'],['huevos'],['zanahoria','zapallo','zapallo italiano','arvejas']),opt:G(['cebolla'],['ají']),steps:'Arroz graneado, verduras salteadas y un huevo a la plancha encima.',tip:'Plato completo y económico.'},
+ {n:'Lentejas con arroz',e:'🥘',k:'plato',time:35,need:G(['lentejas'],['arroz'],['cebolla','zanahoria']),opt:G(['ajo'],['comino'],['zapallo']),steps:'Lentejas con sofrito de cebolla y zanahoria, unos 30 minutos. Sirve con arroz.',tip:'Lentejas con arroz = proteína completa.'},
+ {n:'Tostadas con palta y huevo',e:'🥑',k:'plato',time:10,need:G(['marraqueta','pan de molde','tortilla'],['palta'],['huevos']),opt:G(['tomate'],['limón']),steps:'Pan tostado, palta pisada con limón, huevo a la plancha y rodajas de tomate.',tip:'Buen desayuno o once.'},
+ {n:'Pollo al horno con verduras',e:'🍗',k:'plato',time:45,need:G(['pollo'],['zapallo','papa','zanahoria'],['cebolla']),opt:G(['orégano'],['ajo']),steps:'Todo en una fuente con un chorrito de aceite, sal y orégano, 40 minutos a 200 °C.',tip:'Una sola fuente y casi nada que lavar.'},
+ {n:'Charquicán',e:'🍲',k:'plato',time:40,need:G(['papa'],['zapallo'],['carne de vacuno'],['choclo','arvejas','porotos verdes']),opt:G(['cebolla'],['ajo'],['huevos']),steps:'Cuece papa y zapallo, mezcla con la carne salteada y las verduras. Sirve con un huevo frito.',tip:'Un clásico: cámbiale carne por lentejas si quieres algo más liviano.'},
+ {n:'Cazuela de pollo',e:'🥣',k:'plato',time:60,need:G(['pollo'],['papa'],['zapallo'],['choclo','zanahoria','arroz']),opt:G(['cilantro'],['cebolla']),steps:'Cuece el pollo con zapallo, papa, choclo y arroz. Termina con cilantro picado.',tip:'Caldo, verduras y proteína en un solo plato.'},
+ {n:'Pastel de choclo express',e:'🌽',k:'plato',time:60,need:G(['choclo'],['carne de vacuno','pollo'],['cebolla']),opt:G(['huevos'],['pasas'],['albahaca']),steps:'Pino de carne o pollo con cebolla, cubierto con choclo molido y al horno hasta dorar.',tip:'Para el domingo: rinde para varios.'},
+ {n:'Garbanzos con espinaca',e:'🥬',k:'plato',time:20,need:G(['garbanzos'],['espinaca','acelga'],['ajo','cebolla']),opt:G(['comino'],['limón']),steps:'Saltea ajo, agrega los garbanzos cocidos y la espinaca hasta que se ablande.',tip:'Hierro y fibra: ideal si no comes carne.'},
+ {n:'Fideos con salsa y atún',e:'🍝',k:'plato',time:20,need:G(['fideos'],['tomate','salsa de tomate'],['atún (lata)','jurel (lata)']),opt:G(['cebolla'],['ajo'],['orégano']),steps:'Cuece los fideos. Mezcla la salsa de tomate con el atún y sirve encima.',tip:'Agrega una ensalada al lado para equilibrar.'},
+ {n:'Ensalada de legumbres',e:'🥗',k:'plato',time:15,need:G(['garbanzos','lentejas','porotos'],['tomate'],['cebolla']),opt:G(['cilantro'],['limón'],['palta']),steps:'Legumbres cocidas con tomate, cebolla, cilantro y limón. Sirve fría.',tip:'Perfecta para llevar al trabajo.'},
+ {n:'Sopa de verduras',e:'🍲',k:'plato',time:30,need:G(['zapallo','zanahoria','papa'],['cebolla'],['caldo','agua']),opt:G(['apio'],['arroz']),steps:'Cuece las verduras picadas en caldo, tritura si quieres cremosa.',tip:'Rendidora y barata.'},
+ {n:'Pescado al horno con limón',e:'🐟',k:'plato',time:30,need:G(['merluza','reineta','salmón'],['limón'],['papa','zapallo']),opt:G(['ajo'],['cilantro']),steps:'Pescado con limón, ajo y sal, 20 minutos a 200 °C junto a papas.',tip:'Pescado 2 veces por semana, dicen las guías.'},
+ {n:'Sándwich de pollo con palta',e:'🥪',k:'plato',time:10,need:G(['marraqueta','pan de molde'],['pollo','pavo','jamón'],['palta','tomate']),opt:G(['lechuga'],['queso']),steps:'Pan con pollo desmenuzado, palta y tomate. Sin mayonesa de sobra.',tip:'Rápido para la once.'},
+ {n:'Quesadilla de tortilla',e:'🫓',k:'plato',time:10,need:G(['tortilla'],['queso','quesillo']),opt:G(['pollo'],['tomate'],['palta']),steps:'Rellena la tortilla con queso y lo que tengas, dóblala y dórala en sartén.',tip:'Salvavidas de fin de mes.'},
+ {n:'Revuelto de huevos con espinaca',e:'🍳',k:'plato',time:10,need:G(['huevos'],['espinaca','acelga','champiñones']),opt:G(['queso'],['cebolla']),steps:'Saltea las verduras, agrega los huevos y revuelve hasta cuajar.',tip:'Desayuno con proteína para aguantar la mañana.'},
+ {n:'Avena con fruta',e:'🥣',k:'plato',time:10,need:G(['avena'],['leche','leche vegetal','agua'],['plátano','manzana','frutilla','pera','durazno']),opt:G(['nueces'],['miel']),steps:'Cuece la avena con leche o agua, agrega la fruta picada y un puñado de nueces.',tip:'Desayuno económico y llenador.'},
+ {n:'Yogurt con fruta y nueces',e:'🥛',k:'plato',time:5,need:G(['yogurt'],['plátano','manzana','frutilla','durazno','kiwi','arándanos','pera']),opt:G(['nueces'],['miel'],['avena']),steps:'Yogurt natural con fruta picada y un puñado de nueces.',tip:'Mejor sin azúcar agregada.'},
+ {n:'Batido de plátano y avena',e:'🥤',k:'bebida',time:5,need:G(['plátano'],['leche','leche vegetal','yogurt']),opt:G(['avena'],['canela'],['cacao']),steps:'Licúa el plátano con leche y un poco de avena.',tip:'Desayuno líquido, sin azúcar.'},
+ {n:'Batido de frutilla y yogurt',e:'🍓',k:'bebida',time:5,need:G(['frutilla','durazno','arándanos'],['yogurt','leche']),opt:G(['miel']),steps:'Licúa la fruta con yogurt o leche y hielo.',tip:'Refrescante en verano.'},
+ {n:'Jugo natural de naranja',e:'🍊',k:'bebida',time:5,need:G(['naranja','mandarina']),opt:G(['zanahoria'],['limón']),steps:'Exprime la fruta y toma al tiro para no perder las vitaminas.',tip:'Mejor la fruta entera, pero si es jugo, que sea natural.'},
+ {n:'Agua saborizada de limón y pepino',e:'💧',k:'bebida',time:3,need:G(['agua','agua con gas'],['limón','pepino','naranja']),opt:G(['cilantro']),steps:'Agua fría con rodajas de limón y pepino. Deja 10 minutos.',tip:'Para tomar agua sin aburrirte.'},
+ {n:'Té helado con limón',e:'🍵',k:'bebida',time:10,need:G(['té'],['limón']),opt:G(['miel']),steps:'Prepara el té, enfría y sirve con hielo y limón. Sin azúcar o con un poco de miel.',tip:'Buena alternativa a la bebida.'},
+ {n:'Café con leche',e:'☕',k:'bebida',time:5,need:G(['café'],['leche','leche vegetal']),opt:G(['canela'],['cacao'],['miel']),steps:'Café recién hecho con leche tibia. Sin azúcar o con un poquito de miel.',tip:'Si le agregas azúcar, que sea poquita.'},
+ {n:'Té con leche',e:'🍵',k:'bebida',time:5,need:G(['té'],['leche','leche vegetal']),opt:G(['miel'],['canela']),steps:'Té fuerte con un chorrito de leche tibia.',tip:'Una once clásica: acompáñala con una fruta.'},
+ {n:'Jugo natural rendidor',e:'🍹',k:'bebida',time:3,need:G(['jugo natural'],['agua con gas','agua']),opt:G(['limón']),steps:'Mitad jugo natural y mitad agua (con gas si tienes), con hielo.',tip:'Rinde más y lleva menos azúcar que un refresco.'},
+ {n:'Caldo reconfortante con huevo',e:'🍲',k:'plato',time:20,need:G(['caldo'],['zanahoria','zapallo','papa','cebolla','apio'],['huevos']),opt:G(['cilantro'],['arroz'],['fideos']),steps:'Calienta el caldo con las verduras picadas hasta que se ablanden y agrega un huevo batido al final, revolviendo.',tip:'Ideal para un día de frío.'},
+ {n:'Licuado de frutas',e:'🥤',k:'bebida',time:5,need:G(FRD),opt:G(['limón'],['menta']),steps:'Licúa la fruta con agua fría y hielo. Cuela si prefieres. Sin azúcar agregada.',tip:'Mejor la fruta entera, pero si es jugo, que sea natural.'},
+ {n:'Ensalada de frutas',e:'🍓',k:'plato',time:10,need:G(FRD),opt:G(['limón'],['yogurt'],['avena']),steps:'Pica la fruta, agrega unas gotas de limón o naranja y sirve fría.',tip:'Para la colación o el postre, sin azúcar agregada.'},
+ {n:'Fruta al horno con canela',e:'🍎',k:'plato',time:20,need:G(['manzana','pera','plátano','durazno','ciruela']),opt:G(['canela'],['avena'],['nueces']),steps:'Corta la fruta, espolvorea canela y hornea 15 minutos a 180 °C.',tip:'Un postre calentito, sin azúcar agregada.'},
+ {n:'Ensalada fresca',e:'🥗',k:'plato',time:10,need:G(['lechuga','repollo','espinaca','acelga'],['tomate','zanahoria','pepino','palta','betarraga','pimentón']),opt:G(['limón'],['cilantro','perejil'],['huevos']),steps:'Mezcla las hojas con las verduras picadas, limón, un chorrito de aceite y sal.',tip:'Agrega una legumbre o un huevo y es plato completo.'},
+ {n:'Ensalada de repollo y zanahoria',e:'🥬',k:'plato',time:10,need:G(['repollo']),opt:G(['zanahoria'],['limón'],['perejil','cilantro']),steps:'Repollo en tiras finas con zanahoria rallada, limón, sal y perejil.',tip:'Crujiente, barata y dura varios días en el refri.'},
+ {n:'Ensalada de betarraga',e:'🟣',k:'plato',time:15,need:G(['betarraga']),opt:G(['cebolla'],['limón'],['cilantro','perejil']),steps:'Betarraga cocida en cubos, con cebolla en pluma, limón, sal y perejil o cilantro.',tip:'Se cuece una vez y rinde para varias ensaladas.'},
+ {n:'Verduras al horno',e:'🍆',k:'plato',time:30,need:G(['brócoli','coliflor','berenjena','zapallo','zanahoria','pimentón','zapallo italiano','papa','choclo']),opt:G(['ajo'],['orégano'],['aceite']),steps:'Corta las verduras, ponles un chorrito de aceite, sal y orégano, y hornea 25 minutos a 200 °C.',tip:'Con un huevo o una legumbre al lado queda un plato completo.'},
+ {n:'Vienesas o longaniza con ensalada',e:'🌭',k:'plato',time:20,need:G(['longaniza','vienesas'],['tomate','cebolla','lechuga','palta','repollo']),opt:G(['papa'],['limón']),steps:'Cocina los embutidos a la plancha o al horno y acompaña con una ensalada grande.',tip:'Los embutidos son salados y grasos: mejor de vez en cuando y con harta verdura.'},
+ {n:'Tofu salteado con verduras',e:'⬜',k:'plato',time:20,need:G(['tofu'],VG),opt:G(['ajo'],['arroz'],['limón']),steps:'Dora el tofu en cubos y agrega las verduras picadas hasta que estén tiernas.',tip:'Proteína sin carne que toma el sabor de lo que le pongas.'},
+ {n:'Machas o choritos al limón',e:'🦪',k:'plato',time:15,need:G(['machas','choritos']),opt:G(['limón'],['ajo'],['cilantro'],['queso']),steps:'Cuécelos al vapor hasta que se abran y sírvelos con limón, ajo y cilantro.',tip:'Cómpralos en lugares autorizados y cocínalos bien.'},
+ {n:'Porotos negros con arroz',e:'🫘',k:'plato',time:30,need:G(['porotos negros','porotos'],['arroz']),opt:G(['cebolla'],['comino'],['ají']),steps:'Porotos cocidos con sofrito de cebolla y comino, servidos sobre arroz.',tip:'Legumbres con cereal: proteína completa y barata.'},
+ {n:'Guiso de soya con verduras',e:'🫘',k:'plato',time:25,need:G(['soya'],VG),opt:G(['ajo'],['comino'],['tomate']),steps:'Hidrata la soya, saltéala con cebolla y las verduras picadas y deja cocer unos minutos.',tip:'Proteína vegetal que rinde harto.'},
+ {n:'Quinoa o cuscús con verduras',e:'🌾',k:'plato',time:20,need:G(['quinoa','cuscús','sémola'],VG),opt:G(['limón'],['palta'],['huevos']),steps:'Cuece el cereal y mézclalo con las verduras salteadas. Termina con limón.',tip:'Se puede comer tibio o frío.'},
+ {n:'Tortillas de harina a la plancha',e:'🫓',k:'plato',time:20,need:G(['harina'],['agua','leche']),opt:G(['mantequilla'],['sal']),steps:'Mezcla harina, agua y una pizca de sal, estira y cocina en sartén seca por ambos lados.',tip:'Para acompañar pebre, una sopa o un guiso.'},
+ {n:'Galletas de agua con topping',e:'🍘',k:'plato',time:5,need:G(['galletas de agua'],['palta','tomate','huevos','atún (lata)','queso','quesillo']),opt:G(['limón'],['cebolla']),steps:'Pon encima palta pisada, tomate en rodajas o lo que tengas a mano.',tip:'Colación rápida; mejor con algo fresco encima.'},
+ {n:'Puré de papas',e:'🥔',k:'plato',time:25,need:G(['papa']),opt:G(['leche'],['mantequilla'],['crema']),steps:'Cuece las papas, aplástalas con un chorrito de leche y un poco de mantequilla.',tip:'Con una ensalada y un huevo es un plato completo.'},
+ {n:'Cazuela de vacuno',e:'🥣',k:'plato',time:60,need:G(['carne de vacuno'],['papa'],['zapallo','choclo','zanahoria']),opt:G(['arroz'],['cebolla'],['cilantro','perejil']),steps:'Hierve la carne con cebolla hasta que ablande, agrega papa, zapallo y choclo en trozos y cocina 20 minutos más. Termina con cilantro.',tip:'Un plato de olla que rinde para dos comidas.'},
+ {n:'Porotos granados',e:'🌽',k:'plato',time:50,need:G(['porotos'],['choclo'],['zapallo']),opt:G(['cebolla'],['ajo'],['albahaca']),steps:'Cuece los porotos con zapallo en trozos, suma el choclo desgranado y un sofrito de cebolla y ajo. Deja hervir a fuego bajo hasta que espese.',tip:'Plato de verano: legumbre más verduras de temporada.'},
+ {n:'Pastel de papas',e:'🥔',k:'plato',time:50,need:G(['papa'],['carne de vacuno','pollo','pavo']),opt:G(['cebolla'],['huevos'],['leche']),steps:'Prepara un puré de papas y una pino de carne con cebolla. Arma capas en una fuente y gratina al horno 15 minutos.',tip:'Acompáñalo con una ensalada para sumar verduras.'},
+ {n:'Albóndigas con arroz',e:'🍝',k:'plato',time:40,need:G(['carne de vacuno','pollo','pavo'],['arroz'],['tomate','cebolla','zanahoria']),opt:G(['huevos'],['ajo'],['perejil']),steps:'Mezcla la carne molida con cebolla picada y un huevo, forma bolitas y cuécelas en una salsa de tomate. Sirve con arroz.',tip:'Agrega zanahoria rallada a la mezcla y rinden más.'},
+ {n:'Arroz con pollo',e:'🍚',k:'plato',time:35,need:G(['pollo'],['arroz'],['zanahoria','arvejas','choclo','pimentón']),opt:G(['cebolla'],['ajo']),steps:'Dora el pollo en trozos, suma el arroz y las verduras picadas, cubre con agua o caldo y cocina tapado hasta que el arroz esté listo.',tip:'Todo en una olla: cero lavado de loza.'},
+ {n:'Tallarines con pollo y verduras',e:'🍝',k:'plato',time:30,need:G(['fideos'],['pollo'],['zapallo italiano','zanahoria','brócoli','pimentón','espinaca']),opt:G(['ajo'],['queso']),steps:'Cuece los fideos. Saltea el pollo en tiras con las verduras, mezcla todo y sirve caliente.',tip:'La mitad del plato en verduras equilibra la porción de fideos.'},
+ {n:'Merluza a la plancha con ensalada',e:'🐟',k:'plato',time:20,need:G(['merluza','reineta','salmón'],['lechuga','tomate','repollo','pepino','palta']),opt:G(['limón'],['cebolla'],['cilantro']),steps:'Sazona el pescado con limón y sal, cocínalo 3 minutos por lado en una plancha caliente y sírvelo con ensalada fresca.',tip:'Pescado al menos 2 veces por semana, como recomiendan las guías.'},
+ {n:'Salmón al horno con verduras',e:'🐟',k:'plato',time:30,need:G(['salmón','reineta','merluza'],['brócoli','zapallo italiano','zanahoria','coliflor','papa']),opt:G(['limón'],['ajo'],['aceite']),steps:'Pon el pescado y las verduras en una fuente con un chorrito de aceite, limón y sal y hornea 20 minutos a 200 °C.',tip:'Todo al horno: ideal para días con poco tiempo.'},
+ {n:'Jurel con ensalada chilena',e:'🐟',k:'plato',time:10,need:G(['jurel (lata)','atún (lata)'],['tomate'],['cebolla']),opt:G(['cilantro'],['limón'],['papa']),steps:'Pica tomate y cebolla en pluma, aliña con limón y sal, y sirve con el jurel o atún en trozos. Va bien con papas cocidas.',tip:'Pescado de lata: práctico y barato.'},
+ {n:'Estofado de lentejas con verduras',e:'🥘',k:'plato',time:40,need:G(['lentejas'],['zanahoria','zapallo','papa','apio']),opt:G(['cebolla'],['ajo'],['orégano']),steps:'Cuece las lentejas con las verduras picadas y un sofrito de cebolla y ajo hasta que estén tiernas y el caldo espese.',tip:'Lentejas con una fuente de vitamina C, como limón, ayudan a aprovechar mejor el hierro.'},
+ {n:'Hamburguesas de lentejas',e:'🍔',k:'plato',time:30,need:G(['lentejas','garbanzos','porotos'],['avena','harina','pan de molde','marraqueta']),opt:G(['cebolla'],['huevos'],['ajo']),steps:'Aplasta las legumbres cocidas, mezcla con avena, cebolla picada y un huevo, forma tortitas y cocina en sartén por ambos lados.',tip:'Sirven en pan con ensalada o con arroz.'},
+ {n:'Pimentones rellenos',e:'🫑',k:'plato',time:40,need:G(['pimentón'],['arroz'],['carne de vacuno','pollo','lentejas','garbanzos','huevos']),opt:G(['cebolla'],['tomate'],['queso']),steps:'Rellena los pimentones con arroz cocido mezclado con la proteína y un sofrito de cebolla, y hornea 25 minutos a 180 °C.',tip:'Con legumbre en vez de carne queda igual de rico.'},
+ {n:'Crema de zapallo',e:'🎃',k:'plato',time:30,need:G(['zapallo'],['cebolla']),opt:G(['papa'],['leche','leche vegetal'],['queso']),steps:'Cuece el zapallo con cebolla y una papa, muele todo con parte del caldo y ajusta la textura. Sirve caliente.',tip:'Con un huevo duro o legumbres al lado queda más completo.'},
+ {n:'Wok de verduras con huevo',e:'🥘',k:'plato',time:20,need:G(['huevos'],['zapallo italiano','zanahoria','brócoli','repollo','pimentón','champiñones']),opt:G(['ajo'],['arroz'],['cebolla']),steps:'Saltea las verduras en tiras a fuego fuerte, agrega los huevos y revuelve hasta que cuajen. Sirve solo o sobre arroz.',tip:'Rápido y con muchas verduras.'},
+ {n:'Pizza casera en tortilla',e:'🍕',k:'plato',time:15,need:G(['tortilla'],['tomate'],['queso','quesillo']),opt:G(['champiñones'],['pimentón'],['orégano']),steps:'Unta salsa de tomate sobre la tortilla, agrega queso y verduras y hornea o dora en sartén tapada hasta que el queso se derrita.',tip:'Carga de verduras y queda más liviana.'},
+ {n:'Sopa de pollo con fideos',e:'🍜',k:'plato',time:40,need:G(['pollo'],['fideos'],['zanahoria','papa','apio','zapallo']),opt:G(['cebolla'],['cilantro','perejil']),steps:'Hierve el pollo con verduras, saca y desmenuza la carne, agrega los fideos al caldo y devuelve el pollo. Termina con cilantro.',tip:'Ideal para los días de frío.'},
+ {n:'Tortilla de acelga',e:'🥬',k:'plato',time:20,need:G(['huevos'],['acelga','espinaca']),opt:G(['cebolla'],['queso'],['papa']),steps:'Cuece y escurre bien la acelga, mézclala con huevos batidos y cebolla y cocina en sartén por ambos lados.',tip:'Acompaña con una ensalada de tomate.'},
+ {n:'Marraqueta con quesillo y tomate',e:'🥖',k:'plato',time:5,need:G(['marraqueta','pan de molde'],['quesillo','queso'],['tomate','palta']),opt:G(['orégano'],['limón']),steps:'Abre el pan, agrega el quesillo, el tomate en rodajas y una pizca de orégano.',tip:'Un desayuno clásico y liviano.'},
+ {n:'Pan con palta y tomate',e:'🥑',k:'plato',time:5,need:G(['marraqueta','pan de molde'],['palta'],['tomate','huevos']),opt:G(['limón'],['orégano']),steps:'Pisa la palta con limón y sal sobre el pan, agrega tomate o un huevo cocido.',tip:'La palta aporta grasas buenas; una porción alcanza.'},
+ {n:'Yogurt con avena y fruta',e:'🥣',k:'plato',time:5,need:G(['yogurt'],['avena'],['manzana','plátano','frutilla','durazno','pera','arándanos','uva']),opt:G(['nueces'],['canela']),steps:'Mezcla el yogurt natural con avena y fruta picada. Si quieres, deja reposar unos minutos para que ablande.',tip:'Elige yogurt sin azúcar agregada.'},
+ {n:'Huevos cocidos con pan y fruta',e:'🥚',k:'plato',time:12,need:G(['huevos'],['marraqueta','pan de molde'],['manzana','plátano','naranja','mandarina','kiwi','pera']),opt:G(['palta'],['tomate']),steps:'Cuece los huevos 10 minutos, sírvelos con pan y una fruta de acompañamiento.',tip:'Los huevos se pueden dejar cocidos del día anterior.'},
+ {n:'Panqueques de avena y plátano',e:'🥞',k:'plato',time:15,need:G(['avena'],['plátano'],['huevos']),opt:G(['canela'],['leche','leche vegetal'],['frutilla']),steps:'Pisa el plátano, mézclalo con avena y huevo y cocina pequeñas porciones en una sartén antiadherente.',tip:'Dulces sin necesidad de azúcar.'},
+ {n:'Huevos con palta y fruta',e:'🥑',k:'plato',time:12,need:G(['huevos'],['palta'],['manzana','plátano','naranja','mandarina','kiwi','pera','frutilla']),opt:G(['limón'],['tomate']),steps:'Cuece los huevos 10 minutos, sírvelos con palta pisada con limón y una fruta al lado.',tip:'Desayuno sin pan ni lácteos, apto para más dietas.'},
+ {n:'Palitos de zanahoria con hummus',e:'🥕',k:'plato',time:10,need:G(['garbanzos'],['zanahoria','pepino','apio']),opt:G(['limón'],['ajo'],['aceite']),steps:'Muele los garbanzos cocidos con limón, ajo y un chorrito de aceite. Sirve con palitos de verdura para mojar.',tip:'Colación con legumbre y verdura a la vez.'},
+ {n:'Manzana con maní',e:'🍏',k:'plato',time:3,need:G(['manzana','pera','plátano'],['maní','nueces']),opt:G(['canela']),steps:'Corta la fruta en rodajas y acompáñala con un puñado pequeño de maní o nueces.',tip:'Los frutos secos son ricos pero calóricos: un puñado alcanza.'},
+ {n:'Quesillo con tomate y orégano',e:'🧀',k:'plato',time:3,need:G(['quesillo','queso'],['tomate']),opt:G(['orégano'],['limón'],['palta']),steps:'Corta tomate en rodajas, agrega trozos de quesillo y espolvorea orégano.',tip:'Colación simple con calcio y proteína.'},
+ {n:'Mix de nueces y pasas',e:'🥜',k:'plato',time:2,need:G(['nueces','maní'],['pasas','manzana','plátano','uva']),opt:G(['avena']),steps:'Mezcla un puñado pequeño de frutos secos con pasas o acompáñalos con una fruta.',tip:'Mejor un puñado que el paquete entero.'}
+];
+const DR={'Vegetariano':/\bpollo|carne|pavo|atún|jurel|merluza|reineta|salmón|jamón|vienesa|longaniza|machas|choritos/i,
+ 'Sin gluten':/\bpan\b|pan de|marraqueta|fideos|tortilla|avena|harina|tallarines|galleta/i,
+ 'Sin lactosa':/leche(?! vegetal)|queso|quesillo|yogurt|crema|mantequilla/i,
+ 'Alergia a frutos secos':/nuez|nueces|almendra|maní|pistacho|avellana|castaña/i};
+const activeDiets=()=>S.diet.filter(d=>DR[d]);
+const badFor=t=>activeDiets().some(d=>DR[d].test(t));
+const allowed=g=>g.filter(a=>!badFor(a));
+function dietInfo(r){if(r.need.some(g=>!allowed(g).length))return null;
+ if(S.diet.includes('Alergia a frutos secos')&&DR['Alergia a frutos secos'].test(r.steps+' '+(r.opt||[]).flat().join(' ')))return null;
+ const omit=(r.opt||[]).flat().filter(badFor),notes=[],blob=r.n+' '+r.need.flat().join(' ')+' '+(r.opt||[]).flat().join(' ')+' '+r.steps;
+ if(S.diet.includes('Vegetariano')&&r.need.flat().includes('caldo'))notes.push('Usa caldo de verduras.');
+ if(S.diet.includes('Diabetes')&&/arroz|fideos|pan|marraqueta|papa|avena|jugo|miel|plátano|tortilla/i.test(blob))notes.push('Con diabetes: cuida la porción de arroz, fideos, pan o papa, y evita el azúcar agregado.');
+ if(S.diet.includes('Hipertensión'))notes.push('Con hipertensión: cocina con poca sal; usa limón, ajo, orégano o cilantro.');
+ if(S.diet.includes('Alergia a frutos secos'))notes.push('Revisa las etiquetas por si hay trazas de frutos secos.');
+ if(S.diet.includes('Sin gluten'))notes.push('Revisa las etiquetas: busca productos certificados sin gluten.');
+ return {omit,notes}}
+function recipesFor(){const have=new Set(S.ing.map(norm));
+ const m=(g)=>allowed(g).some(a=>have.has(norm(a)));
+ const all=REC.map(r=>{const di=dietInfo(r);if(!di)return null;const hits=r.need.filter(m).length,miss=r.need.filter(g=>!m(g)).map(g=>allowed(g)[0]),opts=(r.opt||[]).filter(m).length;return {r,hits,total:r.need.length,miss,sc:hits/r.need.length+opts*.05,di}}).filter(Boolean);
+ const strict=o=>o.hits>=Math.min(2,o.total)&&o.hits/o.total>=.5,ord=(a,b)=>b.sc-a.sc,st=all.filter(strict).sort(ord),rx=all.filter(o=>!strict(o)&&o.hits>=1).sort(ord);
+ const pick=(k,n)=>{const a=st.filter(o=>o.r.k===k).slice(0,n),b=rx.filter(o=>o.r.k===k);return {list:a.concat(b.slice(0,n-a.length)),loose:!a.length&&b.length>0}};
+ const P=pick('plato',3),D=pick('bebida',1);
+ return {plates:P.list,drinks:D.list,loose:P.loose}}
+
+/* ---------- utilidades de UI ---------- */
+const stage=(cls='')=>`<div class="stage ${cls}" id="hero"></div>`;
+const go=s=>{S.screen=s;render()};
+const ICON={home:'<path d="M3 11l9-8 9 8v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>',train:'<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',cook:'<path d="M4 3v7a3 3 0 0 0 3 3v8M7 3v7M10 3v7a3 3 0 0 1-3 3M17 3c-2 2-3 5-3 8h3v10"/>',prog:'<path d="M6 20V11M12 20V4M18 20v-6"/>',alerts:'<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>'};
+const DROP='<svg viewBox="0 0 24 24"><path d="M12 2.7s6 6.4 6 10.6a6 6 0 0 1-12 0c0-4.2 6-10.6 6-10.6z"/></svg>';
+function tabs(){const t=[['home','Inicio'],['train','Entrenar'],['cook','Cocinar'],['prog','Progreso'],['alerts','Avisos']];
+ return `<nav class="tabs">${t.map(x=>`<button class="tab ${S.screen===x[0]?'on':''}" data-go="${x[0]}"><svg viewBox="0 0 24 24">${ICON[x[0]]}</svg>${x[1]}</button>`).join('')}</nav>`}
+let faceImg=null;
+function faceURL(){if(faceImg||!ok)return faceImg;
+ try{const c=renderer.domElement,P=pig,px=P.root.position.x,ry=P.root.rotation.y;P.root.position.x=0;P.root.rotation.y=-.1;P.root.updateMatrixWorld(true);
+  renderer.setPixelRatio(1);renderer.setSize(160,160,false);
+  const hp=new THREE.Vector3();P.head.getWorldPosition(hp);const cam=new THREE.PerspectiveCamera(22,1,.1,50);cam.position.set(hp.x,hp.y+.3,hp.z+7.8);cam.lookAt(hp.x,hp.y+.3,hp.z);
+  renderer.render(scene,cam);faceImg=c.toDataURL('image/png');
+  P.root.position.x=px;P.root.rotation.y=ry;fitSize(true)}catch(e){faceImg=null}
+ return faceImg}
+function showToast(n){const f=faceURL(),d=document.createElement('div');d.className='toast';
+ d.innerHTML=`<div class="avatar">${f?`<img src="${f}" alt="Chanchi">`:'🐷'}</div><div><b>Chanchi</b> <span class="note">· ahora</span><br>${n.i} ${esc(n.t)}</div>`;$('#phone').appendChild(d);setTimeout(()=>d.remove(),4500)}
+// el aviso que se tocó, entero y sin irse solo
+function verAviso(txt){if(!txt)return;document.querySelectorAll('.toast.aviso').forEach(x=>x.remove());
+ const d=document.createElement('div');d.className='toast aviso';
+ d.innerHTML=`<div class="avatar">🐷</div><div><b>Chanchi</b><br>${esc(txt)}<br><button class="btn sm" style="margin-top:8px">Listo</button></div>`;
+ d.querySelector('button').onclick=()=>d.remove();$('#phone').appendChild(d)}
+const weekStrip=(clickable)=>{const ti=todayIdx();return `<div class="week">${S.week.map((w,i)=>`<div class="day ${w.rid?'plan':''} ${w.done?'done':''} ${w.rid&&!w.done&&i<ti?'miss':''} ${i===ti?'today':''}"><i>${w.done?'✓':w.rid?(i<ti?'–':'●'):''}</i>${DAYS[i]}</div>`).join('')}</div>`};
+const ring=(p,size=64)=>{const r=size/2-6,c=2*Math.PI*r;return `<svg width="${size}" height="${size}" style="transform:rotate(-90deg)"><circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="rgba(36,50,42,.12)" stroke-width="7" fill="none"/><circle cx="${size/2}" cy="${size/2}" r="${r}" stroke="#3f7d6f" stroke-width="7" fill="none" stroke-linecap="round" stroke-dasharray="${c}" stroke-dashoffset="${c*(1-Math.min(1,p))}"/></svg>`};
+
+
+/* ---- progreso y logros ---- */
+const KEY='chanchi.v1',SAVE=['done','name','goals','mins','equip','diet','age','health','freq','wg','water','waterDay','streak','best','grace','log','cooked','week','wkey','ing','notif','fired','sug','tipIdx','menu','kg'];
+function save(){try{const o={};SAVE.forEach(k=>o[k]=S[k]);o.seen=S.seen?[...S.seen]:null;localStorage.setItem(KEY,JSON.stringify(o))}catch(e){}}
+function load(){try{const d=JSON.parse(localStorage.getItem(KEY)||'null');if(!d)return;SAVE.forEach(k=>{if(d[k]!==undefined&&d[k]!==null)S[k]=d[k]});S.notif=Object.assign({night:true,tips:true,facts:true,swag:true,cal:false},d.notif);['goals','equip','diet','health','ing','log'].forEach(k=>{if(!Array.isArray(S[k]))S[k]=[]});S.seen=Array.isArray(d.seen)?new Set(d.seen):null;if(S.done)S.screen='home'}catch(e){}}
+function recompute(){const set=new Set((S.log||[]).map(l=>l.date));let d=new Date(),n=0,used=0,pend=0;if(!set.has(fmt(d)))d.setDate(d.getDate()-1);
+ for(let i=0;i<400;i++){if(set.has(fmt(d))){n++;used+=pend;pend=0}else{if(pend>=1||used>=1)break;pend=1}d.setDate(d.getDate()-1)}
+ S.streak=n;S.best=Math.max(S.best||0,n);S.grace=used?0:1}
+function rollDay(){const t=fmt(new Date());if(S.waterDay!==t){S.water=0;S.waterDay=t;S.fired={};recompute()}}
+function ensureLog(){S.log=S.log||[];return}
+const totalMin=()=>{ensureLog();return S.log.reduce((a,l)=>a+l.min,0)};
+const ACH=[
+ {id:'first',e:'🥇',n:'Primera rutina',d:'Termina tu primera rutina',v:()=>(ensureLog(),S.log.length),m:()=>1},
+ {id:'three',e:'🔥',n:'Calentando motores',d:'Completa 3 rutinas',v:()=>(ensureLog(),S.log.length),m:()=>3},
+ {id:'streak',e:'📆',n:'Constante',d:'Racha de 3 días',v:()=>S.best,m:()=>3},
+ {id:'week',e:'🏅',n:'Semana redonda',d:'Cumple todas las sesiones de la semana',v:()=>weekStats().sd,m:()=>weekStats().sess},
+ {id:'var',e:'🎲',n:'Probador',d:'Haz 5 rutinas distintas',v:()=>(ensureLog(),new Set(S.log.map(l=>l.rid)).size),m:()=>5},
+ {id:'min',e:'⏱️',n:'100 minutos',d:'Suma 100 minutos de movimiento',v:()=>Math.min(100,totalMin()),m:()=>100},
+ {id:'water',e:'💧',n:'Hidratado',d:'Cumple tu meta de agua en un día',v:()=>S.water,m:()=>goal()},
+ {id:'chef',e:'👨‍🍳',n:'Chef Chanchi',d:'Pide una receta en Cocinar',v:()=>S.cooked?1:0,m:()=>1}
+];
+const goal=()=>+S.wg||8;
+const dropsHtml=()=>Array.from({length:goal()},(_,i)=>DROP.replace('<svg','<svg class="'+(i<S.water?'on':'')+'"')).join('');
+const achDone=a=>a.v()>=a.m();
+function checkAch(){if(!S.seen){S.seen=new Set(ACH.filter(achDone).map(a=>a.id));return}
+ const nu=ACH.filter(a=>achDone(a)&&!S.seen.has(a.id));if(!nu.length)return;nu.forEach(a=>S.seen.add(a.id));
+ showToast({i:'🏆',t:'¡Logro desbloqueado: '+nu[0].n+'!'});setMood('cheer',2600)}
+
+function healthCard(){const L=[];
+ if(S.health.some(h=>h!=='Ninguna')||S.age==='65 o más')L.push('Conversa con tu médico sobre qué ejercicio te conviene antes de partir.'+(impactSens()?' Dejé fuera las rutinas con saltos.':''));
+ if(S.age==='Menos de 18')L.push('Chanchi está pensado para adultos. Si eres menor de 18, úsalo con un adulto y consulta a tu médico.');
+ L.push('Chanchi da ideas generales de ejercicio y comida. No reemplaza a un médico ni a un nutricionista. Si algo te duele, para.');
+ return `<div class="card"><div class="eyebrow">Aviso de salud</div>${L.map(x=>`<p class="note" style="margin-top:6px">${esc(x)}</p>`).join('')}</div>`}
+function pendingYesterday(){const i=todayIdx()-1;if(i<0||!S.week)return null;const w=S.week[i],t=S.week[todayIdx()];return w&&w.rid&&!w.done&&t&&t.rid!==w.rid&&!t.done?w.rid:null}
+function doneExtra(){const L=[],st=weekStats();if((S.log||[]).length===1)L.push(FIRSTRUT);if(st.sess&&st.sd>=st.sess)L.push(rnd(WEEKDONE));return L.map(x=>`<div class="bubble" style="text-align:left">${esc(x)}</div>`).join('')}
+let sayDeck=[],lastSay='';
+function nextSay(){if(!sayDeck.length){const h=new Date().getHours(),g=GREET[h<6?'mad':h<12?'m':h<16?'d':h<20?'t':'n'],rn=(todayPlan()||{}).rid;
+  const pn=(a,n)=>a.slice().sort(()=>Math.random()-.5).slice(0,n),pool=[...g,...CURI,...pn(TIPS,4),...pn(FACTS,4),...pn(NT.food,2),...NT.move.filter(x=>rn||!x.includes('{r}')).map(x=>x.replace('{r}',rn?routine(rn).n:'')),...NT.mood.filter(x=>S.streak>0||!x.includes('{N}')).map(x=>x.replace('{N}',S.streak))];
+  for(let i=pool.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[pool[i],pool[j]]=[pool[j],pool[i]]}
+  sayDeck=pool}
+ let x=sayDeck.pop();if(x===lastSay&&sayDeck.length)x=sayDeck.pop();lastSay=x;return x}
+function moodLine(){const h=new Date().getHours(),t=fmt(new Date()),L=S.log||[],ld=L.length?L[L.length-1].date:null,days=ld?Math.round((new Date(t)-new Date(ld))/864e5):0,y=new Date();y.setDate(y.getDate()-1);
+ const doneToday=L.some(l=>l.date===t);
+ if(ld&&days>=3)return rnd(BACK);
+ if(S.streak>0&&S.grace===0&&!doneToday&&!L.some(l=>l.date===fmt(y)))return rnd(GRACE);
+ if(doneToday&&STREAKL[S.streak])return STREAKL[S.streak];
+ if(h>=12&&h<20&&S.water===0)return WATER0;
+ if(S.water>=goal())return WATERFULL;
+ return rnd(GREET[h<6?'mad':h<12?'m':h<16?'d':h<20?'t':'n'])}
+function doneCard(){const L=S.log||[],c=L[L.length-1],pv=L[L.length-2];if(!c)return'';
+ const m=!pv?`¡Tu primera sesión: ${c.min} min!`:c.min>pv.min?`¡Superaste tu sesión anterior! ${c.min} min contra ${pv.min}.`:`Mantuviste tu ritmo: ${c.min} min.`;
+ return `<div class="card" style="text-align:left"><div class="eyebrow">Tu esfuerzo</div><div style="margin-top:4px;font-weight:650">💪 ${m}</div></div>`}
+
+/* ---------- pantallas ---------- */
+const V={};
+V.tour=()=>{const s=TOUR[S.tour];return `<div class="screen" style="justify-content:space-between">
+ ${stage()}<div class="bubble" key="${S.tour}">${s.t}</div>
+ <div class="dots">${TOUR.map((_,i)=>`<i class="${i===S.tour?'on':''}"></i>`).join('')}</div>
+ <div class="row"><button class="btn sec sm" id="skip">Saltar</button><div class="grow"></div><button class="btn" id="next">${S.tour===TOUR.length-1?'Vamos':'Siguiente'}</button></div></div>`};
+V.ob=()=>{const o=OB[S.ob];let body='';
+ if(o.type==='text')body=`<input class="txt" id="txt" placeholder="${o.ph}" value="${esc(S.name)}" autofocus>`;
+ else body=`<div class="chips">${o.opts.map(v=>{const on=o.multi?S[o.key].includes(v):S[o.key]===v;return `<button class="chip ${on?'on':''}" data-v="${esc(v)}">${esc(o.lab?o.lab[v]:v)}</button>`}).join('')}</div>${o.multi?'<p class="note" style="margin-top:10px">Puedes marcar más de una.</p>':''}${o.note?`<p class="note" style="margin-top:10px">${esc(o.note)}</p>`:''}`;
+ return `<div class="screen"><div class="bar"><i style="width:${(S.ob+1)/OB.length*100}%"></i></div>
+ ${stage('sm')}<div class="bubble">${o.q}</div><div class="card">${body}</div><div class="grow"></div>
+ <div class="row">${S.ob>0?'<button class="btn sec sm" id="back">Atrás</button>':''}<div class="grow"></div><button class="btn" id="onext">${S.ob===OB.length-1?'Crear mi plan':'Siguiente'}</button></div></div>`};
+V.plan=()=>{syncWeek();const st=weekStats(),n=st.sess,ti=todayIdx();
+ return `<div class="screen"><div class="row"><div class="grow"><div class="eyebrow">Tu plan está listo</div><h1>${S.name?esc(S.name)+', e':'E'}sta es tu semana</h1></div></div>
+ ${stage('sm')}
+ <div class="card"><div class="eyebrow">Tus metas</div><div class="chips" style="margin-top:8px">${(S.goals.length?S.goals:['Moverme más']).map(g=>`<span class="mini big">${esc(g)}</span>`).join('')}</div></div>
+ <div class="card"><div class="row"><div class="grow"><div class="eyebrow">Semana</div><b>${n} sesiones · ${st.plan} min</b></div>${ring(0,54)}</div><div style="margin-top:12px">${weekStrip()}</div>
+  <div style="margin-top:12px;display:flex;flex-direction:column;gap:8px">${S.week.map((w,i)=>`<div class="row" style="font-size:14px"><b style="width:34px;flex:none;color:var(--soft)">${DAYN[i]}</b><span class="grow" style="min-width:0;font-size:13px">${w.rid?esc(routine(w.rid).n):'<span class="note">Descanso</span>'}</span>${w.rid?`<span class="note" style="white-space:nowrap">${routine(w.rid).min} min</span>`:''}${i>=todayIdx()?`<button class="chip" data-chg="${i}" style="padding:4px 10px;font-size:12px;white-space:nowrap;flex:none">${w.rid?'Cambiar':'+ Agregar'}</button>`:''}</div>`).join('')}</div>
+  <p class="note" style="margin-top:10px">Toca “Cambiar” para elegir otra rutina o dejar el día libre. Los demás días son de descanso o caminata libre. La OMS sugiere 150 a 300 min/semana de actividad moderada: partimos de a poco.</p></div>
+ <div class="tiles"><div class="tile"><b>${goal()} vasos</b><span>de agua al día</span></div><div class="tile"><b>${S.freq} avisos</b><span>al día</span></div><div class="tile"><b>${minsNum()} min</b><span>por sesión</span></div><div class="tile"><b>${S.diet.filter(d=>d!=='Ninguna').length||'Sin'}</b><span>${S.diet.filter(d=>d!=='Ninguna').length?'restricciones al comer':'restricciones'}</span></div></div>
+ ${healthCard()}
+ <button class="btn sec" id="replan">Rehacer el plan</button>
+ <button class="btn" data-go="home">Empezar mi semana</button></div>`};
+V.home=()=>{const tp=todayPlan(),r=tp.rid?routine(tp.rid):null,st=weekStats();
+ return `<div class="screen">
+ <div class="row"><div class="grow"><div class="eyebrow">Hoy</div><h1>Hola${S.name?', '+esc(S.name):''}</h1></div><div class="card stat" data-go="prog" style="padding:8px 14px">🔥 ${S.streak}</div></div>
+ ${stage('xs')}
+ <div class="bubble" id="say">${esc(moodLine())}</div>
+ <div class="card"><div class="eyebrow">Rutina de hoy</div>${r?`<div class="row" style="margin-top:6px"><div class="grow"><b style="font-size:17px">${esc(r.n)}</b><br><span class="note">${r.min} min · ${LVL[r.lvl]}</span></div><button class="btn sm" data-go="train">${tp.done?'Repetir':'Empezar'}</button></div><button class="chip" id="noganas" style="margin-top:10px;padding:5px 12px;font-size:12px">Hoy no tengo ganas</button>`:`<div class="row" style="margin-top:6px"><div class="grow"><b style="font-size:17px">Día de descanso</b><br><span class="note">Una caminata libre también cuenta.</span></div><button class="btn sec sm" data-go="train">Ver rutinas</button></div>`}</div>
+ ${pendingYesterday()?`<div class="card"><div class="eyebrow">Quedó pendiente</div><div class="row" style="margin-top:6px"><span class="grow">Ayer te tocaba <b>${esc(routine(pendingYesterday()).n)}</b>. ¿La hacemos hoy?</span><button class="btn sm" id="mvpend">Hoy</button></div></div>`:''}
+ <div class="card"><div class="row"><div class="grow"><div class="eyebrow">Mi semana</div><b>${st.sd} de ${st.sess} sesiones</b> <span class="note">· ${st.done}/${st.plan} min</span></div>${ring(st.plan?st.done/st.plan:0,50)}</div><div style="margin-top:10px">${weekStrip()}</div><button class="chip" data-go="plan" style="margin-top:10px;padding:5px 12px;font-size:12px">Ver o editar mi plan</button></div>
+ <div class="card"><div class="row"><b class="grow">Agua</b><div class="stepper"><button id="minus" aria-label="Quitar un vaso">−</button><span id="wl" style="min-width:48px;text-align:center" class="note">${S.water}/${goal()}</span><button id="plus" aria-label="Agregar un vaso">+</button></div></div><div class="drops">${dropsHtml()}</div>
+  <div class="row" style="margin-top:10px"><span class="note grow">Mi meta: <b id="gl">${goal()}</b> vasos · las guías chilenas sugieren de 6 a 8</span><div class="stepper s"><button id="gminus" aria-label="Bajar la meta">−</button><button id="gplus" aria-label="Subir la meta">+</button></div></div></div>
+ <div class="row"><button class="btn grow" data-go="train">Entrenar</button><button class="btn sec grow" data-go="cook">¿Qué cocino?</button></div></div>${tabs()}`};
+function routineCard(r){return `<button class="rcard" data-r="${r.id}"><div class="grow"><b>${esc(r.n)}</b><br><span class="note">${r.min} min · ${LVL[r.lvl]}${r.needs?' · con silla':''}${r.tags.includes('silencioso')?' · silenciosa':''}</span></div><span class="mini">${r.steps.length} ejercicios</span></button>`}
+V.train=()=>{const tp=todayPlan();if(!S.rid)S.rid=tp.rid||ranked()[0].id;const r=routine(S.rid),isToday=tp.rid===r.id;
+ const F={todas:()=>true,cardio:x=>x.tags.includes('cardio'),fuerza:x=>x.tags.includes('fuerza'),estirar:x=>x.tags.includes('estirar')||x.tags.includes('relajo'),rapidas:x=>x.min<=4,silenciosas:x=>x.tags.includes('silencioso')};
+ const list=ROUTINES.filter(eligible).filter(F[S.filter]||F.todas).filter(x=>x.id!==r.id);
+ return `<div class="screen"><div><div class="eyebrow">${isToday?'Tu rutina de hoy':'Rutina elegida'}</div><h1>${esc(r.n)}</h1></div>${stage('xs')}
+ <div class="card"><p>${esc(r.desc)}</p><div class="chips" style="margin:10px 0"><span class="mini big">${r.min} min</span><span class="mini big">${LVL[r.lvl]}</span><span class="mini big">${r.steps.length} ejercicios</span></div>
+  ${stepsOf(r).map((s,i)=>`<details class="ex"><summary><b style="width:22px;color:var(--terra)">${i+1}</b><span class="grow">${esc(s.n)}</span><span class="note">${s.sec}s</span></summary>${howHtml(s)}</details>`).join('')}<p class="note" style="margin-top:8px">Toca un ejercicio para ver cómo se hace.</p></div>
+ <div class="row"><button class="btn grow" id="start">Empezar</button><button class="btn sec" id="shuffle" title="Otra sugerencia">🔀 Otra</button></div>
+ ${/[?&]demo/.test(location.search)?`<div class="row card" style="padding:10px 14px"><span class="grow note" style="font-size:13px">Modo demostración (ejercicios cortos)</span><div class="sw ${S.demo?'on':''}" id="demo"></div></div>`:''}
+ <div><div class="eyebrow" style="margin-bottom:8px">Más rutinas</div><div class="hscroll">${[['todas','Todas'],['cardio','Cardio'],['fuerza','Fuerza'],['estirar','Estirar y relajo'],['rapidas','Rápidas'],['silenciosas','Silenciosas']].map(([k,l])=>`<button class="chip ${S.filter===k?'on':''}" data-f="${k}" style="flex:none">${l}</button>`).join('')}</div></div>
+ <div style="display:flex;flex-direction:column;gap:8px">${list.map(routineCard).join('')||'<p class="note">No hay rutinas con ese filtro.</p>'}</div></div>${tabs()}`};
+V.work=()=>{const r=routine(S.rid),st=stepsOf(r),e=st[S.exi],nx=st[S.exi+1];return `<div class="screen center"><div class="bar"><i style="width:${(S.exi)/st.length*100}%"></i></div><div class="eyebrow">${esc(r.n)} · ${S.exi+1} de ${st.length}</div><h1>${esc(e.n)}</h1>${stage('xs')}
+ <div class="row" style="justify-content:center"><div class="ring" style="position:relative;width:150px;height:150px"><svg width="150" height="150"><circle cx="75" cy="75" r="66" stroke="rgba(36,50,42,.12)" stroke-width="10" fill="none"/><circle id="arc" cx="75" cy="75" r="66" stroke="#d9825f" stroke-width="10" fill="none" stroke-linecap="round" stroke-dasharray="415" stroke-dashoffset="0"/></svg><div id="cnt">${secOf(e)}</div></div></div>
+ <div class="card" style="text-align:left"><div class="eyebrow">Cómo se hace</div>${howHtml(e)}<p class="note" style="margin-top:6px">Si algo te duele, para y descansa.</p></div>
+ <p class="note">${nx?'Sigue: '+esc(nx.n):'¡Último ejercicio!'}</p><div class="row" style="justify-content:center"><button class="btn sec sm" id="stop">Salir</button></div></div>`};
+V.done=()=>`<div class="screen center" style="justify-content:center">${stage()}<h1>¡Bien hecho!</h1><div class="bubble" style="text-align:left">${esc(rnd(END))}</div>${doneCard()}${doneExtra()}<button class="btn" data-go="home">Volver</button></div>`;
+V.cook=()=>`<div class="screen"><div><div class="eyebrow">Cocina</div><h1>${S.ctab==='have'?'¿Qué tienes en casa?':'Tu semana de comidas'}</h1></div>${stage('sm')}
+ <div class="chips"><button class="chip ${S.ctab!=='have'?'on':''}" data-ct="week">📅 Mi semana</button><button class="chip ${S.ctab==='have'?'on':''}" data-ct="have">🥕 Con lo que tengo</button></div>
+ ${S.ctab!=='have'?'<div id="wk" style="display:flex;flex-direction:column;gap:12px"></div>':`<input class="txt" id="q" placeholder="Busca un alimento (ej: choclo, jurel, té)" value="${esc(S.q)}">
+ <div class="hscroll" id="cats">${CAT.map(c=>`<button class="cat ${S.cat===c.id&&!S.q?'on':''}" data-c="${c.id}"><span>${c.e}</span>${c.l}</button>`).join('')}</div>
+ <div class="chips" id="chips"></div>
+ <div class="card"><div class="row"><b class="grow">Tu canasta <span id="cnt2" class="note"></span></b><button class="chip" id="basic" style="padding:6px 12px;font-size:12px">Lo de siempre</button><button class="chip" id="clear" style="padding:6px 12px;font-size:12px">Limpiar</button></div><div class="tray" id="tray" style="margin-top:8px"></div><div id="bal" class="chips" style="margin-top:10px"></div></div>
+ <button class="btn" id="cookgo">¿Qué cocino?</button><div id="res" style="display:flex;flex-direction:column;gap:12px"></div>
+ <p class="note">Las recetas son de ejemplo. La versión real usará IA y respetará tus restricciones.</p>`}</div>${tabs()}`;
+V.prog=()=>{checkAch();ensureLog();const st=weekStats(),n=ACH.filter(achDone).length,hist=S.log.slice().reverse().slice(0,6);
+ return `<div class="screen"><div><div class="eyebrow">Tu avance</div><h1>Progreso</h1></div>${stage('xs')}
+ <div class="bubble">${S.streak>=3?`¡${S.streak} días seguidos! Vas con todo.`:'Cada rutina suma, aunque sea poquito.'}</div>
+ <div class="tiles"><div class="tile"><b>🔥 ${S.streak} días</b><span>racha actual · mejor ${S.best}</span></div><div class="tile"><b>${S.log.length} rutinas</b><span>${totalMin()} min en total</span></div></div>
+ ${S.notif.cal?`<div class="card"><div class="eyebrow">Energía que gastaste (estimada)</div><div class="row" style="margin-top:6px"><b class="grow">≈ ${kcalWeek()} kcal esta semana</b><span class="note">≈ ${kcalTot()} en total</span></div><p class="note" style="margin-top:6px">Cálculo aproximado ${kgNum()?'con tu peso ('+kgNum()+' kg)':'para una persona promedio de 70 kg'}: puede variar bastante. No es una meta ni sirve para compensar comidas. Puedes apagarlo en Avisos.</p></div>`:''}
+  <div class="card"><div class="row"><div class="grow"><div class="eyebrow">Esta semana</div><b>${st.sd} de ${st.sess} sesiones</b> <span class="note">· ${st.done}/${st.plan} min</span></div>${ring(st.plan?st.done/st.plan:0,50)}</div><div style="margin-top:10px">${weekStrip()}</div>
+  <p class="note" style="margin-top:10px">${S.grace?'Tienes <b>'+S.grace+' día de gracia</b>: si faltas un día, tu racha no se rompe.':'Hoy no tienes días de gracia disponibles.'}</p></div>
+ <div class="row"><h2 class="grow">Logros</h2><span class="mini big">${n} de ${ACH.length}</span></div>
+ <div class="achs">${ACH.map(a=>{const ok=achDone(a),v=Math.min(a.v(),a.m()),m=a.m();return `<div class="ach ${ok?'on':''}"><div class="medal">${a.e}</div><b>${a.n}</b><span>${ok?'¡Conseguido!':a.d}</span>${ok?'':`<div class="bar"><i style="width:${v/m*100}%"></i></div><em>${v}/${m}</em>`}</div>`}).join('')}</div>
+ <div class="card"><div class="eyebrow">Últimas sesiones</div>${hist.length?hist.map(l=>`<div class="row" style="padding:8px 0;border-top:1px solid rgba(36,50,42,.07)"><span class="grow">${esc(routine(l.rid).n)}</span><span class="note">${l.min} min${S.notif.cal?' · ≈'+kcalOf(l.rid)+' kcal':''} · ${whenLbl(l.date)}</span></div>`).join(''):'<p class="note" style="margin-top:6px">Aún no hay sesiones. ¡Parte con una corta!</p>'}</div></div>${tabs()}`};
+const IOS=/iPad|iPhone|iPod/.test(navigator.userAgent),NATIVE=!!(window.Capacitor&&Capacitor.isNativePlatform&&Capacitor.isNativePlatform()),STANDALONE=NATIVE||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+let nativePerm='default';const LN=()=>Capacitor.Plugins.LocalNotifications;
+let installEv=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEv=e;if(S.screen==='alerts')render()});
+const permState=()=>NATIVE?nativePerm:'Notification' in window?Notification.permission:'no';
+async function refreshPerm(){if(!NATIVE)return;try{const r=await LN().checkPermissions();nativePerm=r.display==='granted'?'granted':r.display==='denied'?'denied':'default'}catch(e){}}
+const permText=()=>({no:'Tu navegador no permite avisos.',default:'Desactivados.',granted:'Activados ✅',denied:'Bloqueados: actívalos en los ajustes del navegador.'}[permState()]);
+function dayNotifs(off=0){const T={2:['10:30','19:00'],3:['09:30','13:00','19:00'],5:['08:30','11:00','13:30','17:00','20:00']}[S.freq]||['09:30','13:00','19:00'],dn=new Date().getDate()+off,o=[],ord=['water','curio','move','mood','tip','fact'],wi=todayIdx()+off,pl=S.week&&wi<7?S.week[wi]:null,rn=pl&&pl.rid?routine(pl.rid).n:null;
+ T.forEach((h,i)=>{let k=ord[i%ord.length];if(k==='tip'&&!S.notif.tips)k='water';if(k==='fact'&&!S.notif.facts)k='food';if(k==='curio'&&!S.notif.facts)k='food';const pf=a=>a[(dn+i)%a.length];
+  if(k==='water')o.push({h,i:'💧',t:pf(NT.water)});
+  else if(k==='move')o.push({h,i:'🏃',t:pf(NT.move.filter(x=>rn||!x.includes('{r}'))).replace('{r}',rn||'')});
+  else if(k==='tip')o.push({h,i:'💡',t:pf(TIPS)});
+  else if(k==='fact')o.push({h,i:'✨',t:pf(FACTS)});
+   else if(k==='curio')o.push({h,i:'🤓',t:pf(CURI)});
+  else if(k==='mood')o.push({h,i:'🙂',t:pf(NT.mood.filter(x=>S.streak>0||!x.includes('{N}'))).replace('{N}',S.streak)});
+  else o.push({h,i:'🍲',t:pf(NT.food)})});
+ if(!S.notif.night){o.unshift({h:'07:45',i:'☀️',t:'¡Buen día! ¿Estiramos un poquito antes de partir?'});o.push({h:'22:15',i:'🌙',t:NT.night[dn%2]})}
+ return o}
+async function scheduleNative(){if(!NATIVE||!S.done||nativePerm!=='granted')return;
+ try{const ln=LN();await ln.createChannel({id:'avisos',name:'Avisos de Chanchi',description:'Recordatorios de agua, consejos y datos',importance:4,visibility:1,vibration:true});
+  const pend=await ln.getPending();if(pend.notifications.length)await ln.cancel({notifications:pend.notifications.map(x=>({id:x.id}))});
+  const now=Date.now(),list=[];
+  for(let off=0;off<7;off++)dayNotifs(off).forEach((n,i)=>{const [h,m]=n.h.split(':').map(Number),at=new Date();at.setDate(at.getDate()+off);at.setHours(h,m,0,0);if(at.getTime()>now)list.push({id:off*100+i+1,title:'Chanchi',body:n.i+' '+n.t,largeBody:n.i+' '+n.t,schedule:{at,allowWhileIdle:true},channelId:'avisos',smallIcon:'ic_stat_chanchi'})});
+  if(list.length)await ln.schedule({notifications:list})}catch(e){}}
+async function fireNotif(n){if(NATIVE){if(permState()==='granted'){try{await LN().schedule({notifications:[{id:9000,title:'Chanchi',body:n.i+' '+n.t,largeBody:n.i+' '+n.t,schedule:{at:new Date(Date.now()+1500)},channelId:'avisos',smallIcon:'ic_stat_chanchi'}]});return}catch(e){}}showToast(n);return}
+ if(permState()==='granted'){try{const reg=navigator.serviceWorker&&await navigator.serviceWorker.getRegistration(),op={body:n.t,icon:'icon-192.png',tag:'chanchi-'+n.h};if(reg){await reg.showNotification('Chanchi '+n.i,op);return}new Notification('Chanchi '+n.i,op);return}catch(e){}}showToast(n)}
+function tickNotifs(){if(!S.done||NATIVE)return;const d=new Date(),hm=String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');
+ dayNotifs().forEach(n=>{if(n.h===hm&&!S.fired[n.h]){S.fired[n.h]=1;fireNotif(n)}})}
+if(NATIVE)try{LN().addListener('localNotificationActionPerformed',e=>verAviso(e.notification&&e.notification.body))}catch(e){}
+if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.aviso)verAviso(e.data.aviso)});
+if(location.hash.startsWith('#aviso='))setTimeout(()=>{try{verAviso(decodeURIComponent(location.hash.slice(7)))}catch(e){}history.replaceState(null,'',location.pathname+location.search)},400);
+const swRow=(k,l)=>`<div class="card"><div class="row"><span class="grow">${l}</span><div class="sw ${S.notif[k]?'on':''}" data-sw="${k}"></div></div></div>`;
+V.alerts=()=>`<div class="screen"><div><div class="eyebrow">Avisos</div><h1>Chanchi te avisa</h1></div>${stage('sm')}
+ <div class="card"><div class="row"><div class="grow"><b>Avisos del teléfono</b><br><span class="note" id="pst">${permText()}</span></div>${permState()==='default'?'<button class="btn sm" id="perm">Activar</button>':''}</div>
+  <p class="note" style="margin-top:8px">${NATIVE?'Los avisos quedan programados en tu teléfono (los próximos 7 días) y llegan aunque la app esté cerrada.':'Por ahora los avisos llegan mientras la app esté abierta. Para recibirlos con la app cerrada hace falta un servidor: es el siguiente paso.'}</p>${IOS&&!STANDALONE?'<p class="note" style="margin-top:6px">En iPhone los avisos solo funcionan con la app instalada en la pantalla de inicio (iOS 16.4 o más).</p>':''}</div>
+ <div class="card"><div class="eyebrow">¿Cuántos avisos al día?</div><div class="chips" style="margin-top:8px">${['2','3','5'].map(v=>`<button class="chip ${S.freq===v?'on':''}" data-fq="${v}">${v} al día</button>`).join('')}</div></div>
+ ${swRow('night','Silencio de noche (22:00–08:00)')}${swRow('tips','Consejos de salud')}${swRow('facts','Datos interesantes')}${swRow('swag','Gestos con desplante (guiños y pasarela) 😎')}${swRow('cal','Mostrar calorías estimadas en Progreso')}${S.notif.cal?`<div class="card"><div class="eyebrow">Tu peso (opcional)</div><input class="txt" id="kg" type="number" inputmode="decimal" min="30" max="250" placeholder="Ej: 68" value="${esc(S.kg)}" style="margin-top:8px"><p class="note" style="margin-top:6px">Solo sirve para afinar la estimación. Se guarda en este teléfono y no sale de aquí. Si lo dejas vacío uso 70 kg.</p></div>`:''}
+ <div class="card"><div class="eyebrow">Así será tu día</div>${dayNotifs().map(n=>`<div class="row" style="margin-top:10px;align-items:flex-start"><b style="min-width:42px;color:var(--soft)">${n.h}</b><span>${n.i} ${esc(n.t)}</span></div>`).join('')}</div>
+ <button class="btn" id="sim">Probar un aviso</button>
+ <div class="card"><div class="eyebrow">Instalar en tu teléfono</div><p class="note" style="margin-top:6px">${STANDALONE?'✅ Ya la tienes instalada.':IOS?'Toca Compartir y luego “Agregar a pantalla de inicio”.':installEv?'Queda como una app más, con su propio ícono.':'En el menú del navegador (⋮) elige “Instalar app” o “Agregar a pantalla de inicio”.'}</p>${!STANDALONE&&installEv?'<button class="btn sm" id="install" style="margin-top:8px">Instalar</button>':''}</div>
+ ${healthCard()}
+ <button class="btn sec" id="reset">Borrar mis datos y empezar de nuevo</button><p class="note" style="text-align:center">Versión de la app: ${esc(document.lastModified)}</p></div>${tabs()}`;
+
+/* ---------- cocina: partes dinámicas ---------- */
+function renderChips(){const el=$('#chips');if(!el)return;const q=norm(S.q);
+ let items=q?ALL.filter(a=>norm(a.n).includes(q)):(CAT.find(c=>c.id===S.cat)||CAT[0]).items.map(([n,e])=>({n,e}));
+ const chip=a=>`<button class="chip ${S.ing.includes(a.n)?'on':''}" data-i="${esc(a.n)}">${a.e} ${esc(a.n)}</button>`;
+ el.innerHTML=items.map(chip).join('')+(!q&&(S.cat==='despensa'||S.cat==='liquidos')?'<p class="note" style="width:100%;margin-top:6px">Esto sirve para acompañar o darle sabor. Para armar un plato suma verduras, proteínas o cereales.</p>':'')+(q&&!items.some(a=>norm(a.n)===q)?`<button class="chip" data-add="${esc(S.q.trim())}">+ Agregar “${esc(S.q.trim())}”</button>`:'');
+ el.querySelectorAll('[data-i]').forEach(c=>c.onclick=()=>toggleIng(c.dataset.i));
+ el.querySelectorAll('[data-add]').forEach(c=>c.onclick=()=>{toggleIng(c.dataset.add,true);S.q='';$('#q').value='';renderChips();$$('.cat').forEach(x=>x.classList.toggle('on',x.dataset.c===S.cat))})}
+function toggleIng(n,forceOn){const i=S.ing.findIndex(x=>norm(x)===norm(n));if(i>=0&&!forceOn)S.ing.splice(i,1);else if(i<0)S.ing.push(n);save();renderChips();renderTray()}
+function renderTray(){const t=$('#tray');if(!t)return;$('#cnt2').textContent=S.ing.length?'('+S.ing.length+')':'';
+ t.innerHTML=S.ing.length?S.ing.map(n=>`<button class="chip on" data-x="${esc(n)}">${emoOf(n)} ${esc(n)} ✕</button>`).join(''):'<span class="note">Aún no marcas nada. Toca los alimentos de arriba.</span>';
+ t.querySelectorAll('[data-x]').forEach(c=>c.onclick=()=>toggleIng(c.dataset.x));
+ const has=g=>S.ing.some(n=>g.includes(catOf(n)));const B=[['Verduras o fruta',['verduras','frutas']],['Proteína',['proteinas','legumbres']],['Cereal o pan',['cereales']],['Lácteo',['lacteos']]];
+ $('#bal').innerHTML=B.map(([l,g])=>`<span class="mini ${has(g)?'ok':''}">${has(g)?'✓':'○'} ${l}</span>`).join('')}
+const RB=n=>REC.find(r=>r.n===n),DES=['Avena con fruta','Tostadas con palta y huevo','Marraqueta con quesillo y tomate','Pan con palta y tomate','Yogurt con avena y fruta','Huevos cocidos con pan y fruta','Panqueques de avena y plátano','Huevos con palta y fruta'],
+ COL=['Yogurt con fruta y nueces','Ensalada de frutas','Fruta al horno con canela','Galletas de agua con topping','Palitos de zanahoria con hummus','Manzana con maní','Quesillo con tomate y orégano','Mix de nueces y pasas'],SNACK=[...DES,...COL],
+ LEG=['porotos','lentejas','garbanzos','arvejas','porotos negros','soya'],FISH=['merluza','reineta','salmón','jurel (lata)','atún (lata)','machas','choritos'],RED=['carne de vacuno','vienesas','longaniza','jamón'];
+const tagOf=r=>{const has=L=>r.need.some(g=>{const a=allowed(g);return a.length&&a.every(x=>L.includes(x))});return {leg:has(LEG),fish:has(FISH),red:has(RED)}};
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const menuPool=(sl=0)=>REC.filter(r=>r.k==='plato'&&(sl===2?DES.includes(r.n):sl===3?COL.includes(r.n):!SNACK.includes(r.n))&&dietInfo(r)).map(r=>({r,t:tagOf(r)}));
+function genMenu(){const hist=((S.menu&&S.menu.hist)||[]).slice(-20),pool=menuPool(),rk=a=>a.map(o=>[o,(hist.includes(o.r.n)?1:0)+Math.random()]).sort((x,y)=>x[1]-y[1]).map(x=>x[0]),sel=[];
+ const take=(f,n)=>{for(const o of rk(pool.filter(f))){if(n<=0)break;if(!sel.includes(o)){sel.push(o);n--}}};
+ take(o=>o.t.leg,2);take(o=>o.t.fish,2);
+ for(const o of rk(pool)){if(sel.length>=14)break;if(sel.includes(o)||(o.t.red&&sel.filter(x=>x.t.red).length>=2))continue;sel.push(o)}
+ for(let k=0;sel.length&&sel.length<14;k++)sel.push(sel[k%sel.length]);
+ shuf(sel);const d=[];for(let i=0;i<7;i++)d.push([sel[2*i].r.n,sel[2*i+1].r.n]);
+ const extra=sl=>{const q=rk(menuPool(sl));return i=>q.length?q[i%q.length].r.n:null},des=extra(2),col=extra(3);d.forEach((x,i)=>x.push(des(i),col(i)));
+ S.menu={wk:dateOf(0),dk:S.diet.join(),d,chk:{},hist:hist.concat(d.flat().filter(Boolean))}}
+function syncMenu(){const m=S.menu;if(!m||m.wk!==dateOf(0)||m.dk!==S.diet.join()||!m.d||m.d.some(x=>x.length<4)||m.d.flat().some(n=>n&&!RB(n)))genMenu()}
+function swapMeal(d,sl){const m=S.menu,cur=m.d.flat(),pool=menuPool(sl).filter(o=>sl>1?o.r.n!==m.d[d][sl]:!cur.includes(o.r.n)),old=m.d[d][sl]?tagOf(RB(m.d[d][sl])):{},redN=cur.filter(n=>n&&tagOf(RB(n)).red).length;
+ const ok=pool.filter(o=>!(o.t.red&&redN>=2&&!old.red));const c=shuf(ok.length?ok:pool)[0];if(c)m.d[d][sl]=c.r.n;return !!c}
+function shopMap(){const mp=new Map();S.menu.d.flat().forEach(n=>{const r=n&&RB(n);if(r)r.need.forEach(g=>{const a=allowed(g);if(a.length)mp.set(a[0],(mp.get(a[0])||0)+1)})});return mp}
+function drawWeek(){syncMenu();const el=$('#wk');if(!el)return;const m=S.menu,ti=todayIdx(),all=m.d.flatMap(x=>x.slice(0,2)).map(n=>tagOf(RB(n))),nl=all.filter(t=>t.leg).length,nf=all.filter(t=>t.fish).length,canFish=menuPool().some(o=>o.t.fish);
+ const meal=(n,d,sl)=>{if(!n)return '';const r=RB(n),di=dietInfo(r)||{omit:[],notes:[]};return `<details class="ex"><summary><span class="mini big">${['Almuerzo','Cena','Desayuno','Colación'][sl]}</span><span class="grow">${r.e} ${esc(r.n)}</span><span class="note">${r.time} min</span></summary><p style="line-height:1.45;font-size:14px;margin:6px 0">${esc(r.steps)}</p>${di.omit.length?`<p class="note">⚠️ Omite: ${esc(di.omit.join(', '))} (por tu restricción).</p>`:''}<p class="note">💡 ${esc(r.tip)}</p>${di.notes.map(x=>`<p class="note" style="margin-top:4px">ℹ️ ${esc(x)}</p>`).join('')}<button class="chip" data-swap="${d}-${sl}" style="margin-top:8px;padding:6px 12px;font-size:12px">🔄 Cambiar</button></details>`};
+ el.innerHTML=`<div class="bubble">Armé tu semana con desayuno, almuerzo, colación y cena, mezclando legumbres, pescado y verduras como recomiendan las guías chilenas. Si algo no te tinca, apreta «Cambiar».</div>
+ <div class="chips"><span class="mini ${nl>=2?'ok':'warn'}">🫘 ${nl} con legumbres</span>${canFish?`<span class="mini ${nf>=2?'ok':'warn'}">🐟 ${nf} con pescado</span>`:''}<span class="mini big">🥗 Suma fruta y verdura a diario</span></div>
+ ${m.d.map((x,i)=>`<div class="card" ${i===ti?'style="border:2px solid var(--green2)"':''}><div class="eyebrow">${DAYN[i]}${i===ti?' · hoy':''}</div>${[2,0,3,1].map(k=>meal(x[k],i,k)).join('')}</div>`).join('')}
+ <div class="card"><div class="row"><b class="grow">🛒 Lista de compras</b></div><div id="shop" style="margin-top:8px"></div></div>
+ <button class="btn sec" id="newweek">🔄 Armar otra semana</button>
+ <p class="note">Ideas generales con las guías alimentarias de MINSAL: no reemplazan a tu médico ni a un nutricionista. No cuentan calorías ni porciones.</p>`;
+ $$('[data-swap]').forEach(b=>b.onclick=()=>{const [d,sl]=b.dataset.swap.split('-').map(Number);if(swapMeal(d,sl)){save();drawWeek();showToast({i:'🔄',t:'Listo, cambié esa comida.'})}else showToast({i:'🤷',t:'No tengo otra opción con tus restricciones.'})});
+ $('#newweek').onclick=()=>{genMenu();save();drawWeek()};drawShop()}
+function drawShop(){const el=$('#shop');if(!el)return;const mp=shopMap(),have=new Set(S.ing.map(norm)),m=S.menu,mine=[],out=[];
+ const chips=a=>`<div class="chips">${a.map(([k,n])=>`<button class="chip ${m.chk[k]?'on':''}" data-chk="${esc(k)}">${m.chk[k]?'✓ ':''}${esc(k)}${n>1?' ×'+n:''}</button>`).join('')}</div>`;
+ CAT.forEach(c=>{const it=[...mp].filter(([k])=>catOf(k)===c.id);if(!it.length)return;
+  it.filter(([k])=>have.has(norm(k))).forEach(([k])=>mine.push(k));const buy=it.filter(([k])=>!have.has(norm(k)));
+  if(buy.length)out.push(`<div class="eyebrow" style="margin:8px 0 4px">${c.e} ${c.l}</div>${chips(buy)}`)});
+ const other=[...mp].filter(([k])=>catOf(k)==='otros'&&!have.has(norm(k)));if(other.length)out.push(`<div class="eyebrow" style="margin:8px 0 4px">Otros</div>${chips(other)}`);
+ el.innerHTML=(out.join('')||'<p class="note">No te falta nada.</p>')+(mine.length?`<p class="note" style="margin-top:10px">Ya tienes en tu canasta: ${esc(mine.join(', '))}.</p>`:'')+'<p class="note" style="margin-top:6px">Toca para marcar lo que ya compraste. El número es cuántas comidas lo usan.</p>';
+ el.querySelectorAll('[data-chk]').forEach(b=>b.onclick=()=>{const k=b.dataset.chk;m.chk[k]=!m.chk[k];save();drawShop()})}
+function showRecipes(){const {plates,drinks,loose}=recipesFor(),el=$('#res'),R=o=>{const r=o.r;return `<div class="card recipe"><div class="row"><h2 class="grow">${r.e} ${esc(r.n)}</h2><span class="mini">${r.time} min</span></div>
+ <div class="chips" style="margin:8px 0"><span class="mini ${o.miss.length?'':'ok'}">${o.miss.length?'Usas '+o.hits+' de '+o.total+' básicos':'¡Tienes todo!'}</span>${o.miss.slice(0,3).map(m=>`<span class="mini warn">Falta: ${esc(m)}</span>`).join('')}</div>
+ ${o.miss.length===1?`<p class="note" style="margin-top:6px">${esc(rnd(COOK_MISS).replace(/\{i\}/g,o.miss[0]))}</p>`:''}<p style="line-height:1.45;font-size:14px">${esc(r.steps)}</p>${o.di.omit.length?`<p class="note" style="margin-top:6px">⚠️ Omite: ${esc(o.di.omit.join(', '))} (por tu restricción).</p>`:''}<p class="note" style="margin-top:6px">💡 ${esc(r.tip)}</p>${o.di.notes.map(n=>`<p class="note" style="margin-top:4px">ℹ️ ${esc(n)}</p>`).join('')}</div>`};
+ if(!S.ing.length){el.innerHTML='<div class="bubble">Marca al menos un alimento.</div>';return}
+ const hasP=S.ing.some(n=>['proteinas','legumbres'].includes(catOf(n))),hasV=S.ing.some(n=>['verduras','frutas'].includes(catOf(n)));
+ setMood('cook');el.innerHTML='<div class="bubble">'+esc(rnd(COOK_THINK))+'</div>';const dn=S.diet.filter(d=>d!=='Ninguna'),flt=dn.length?`<div class="chips"><span class="note">Filtrando para:</span>${dn.map(d=>`<span class="mini big">${esc(d)}</span>`).join('')}</div>`:'',disc='<p class="note">Ideas generales: no reemplazan a tu médico ni a un nutricionista. Revisa siempre las etiquetas.</p>';
+ setTimeout(()=>{setMood('cheer',1500);if(plates.length||drinks.length){const first=!S.cooked;S.cooked=true;checkAch();if(first)setTimeout(()=>showToast({i:'🍳',t:FIRSTREC}),4800)}
+  const onlyAcc=S.ing.every(n=>['liquidos','despensa'].includes(catOf(n))||['cilantro','perejil'].includes(norm(n))),sug=S.ing.some(n=>['bebida','jugo de caja'].includes(norm(n)))?'<div class="bubble">Las bebidas y los jugos de caja traen harta azúcar. Mejor agua, té o fruta entera: las guías chilenas sugieren no reemplazar el agua por jugos o bebidas.</div>':'';
+  const noPlate=drinks.length?'Con eso no sale un plato, pero sí algo para tomar. Suma una verdura, una proteína o un cereal si quieres cocinar.':onlyAcc?'Eso es para tomar o para darle sabor, no alcanza para un plato. Suma una verdura, una proteína o un cereal.':(Math.random()<.5?'Con eso no se me ocurre un plato'+(dn.length?' que sirva con tus restricciones':'')+'. Agrega una verdura, una proteína o un cereal.':COOK_NONE[0]);
+  el.innerHTML=flt+sug+(plates.length?`<div class="bubble">${loose?'Solo con eso no alcanza para algo completo, pero mira estas ideas: te faltan un par de ingredientes.':esc(rnd(COOK_OK))}</div>`+plates.map(R).join(''):'<div class="bubble">'+noPlate+'</div>')+(drinks.length?`<div class="eyebrow">Para tomar</div>${drinks.map(R).join('')}`:'')+(plates.length&&(!hasP||!hasV)?`<div class="bubble">Para un plato más equilibrado te falta ${!hasV?'una verdura o fruta':'una proteína o legumbre'}.</div>`:'')+(plates.length&&hasP&&hasV?`<div class="bubble">${esc(COOK_FULL)}</div>`:'')+disc},1400)}
+
+/* ---------- eventos ---------- */
+function baseMoodFor(){switch(S.screen){case'tour':return TOUR[S.tour].m;case'ob':return OB[S.ob].key==='name'?'hello':'oh';case'plan':return'cheer';case'done':{const r=routine(S.rid);return r&&r.tags.includes('cardio')?'winded':'cheer'}case'work':return stepsOf(routine(S.rid))[S.exi].mood;case'cook':return'oh';default:return'idle'}}
+function afterRender(){
+ $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+ const hero=$('#hero');S.baseMood=baseMoodFor();mood=S.baseMood;autoActive=false;autoWait=2+Math.random()*2;if(!AUTO_OK.includes(S.baseMood))wx=wtx=0;
+ if(hero){mountPig(hero);clearInterval(S.tipTimer);if(S.screen==='home')S.tipTimer=setInterval(()=>{const e=$('#say');if(e)e.textContent=nextSay()},10000)}
+ if(S.screen==='tour'){$('#next').onclick=()=>{if(S.tour<TOUR.length-1){S.tour++;render()}else go('ob')};$('#skip').onclick=()=>go('ob')}
+ if(S.screen==='ob'){const o=OB[S.ob];
+  if(o.type==='text')$('#txt').oninput=e=>S.name=e.target.value;
+  $$('.chip').forEach(c=>c.onclick=()=>{const v=c.dataset.v;
+   if(o.multi){let a=S[o.key];const i=a.indexOf(v);if(i>=0)a.splice(i,1);else{if(o.excl){if(v===o.excl)a.length=0;else{const j=a.indexOf(o.excl);if(j>=0)a.splice(j,1)}}a.push(v)}$$('.chip').forEach(x=>x.classList.toggle('on',a.includes(x.dataset.v)))}
+   else{S[o.key]=v;$$('.chip').forEach(x=>x.classList.toggle('on',x===c))}});
+  $('#onext').onclick=()=>{if(S.ob<OB.length-1){S.ob++;render()}else{S.done=true;S.week=null;S.rid=null;S.seen=null;go('plan')}};
+  const b=$('#back');if(b)b.onclick=()=>{S.ob--;render()}}
+ if(S.screen==='home'){$('#plus').onclick=()=>{if(S.water<goal()){S.water++;const b4=S.seen?S.seen.size:0;paintWater();setMood('drink',4600);const dl=(S.seen&&S.seen.size>b4)?4800:0;if(S.water===goal())setTimeout(()=>showToast({i:'💧',t:WATERFULL}),dl);else if(S.water===Math.round(goal()/2))setTimeout(()=>showToast({i:'💧',t:WATERHALF}),dl)}};if($('#noganas'))$('#noganas').onclick=()=>{const l=ranked().slice().sort((a,b)=>a.min-b.min)[0];S.rid=l.id;showToast({i:'🐷',t:rnd(NOGANAS)});go('train')};$('#minus').onclick=()=>{if(S.water>0){S.water--;paintWater()}};const gs=d=>{S.wg=String(clamp(goal()+d,4,12));if(S.water>goal())S.water=goal();paintWater()};$('#gminus').onclick=()=>gs(-1);$('#gplus').onclick=()=>gs(1)}
+ if(S.screen==='train'){
+  $('#start').onclick=()=>{S.exi=0;go('work')};
+  $('#shuffle').onclick=()=>{const l=ranked().filter(x=>x.id!==S.rid);S.sug++;S.rid=l[S.sug%l.length].id;render()};
+  if($('#demo'))$('#demo').onclick=e=>{S.demo=!S.demo;e.currentTarget.classList.toggle('on',S.demo)};
+  $$('[data-f]').forEach(c=>c.onclick=()=>{S.filter=c.dataset.f;render()});
+  $$('[data-r]').forEach(c=>c.onclick=()=>{S.rid=c.dataset.r;render();$('.screen').scrollTo(0,0)})}
+ if(S.screen==='work')runEx();
+ if(S.screen==='cook'){
+  $$('[data-ct]').forEach(b=>b.onclick=()=>{S.ctab=b.dataset.ct;render()});
+  if(S.ctab!=='have')drawWeek();else{
+  renderChips();renderTray();
+  $('#q').oninput=e=>{S.q=e.target.value;renderChips();$$('.cat').forEach(x=>x.classList.toggle('on',!S.q&&x.dataset.c===S.cat))};
+  $$('.cat').forEach(c=>c.onclick=()=>{S.cat=c.dataset.c;S.q='';$('#q').value='';renderChips();$$('.cat').forEach(x=>x.classList.toggle('on',x===c))});
+  $('#basic').onclick=()=>{STAPLES.forEach(n=>{if(!S.ing.some(x=>norm(x)===norm(n)))S.ing.push(n)});renderChips();renderTray()};
+  $('#clear').onclick=()=>{S.ing=[];renderChips();renderTray();$('#res').innerHTML=''};
+  $('#cookgo').onclick=showRecipes}}
+ if(S.screen==='alerts'){const kgi=$('#kg');if(kgi)kgi.oninput=e=>{S.kg=e.target.value;save()};$$('[data-sw]').forEach(x=>x.onclick=()=>{const k=x.dataset.sw;S.notif[k]=!S.notif[k];save();scheduleNative();render()});
+  $$('[data-fq]').forEach(x=>x.onclick=()=>{S.freq=x.dataset.fq;save();scheduleNative();render()});
+  $('#sim').onclick=()=>fireNotif(dayNotifs()[Math.floor(Math.random()*dayNotifs().length)]);
+  const pm=$('#perm');if(pm)pm.onclick=async()=>{try{if(NATIVE){await LN().requestPermissions();await refreshPerm();await scheduleNative()}else await Notification.requestPermission()}catch(e){}render()};
+  const ins=$('#install');if(ins)ins.onclick=async()=>{installEv.prompt();await installEv.userChoice;installEv=null;render()};
+  $('#reset').onclick=()=>{if(confirm('Se borrarán tu plan, tu racha y tu historial en este teléfono. ¿Seguro?')){localStorage.removeItem(KEY);location.reload()}}}
+ if(S.screen==='plan'){$$('[data-chg]').forEach(b=>b.onclick=()=>{const i=+b.dataset.chg,ids=[null,...ranked().map(r=>r.id)],w=S.week[i],c=ids.indexOf(w.rid);w.rid=ids[(c+1)%ids.length];save();render()});$('#replan').onclick=()=>{genPlan();save();render()}}
+ if(S.screen==='home'&&$('#mvpend')){$('#mvpend').onclick=()=>{S.week[todayIdx()].rid=pendingYesterday();S.rid=S.week[todayIdx()].rid;save();go('train')}}
+}
+function paintWater(){save();const d=$('.drops');if(d)d.innerHTML=dropsHtml();const n=$('#wl');if(n)n.textContent=S.water+'/'+goal();const g=$('#gl');if(g)g.textContent=goal();checkAch()}
+let timer=null;
+function runEx(){clearInterval(timer);const st=stepsOf(routine(S.rid)),e=st[S.exi],total=secOf(e),n=st.length;let left=total;const arc=$('#arc'),cnt=$('#cnt');
+ const salt=Math.floor(Math.random()*1e6),rn=routine(S.rid).n;
+ const upd=()=>{const p=(total-left)/total,calm=e.mood==='breathe'||e.mood==='stretch',el=total-left;
+  workEff=(S.exi+p)/n;workPush=p>.7?(p-.7)/.3:0;
+  workSay=(S.exi===n-1&&p>.5)?pk(WORK_LAST,salt):(!calm&&p>.7)?pk(PUSH,salt+S.exi):(S.exi===0&&p<.3)?pk(WORK_START,salt).replace('{r}',rn):(S.exi===Math.floor(n/2)&&p<.4)?pk(WORK_MID,salt):(S.exi>0&&p<.2)?pk(WORK_CHANGE,salt+S.exi):pk(WORK_CAT[CATX[e.id]]||WORK_CAT.cardio,salt+S.exi+Math.floor(el/10))};
+ upd();$('#stop').onclick=()=>{clearInterval(timer);showToast({i:'🐷',t:rnd(STOP)});go('train')};
+ arc.style.transition='stroke-dashoffset 1s linear';
+ timer=setInterval(()=>{left--;upd();cnt.textContent=Math.max(left,0);arc.style.strokeDashoffset=415*(1-left/total);
+  if(left<=0){clearInterval(timer);if(S.exi<st.length-1){S.exi++;render()}else{S.log.push({rid:S.rid,min:routine(S.rid).min,date:fmt(new Date())});recompute();syncWeek();save();go('done');checkAch()}}},1000)}
+function render(){clearInterval(timer);rollDay();save();if(S.screen!=='work'){workEff=0;workPush=0;workSay=''}app.innerHTML=(V[S.screen]||V.home)();afterRender()}
+setInterval(save,3000);addEventListener('pagehide',save);document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
+setInterval(tickNotifs,20000);
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+/* Si el teléfono sirvió una copia vieja (caché del WebView), compara con el servidor y recarga una vez */
+async function checkFresh(){if(!location.protocol.startsWith('http'))return;
+ try{const r=await fetch(location.pathname+'?c='+Date.now(),{cache:'no-store'}),lm=Date.parse(r.headers.get('last-modified')||''),mine=Date.parse(document.lastModified);
+  if(lm&&mine&&lm>mine+1000&&sessionStorage.getItem('chanchi.rl')!==String(lm)){sessionStorage.setItem('chanchi.rl',String(lm));
+   try{for(const k of await caches.keys())await caches.delete(k)}catch(e){}
+   location.replace(location.pathname+'?u='+lm)}}catch(e){}}
+checkFresh();document.addEventListener('visibilitychange',()=>{if(!document.hidden)checkFresh()});
+load();(S.log||[]).forEach(l=>{const r=routine(l.rid);if(r)l.min=r.min});rollDay();recompute();refreshPerm().then(scheduleNative);
+import('../prueba-look/look.js');
+window.__chanchi={S,go,genMenu,syncMenu,swapMeal,shopMap,recipesFor,CAT,setMood,render,get ok(){return ok},get mood(){return mood},get wx(){return wx}};
+render();
+</script>
+</body>
+</html>

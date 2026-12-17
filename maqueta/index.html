@@ -351,9 +351,14 @@ const MOODS={
   else if(i===2){T.spark=true;T.eye=1.3;T.mouth='big';T.by=.2;T.alz=-1.2;T.arz=1.2;T.say='¡POP!'}
   else{T.sweat=true;T.eye=.9;T.mouth='o';T.hx=.08;T.say='…me asusté'}},
  shiver:(t,g)=>{const s=sin(t*38);T.alz=.55;T.arz=-.55;T.alx=T.arx=-.3;T.elfL=T.elfR=1.9;T.rz=s*.03;T.hx=.12;T.eye=.55;T.mouth='o';T.llx=s*.06;T.lrx=-s*.06;T.by=s*.012;T.sweat=true;T.say=g<1.8?'Brrr… qué frío':'¿Quién abrió la ventana?'},
- guitar:(t,g)=>{const b=sin(g*7.5),f=sin(g*3.75);
-  if(g<3.5){T.alx=-1.0;T.alz=-.9;T.elfL=.5;T.arx=-.6;T.arz=.1;T.elfR=1.2+sin(g*15)*.35;T.hx=.2+b*.15;T.rz=f*.08;T.mouth='big';T.eye=.15;T.llx=-.5*Math.max(0,f);T.by=abs(b)*.05;T.spark=g>2;T.say=g<1.5?'Esta me la sé…':'¡Rock and roll!'}
-  else{T.alz=-.5;T.arz=2.45;T.elbR=.5;T.hx=-.1;T.mouth='big';T.eye=.2;T.spark=true;T.by=.1;T.say='¡Gracias, Santiago!'}},
+ guitar:(t,g)=>{T.alx=-1.0;T.alz=-.9;T.elfL=.5;T.arx=-.6;T.arz=.1;T.elfR=1.2+sin(g*15)*.35;T.mouth='big';T.eye=.15;T.spark=g>2.9;
+  const b=sin(g*7.5),golpe=Math.pow(abs(b),.6);
+  if(g<2.9){const k=sm01((g-.45)/.35);T.hx=.12+k*(.42*golpe-.12);T.bx=.14*k*golpe;T.rz=sin(g*3.75)*.13*k;T.by=-.07*k*golpe;
+   T.llx=-.75*k*Math.max(0,sin(g*3.75));T.say=g<1.2?'Esta me la sé…':'¡Rock and roll!'}
+  else if(g<5.1){T.bx=-.34;T.hx=-.3+.1*b;T.hz=sin(g*3.75)*.14;T.rz=sin(g*3.75)*.1;T.by=-.04*golpe;T.say='¡SOLO!'}
+  else if(g<6.3){const k=(g-5.1)/1.2,sube=k<.22?0:sin(Math.PI*Math.min(1,(k-.22)/.62));
+   T.by=k<.22?-.28*sin(Math.PI*k/.22):.8*sube;T.llx=T.lrx=-.95*sube;T.bx=-.2*sube;T.hx=-.22*sube;T.say='¡WOOO!'}
+  else{T.alz=-.5;T.arz=2.45;T.elbR=.5;T.hx=-.16;T.bx=-.16;T.rz=-.1;T.by=-.06;T.say='¡Gracias, Santiago!'}},
  juggle:(t,g)=>{T.balls=true;T.alx=T.arx=-.75;T.alz=-.22;T.arz=.22;T.elfL=T.elfR=1.15;T.hx=-.16;T.mouth='o';T.eye=.9;T.by=-.03+sin(g*7.5)*.025;T.say=g<4.3?'¡Malabares!':'¡Tachán!'},
  jog:(t)=>{const w=sin(t*5.2);T.llx=-.8*Math.max(0,w);T.lrx=-.8*Math.max(0,-w);T.alx=w*.6;T.arx=-w*.6;T.elfL=T.elfR=1.35;T.alz=-.32;T.arz=.32;T.by=abs(w)*.1;T.bx=.1;T.hx=.03;T.hz=w*.03;T.eye=.85;T.mouth='smile'},
  run:(t)=>{const w=sin(t*8.6);T.llx=-1.25*Math.max(0,w);T.lrx=-1.25*Math.max(0,-w);T.alx=w*.95;T.arx=-w*.95;T.elfL=T.elfR=1.55;T.alz=-.4;T.arz=.4;T.by=abs(w)*.17;T.bx=.24;T.rz=w*.03;T.eye=.55;T.brow=.45;T.mouth=w>0?'big':'o';T.sweat=true},
@@ -454,7 +459,7 @@ const MOODS={
 let autoWait=2.2,autoActive=false,autoUntil=0,lastG='',wx=0,wtx=0,fy=0,lastMood='',mstart=0,sp=0,curSay='';
 const AUTO_OK=['idle','oh'],TAU=Math.PI*2;
 const GEST=['look','hello','stretch','sniff','yawn','hop','dance','drink','walk','moon','slip','snack','bubble','shiver','guitar','juggle','sneeze','spin','flex','hiccup','scratch','belly','peek','nap','karate','culturismo'];
-const DUR={culturismo:14.6,snack:4.6,bubble:4.2,shiver:3.6,guitar:4.4,juggle:5,look:3.4,hello:3.2,stretch:9,sniff:2.8,yawn:3.6,hop:2.3,dance:4.2,drink:4.6,walk:6,moon:6,slip:5.4,sneeze:3.6,spin:1.6,dizzy:2.6,flex:7,hiccup:3.4,scratch:3.2,belly:3.2,peek:3,nap:5.4,karate:5.2,strut:6,kiss:3.8,pose:6.1,hips:5.9,moonend:3.6,cook:4.6};
+const DUR={culturismo:14.6,snack:4.6,bubble:4.2,shiver:3.6,guitar:8.2,juggle:5,look:3.4,hello:3.2,stretch:9,sniff:2.8,yawn:3.6,hop:2.3,dance:4.2,drink:4.6,walk:6,moon:6,slip:5.4,sneeze:3.6,spin:1.6,dizzy:2.6,flex:7,hiccup:3.4,scratch:3.2,belly:3.2,peek:3,nap:5.4,karate:5.2,strut:6,kiss:3.8,pose:6.1,hips:5.9,moonend:3.6,cook:4.6};
 const NEXT={spin:'dizzy',moon:'moonend'},SWAG=['strut','kiss','pose','hips'];
 const SAY={"look": ["¿Qué habrá por ahí?", "¿Escuchaste eso?", "Ojo con las ardillas."], "hello": ["¡Hola, po!", "¡Eeeh, hola!", "¡Aquí estoy, aquí estoy!"], "stretch": ["Estirando… crac, crac", "Mi espalda dice hola", "Ahhh, qué rico."], "sniff": ["Mmm, huele a once…", "¿Sopaipillas?", "Huele a pan recién hecho."], "yawn": ["Uf, qué sueñito…", "Aaaah… me dormí con los ojos abiertos."], "hop": ["¡Salto porque sí!", "Estaba muy quieto.", "¡Hop, hop!"], "dance": ["¡Un bailecito!", "Esta canción la conozco.", "¡Que suene la cumbia!"], "drink": ["Una aguita, que se pasa."], "walk": ["Voy a dar una vuelta.", "Estiro las patitas.", "Ya vuelvo."], "moon": ["Moonwalk a la chilena"], "spin": ["¡Pirueta!", "¡Miren, no me caí!", "Triple giro, casi."], "flex": ["¡Mira estos músculos!"], "scratch": ["¿Dónde dejé las llaves?", "Me pica la oreja.", "Yo sé que tenía algo que hacer…"], "belly": ["¡Qué rico estuvo el almuerzo!", "Una sopaipilla más y reviento.", "Estoy lleno de felicidad."], "peek": ["¿Me estabas mirando?", "Te vi.", "¿Jugamos a las escondidas?"], "karate": ["¡Hiyaaa!", "Cinturón verde de ensaladas.", "Chanchi Ninja."], "hiccup": ["¡Hic!", "Me asusté solo.", "Tomé el agua muy rápido."], "nap": ["Zzz…", "¡Ya, ya, estoy despierto!", "No estaba durmiendo, estaba pensando."], "shiver": ["Brrr… qué frío", "¿Quién abrió la ventana?", "Necesito una chaqueta de chancho."], "guitar": ["¡Rock and roll!", "¡Gracias, Santiago!", "Esta es mi canción favorita."], "strut": ["Pasarela de Chanchi.", "Mírenme, mírenme.", "Camino así de natural."], "pose": ["Portada de revista.", "Mi lado bueno es este.", "Click, click… no se muevan."], "cook": ["¡Ya huele rico!", "Un salteadito rápido.", "Ojo con la sartén."], "hips": ["¡Con ritmo, po!", "Esto no se enseña, se nace.", "Mueve el esqueleto."]};
 let workEff=0,workPush=0,workSay='';

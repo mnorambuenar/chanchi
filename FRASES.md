@@ -292,7 +292,7 @@ Así cada gesto no dice siempre lo mismo.
 | Siesta | Zzz… · ¡Ya, ya, estoy despierto! · No estaba durmiendo, estaba pensando. |
 | Karate | ¡Hiyaaa! · Cinturón verde de ensaladas. · Chanchi Ninja. |
 | Frío | Brrr… qué frío · ¿Quién abrió la ventana? · Necesito una chaqueta de chancho. |
-| Guitarra | ¡Rock and roll! · ¡Gracias, Santiago! · Esta es mi canción favorita. |
+| Guitarra | ¡Rock and roll! · ¡SOLO! · ¡WOOO! · ¡Gracias, Santiago! · Esta es mi canción favorita. |
 | Pasarela | Pasarela de Chanchi. · Mírenme, mírenme. · Camino así de natural. |
 | Pose | Portada de revista. · Mi lado bueno es este. · Click, click… no se muevan. |
 | Caderas | ¡Con ritmo, po! · Esto no se enseña, se nace. · Mueve el esqueleto. |

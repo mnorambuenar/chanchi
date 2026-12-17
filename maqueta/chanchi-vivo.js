@@ -158,7 +158,9 @@ const G={
   else if(g<3.05){A.apreta=1}
   else{A.grande=.8;A.ceja=-.6;A.boca='sonrisa';A.triste=1;A.mx=sin(g*5)}},
  shiver:(q,A,g,t)=>{q.cL=q.cR=1.2;A.boca='dientes';A.abre=.3+.5*abs(sin(g*30));A.ceja=-.8;A.ojo=.35;A.mx=g>1.8?sin(g*2.6):0;A.apreta=g>2.7&&g<3.2?1:0},
- guitar:(q,A,g,t)=>{if(g<3.5){q.cL=.42;q.cR=.55;q.ola=.18;q.mR=.35*sin(g*15);q.mL=.2;
+ guitar:(q,A,g,t)=>{const solo=sm((g-2.8)/.35)*(1-sm((g-5.05)/.25)),fin=sm((g-6.25)/.35),ab=Math.max(solo,.85*fin);
+  q.f0x=mez(q.f0x,-.68,ab);q.f1x=mez(q.f1x,.68,ab);q.f0o=q.f1o=mez(.15,1.5,ab);q.f0w=-.5*ab;q.f1w=.5*ab;q.y-=.2*ab;
+  if(g<6.3){q.cL=.68;q.cR=.55;q.ola=.18;q.mR=.35*sin(g*15);q.mL=.2;
    const c=g%1.6;if(c<.95){A.feliz=1;A.ceja=-.6;A.boca='jadeo';A.abre=.6+.4*abs(sin(g*7.5))}else{A.apreta=1;A.boca='dientes';A.abre=.8}}
   else{q.cR=0;q.sp=.4;q.cL=.9;A.grande=.5;A.ceja=-1;A.boca='jadeo';A.abre=1}},
  juggle:(q,A,g,t)=>{const fin=sm((g-4.2)/.4),f=PI*(g-.5)/TB,a=sin(f)*(1-fin);
@@ -620,24 +622,68 @@ export function montar({pig,M,clamp:_c,onReady}){
   for(let i=0;i<4;i++)x[i]=mez(x0[i],x[i],k);
   err();
  }
+ // traje de rockero, solo para la guitarra: chaleco de cuero, pantalón oscuro, muñequeras con tachas y mohicano
+ const traje=[];
+ {const forra=(nombre,m,gordo,clave)=>{const x=f(nombre);if(!x)return;
+   const g=x.geometry.clone(),p=g.attributes.position,n=g.attributes.normal;
+   for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+n.getX(i)*gordo,p.getY(i)+n.getY(i)*gordo,p.getZ(i)+n.getZ(i)*gordo);
+   const o=new THREE.Mesh(g,ablanda(m,GUATA,clave));o.position.copy(x.position);o.quaternion.copy(x.quaternion);o.scale.copy(x.scale);
+   o.castShadow=o.receiveShadow=true;o.visible=false;x.parent.add(o);traje.push(o)};
+  const cuero=new THREE.MeshPhysicalMaterial({color:0x17151a,roughness:.42,clearcoat:.7,clearcoatRoughness:.3,side:THREE.DoubleSide});
+  cuero.onBeforeCompile=sh=>{
+   sh.vertexShader='varying vec3 vCuero;\n'+sh.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvCuero=position;');
+   sh.fragmentShader='varying vec3 vCuero;\n'+sh.fragmentShader.replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\nif(vCuero.z>0.&&abs(vCuero.x)<.2+.2*smoothstep(-.85,-.3,vCuero.y))discard;')};
+  forra('tank',new THREE.MeshPhysicalMaterial({color:0x35323a,roughness:.85,sheen:.6,sheenColor:new THREE.Color(0x77707f),side:THREE.DoubleSide}),.02,'rock-polera');
+  const bota={shoe:cuero.clone(),sole:new THREE.MeshPhysicalMaterial({color:0x08080a,roughness:.7}),lace:new THREE.MeshPhysicalMaterial({color:0xdfe3e8,metalness:.85,roughness:.22})};
+  bota.shoe.onBeforeCompile=()=>{};bota.shoe.customProgramCacheKey=()=>'rock-bota';
+  for(const l of patas)for(const x of [...l.foot.children]){const k=(/_(shoe|sole|lace)$/.exec(x.name)||[])[1];if(!k||!x.isMesh)continue;
+   const g=x.geometry.clone(),p=g.attributes.position,nr=g.attributes.normal;
+   for(let i=0;i<p.count;i++)p.setXYZ(i,p.getX(i)+nr.getX(i)*.014,p.getY(i)+nr.getY(i)*.014,p.getZ(i)+nr.getZ(i)*.014);
+   const b=new THREE.Mesh(g,bota[k]);b.position.copy(x.position);b.quaternion.copy(x.quaternion);b.scale.copy(x.scale);
+   b.castShadow=b.receiveShadow=true;b.visible=false;l.foot.add(b);traje.push(b)}
+  forra('tank',cuero,.04,'rock-chaleco');
+  const jean=new THREE.MeshPhysicalMaterial({color:0x252936,roughness:.75,sheen:.5,sheenColor:new THREE.Color(0x6b7590)});
+  forra('shorts',jean,.028,'rock-jean');
+  forra('waist_trim',new THREE.MeshPhysicalMaterial({color:0x0f0e11,roughness:.35,clearcoat:1}),.025,'rock-cinturon');
+  const negro=new THREE.MeshPhysicalMaterial({color:0x17151a,roughness:.4,clearcoat:.7}),
+   metal=new THREE.MeshPhysicalMaterial({color:0xdfe3e8,metalness:.85,roughness:.22});
+  for(const h of manos){const k=new THREE.Group();k.position.y=-.16;k.visible=false;h.mu.parent.add(k);traje.push(k);
+   const tg=new THREE.TorusGeometry(.25,.098,16,48);tg.scale(1,1,1.35);
+   const aro=new THREE.Mesh(tg,negro);aro.rotation.x=PI/2;aro.castShadow=true;k.add(aro);
+   for(let i=0;i<9;i++){const a=i/9*TAU,d=new THREE.Vector3(cos(a),0,sin(a)*1.3),t=new THREE.Mesh(new THREE.ConeGeometry(.045,.11,10),metal);
+    t.position.copy(d).multiplyScalar(.37);t.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize());k.add(t)}}
+  const x=f('head'),molde=new THREE.Mesh(x.geometry,new THREE.MeshBasicMaterial({side:THREE.DoubleSide}));
+  molde.position.copy(x.position);molde.quaternion.copy(x.quaternion);molde.scale.copy(x.scale);molde.updateMatrixWorld(true);
+  const cresta=new THREE.Group();cresta.visible=false;x.parent.add(cresta);traje.push(cresta);
+  const pelos=[0xe0338a,0xb51f9e].map(c=>new THREE.MeshPhysicalMaterial({color:c,roughness:.5,sheen:1,sheenColor:new THREE.Color(0xffa3d6)}));
+  const rc=new THREE.Raycaster(),N=11;
+  for(let i=0;i<N;i++){const th=mez(.72,-1.25,i/(N-1)),d=new THREE.Vector3(0,cos(th),sin(th));
+   rc.set(new THREE.Vector3(0,.3,0).addScaledVector(d,5),d.clone().negate());
+   const hit=rc.intersectObject(molde)[0];if(!hit)continue;
+   const alto=.42+.34*sin(PI*(i+.6)/N),cg=new THREE.ConeGeometry(.19,alto,14);cg.translate(0,alto/2,0);cg.scale(.62,1,1);
+   const c=new THREE.Mesh(cg,pelos[i%2]);c.position.copy(hit.point).addScaledVector(d,-.05);
+   c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),d.clone().add(new THREE.Vector3(0,0,-.28)).normalize());
+   c.castShadow=true;cresta.add(c)}
+ }
  let tocando=false;
  const muL=manos[0].mu,trasteo=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(0,0,-1),new THREE.Vector3(0,-1,0),new THREE.Vector3(-1,0,0)));
  function tocar(mood,g){
   guitarra.visible=mood==='guitar';
+  const vestido=guitarra.visible&&g>.2;traje.forEach(o=>o.visible=vestido);if(vestido)P.capG.visible=false;
   if(!guitarra.visible){if(tocando){tocando=false;P.armL.position.z=hombros[0].z;P.armR.position.z=hombros[1].z;muL.rotation.x=muL.rotation.y=0}return}
   tocando=true;
   const e=sm(g/.45),rebote=1+.18*sin(PI*e);
   guitarra.scale.setScalar(Math.max(.01,e*rebote));
-  guitarra.position.set(...GP.caja);guitarra.rotation.set(-.12,-.3+(1-e)*TAU,GP.giro+.05*sin(g*7.5));
+  guitarra.position.set(...GP.caja);guitarra.rotation.set(-.12,-.3+(1-e)*TAU,GP.giro+.05*sin(g*7.5)-.2*sm((g-2.8)/.4)*(1-sm((g-5)/.3)));
   root.updateWorldMatrix(true,true);
-  const w=sm((g-.25)/.4),fin=sm((g-3.45)/.3);
+  const w=sm((g-.25)/.4),fin=sm((g-6.25)/.3);
   const mano=(x,y,z)=>guitarra.localToWorld(new THREE.Vector3(x,y,z));
-  alcanza(P.armL,P.foreL,hombros[0],mano(-.72+.14*sin(g*2.6),-.68,.4),w,[[-2.6,.6],[-1.6,.9],[-2.2,0],[0,.8]],-.16);
+  alcanza(P.armL,P.foreL,hombros[0],mano(-.7+.1*sin(g*2.6),-.45,.4),w,[[-2.6,.6],[-1.6,.9],[-2.2,0],[0,.8]],-.16);
   // la mano va por debajo del mástil, con los dedos subiendo sobre las cuerdas
   muL.rotation.x=muL.rotation.y=0;
   const giro=P.foreL.getWorldQuaternion(new THREE.Quaternion()).invert().multiply(guitarra.getWorldQuaternion(new THREE.Quaternion())).multiply(trasteo);
   muL.quaternion.slerp(giro,w);
-  if(fin<1)alcanza(P.armR,P.foreR,hombros[1],mano(.16,.06+.24*sin(g*15),.33),w*(1-fin),[[-2.6,.6],[-.9,1.3],[-2.2,0],[0,.8]]);
+  if(fin<1)alcanza(P.armR,P.foreR,hombros[1],mano(.14,.08+.21*sin(g*15),.52),w*(1-fin),[[-2.6,.6],[-.9,1.3],[-2.2,0],[0,.8]]);
   else P.armR.position.z=hombros[1].z;
  }
  const v3=new THREE.Vector3(),ABAJO=new THREE.Vector3(0,-1,0);
@@ -759,7 +805,7 @@ export function montar({pig,M,clamp:_c,onReady}){
   tocar(mood,g);
   // brazos arriba: con esa cabezota las manos quedaban detrás, así que el brazo gira hacia adelante (sin despegar el hombro) y la palma mira al frente
   [P.armL,P.armR].forEach((a,i)=>{
-   if(mood==='guitar'&&(!i||g<3.75))return;
+   if(mood==='guitar'&&(!i||g<6.55))return;
    const sx=i?1:-1,L=mood==='scratch'||mood==='culturismo'||mood==='juggle'?0:sm((sx*a.rotation.z-1.55)/.75);
    a.position.x+=sx*.05*L;a.position.y+=.05*L;a.position.z=hombros[i].z+.16*L;a.rotation.z-=sx*Math.max(0,sx*a.rotation.z-2)*L+sx*.1*L;a.rotation.y=-sx*.55*L;(i?P.foreR:P.foreL).rotation.z*=1-.85*L;
    manos[i].mu.rotation.y=sx*PI/2*L;});

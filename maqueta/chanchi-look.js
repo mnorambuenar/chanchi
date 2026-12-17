@@ -95,6 +95,9 @@ const tela=base=>{const m=clon(base),previo=base.onBeforeCompile,clave=base.cust
 for(const [nom,mk] of [['snout_disc',humedo],['tank',tela],['shorts',tela]]){
  const o=model.getObjectByName(nom);if(!o)continue;const a=o.material,b=mk(a);alCambiar.push(on=>o.material=on?b:a);}
 
+// el rubor está dibujado sobre la piel: con pelaje hay que subirlo, o los pelos lo tapan a parches
+for(const m of pig.blush||[]){const p0=m.position.clone();alCambiar.push(on=>{m.position.copy(p0);if(on)m.translateZ(.085)})}
+
 /* ---------- luz y sombra en el piso ---------- */
 const piso=new THREE.Mesh(new THREE.PlaneGeometry(30,30),new THREE.ShadowMaterial({opacity:.22,color:0x3a2114}));
 piso.rotation.x=-Math.PI/2;piso.position.y=-2.56;piso.receiveShadow=true;scene.add(piso);nuevo.push(piso);

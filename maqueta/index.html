@@ -425,7 +425,7 @@ const MOODS={
    T.alx=T.arx=mez(-.5,-.1,r);T.alz=-mez(.35,1.75,r);T.arz=mez(.35,1.75,r);
    T.elfL=T.elfR=mez(1.35,0,r)+tr*(1-r);T.elbL=T.elbR=mez(-.2,1.15,r)+tr*r;
    T.bic=1+1.6*e;T.rz=sin(g*33)*.05*e;T.hz=sin(g*29)*.06*e;T.sweat=true;T.spark=u>.7;T.mouth='big';
-   if(u>1.45){T.by+=.5;T.bsy+=.16;T.bx=-.1}T.say=u<1.45?'MÁXIMA POTENCIAAA':'…¡mi jockey!'}
+   if(u>1.45){T.by+=.5;T.bsy+=.16;T.bx=-.1}T.say=u<1.45?'MÁXIMA POTENCIAAA':'…¡mi cintillo!'}
   else{const b=abs(sin(u*5))*Math.exp(-u*.85);T.by+=b*.7;T.alz=-2.25-b*.3;T.arz=2.25+b*.3;T.elbL=T.elbR=.2;T.llx=T.lrx=b*.4;T.spark=true;T.bic=1.2;T.hx=-.12;T.wink=u>1.2;T.mouth='big';T.say=u<.75?'…':'¡MISTER CHANCHI 2026!'}},
  moon:(t,g)=>{const w=sin(g*7);T.llx=w*.4;T.lrx=-w*.4;T.alz=-.45;T.arz=.45;T.elfL=T.elfR=.5;T.bx=-.04;T.hz=sin(g*3.5)*.05;T.by=.04+abs(w)*.04;T.eye=.55;T.hx=-.04},
  moonend:(t,g)=>{const [i,k]=ph(g,[.9]);
@@ -506,7 +506,7 @@ function frame(now){
   T.rz+=sin(t*47)*.014*ps;T.hx+=sin(t*31)*.02*ps;
   if(workSay)T.say=workSay}
  const ctx=Object.keys(CTXM).find(k=>CTXM[k].includes(mood))||(['work','train','done'].includes(S.screen)?'gym':S.screen==='cook'?'cocina':S.screen==='prog'?'gala':'casa');T.ctx=ctx;
- if(ctx==='gym'){T.cap=mood==='culturismo';T.band=mood!=='culturismo'}if(ctx==='gala')T.cap=false;T.apron=ctx==='cocina';if(ctx==='cocina'){T.chef=true;T.cap=false}
+ if(ctx==='gym'){T.cap=false;T.band=true}if(ctx==='gala')T.cap=false;T.apron=ctx==='cocina';if(ctx==='cocina'){T.chef=true;T.cap=false}
  {const oc=OUT[ctx],kk=1-Math.exp(-dt*5);for(const k in oc)M[k].color.lerp(oc[k],kk)}
  shK+=((T.shades?1:0)-shK)*(1-Math.exp(-dt*14));
  const say=T.say||(autoActive&&SAY[mood]?pv(SAY[mood]):'');if(say!==curSay){curSay=say;setCaption(say)}

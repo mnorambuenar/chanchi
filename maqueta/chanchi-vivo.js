@@ -580,6 +580,7 @@ export function montar({pig,M,clamp:_c,onReady}){
  let Q=null,desde=null,antes=null,fase=0,jy=0,jv=0,vyA=0,py=LIFT,suave={cachete:0,abre:0,ojo:0,ceja:0,nariz:0,grande:0,mx:0,my:0,cl:0,cr:0,torcida:0,triste:0,ancha:0},calor=0;
  const hombros=[P.armL.position.clone(),P.armR.position.clone()],gorro={y:P.capG.position.y,x:P.capG.position.x,rx:P.capG.rotation.x,rz:P.capG.rotation.z};
  let hom=0,fuerza=0,lomo=0,bajoGorro=1;
+ const cinta={p:P.band.position.clone(),r:P.band.rotation.clone()};
  const hocico={p:P.snout.position.clone(),r:P.snout.rotation.clone()};
  let ore=0,atras=0;
  // lentes: un solo objeto, que va en la mano desde que lo saca hasta que se lo deja puesto
@@ -1118,7 +1119,8 @@ export function montar({pig,M,clamp:_c,onReady}){
   { // culturismo: el jockey sale disparado con la fuerza y vuelve a caerle en la cabeza
    const u=mood==='culturismo'?(g-11.65)/1.35:-1,h=u>0&&u<1?sin(PI*u):0;
    P.capG.position.y=gorro.y+1.15*h;P.capG.position.x=gorro.x;
-   P.capG.rotation.x=gorro.rx;P.capG.rotation.z=gorro.rz;P.capG.rotation.y=h?TAU*2*sm(u):0;}
+   P.capG.rotation.x=gorro.rx;P.capG.rotation.z=gorro.rz;P.capG.rotation.y=h?TAU*2*sm(u):0;
+   P.band.position.y=cinta.p.y+1.25*h;P.band.rotation.set(cinta.r.x+(h?TAU*2*sm(u):0),cinta.r.y,cinta.r.z);}
   for(const h of manos){const c=Q['c'+h.n];
    h.mu.rotation.z=-h.sx*Q['m'+h.n];
    h.dedos.forEach((d,i)=>{const kk=Math.max(-.05,c*(.88+.08*i)+Q.ola*sin(t*3.4-i*.75+(h.sx<0?0:1.3)));

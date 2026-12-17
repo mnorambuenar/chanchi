@@ -123,6 +123,7 @@ const EJ={
 // q = manos y pies; A = cara: ojo (entrecierra), grande, mx/my (mirada), ceja (+ ceño, - arriba), cl/cr (levanta una ceja),
 // torcida (sonrisa chueca), triste (puchero), ancha (sonrisa grande), apreta (> <), feliz (^ ^), mareo, boca, abre, cachete
 const tramo=(g,a,b,r=.22)=>sm((g-a)/r)*(1-sm((g-b+r)/r));
+const TB=.42; // malabares: segundos entre lanzamiento y lanzamiento
 const G={
  idle:(q,A,g,t)=>{q.ola=.1;const n=Math.floor(t/4.2),e=tramo(t%4.2,.5,3.1,.4);
   switch([0,1,2,3,1,4,5,2][n%8]){
@@ -134,7 +135,13 @@ const G={
  look:(q,A,g,t)=>{q.ola=.12;A.mx=sin(t*1.5+.5);A.grande=.3;A.cl=Math.max(0,sin(t*1.5));A.cr=Math.max(0,-sin(t*1.5))},
  hello:(q,A,g)=>{if(g<2.7){q.cR=0;q.sp=.4;q.ola=.22}
   if(g<.7){A.grande=.6;A.ceja=-.9}else if(g<2.3){A.feliz=1;A.ceja=-.7;A.boca='jadeo';A.abre=.8}else{A.boca='sonrisa';A.ancha=1}},
- stretch:(q,A,g,t)=>{q.cR=0;q.sp=.4;q.cL=.2;if(sin(t*1.1)>.55){A.apreta=1;A.boca='dientes';A.abre=.5}else{A.boca='sonrisa';A.ancha=.8;A.ojo=.5;A.ceja=-.4}},
+ stretch:(q,A,g,t)=>{const c=g%9,up=sm(c/.9)*(1-sm((c-7.1)/.7)),l=tramo(c,2.2,4.9,.9)-tramo(c,4.6,7.3,.9);
+  q.hombro=.85*up;q.rz=.34*l;q.x=-.17*l;q.hz=.16*l;q.alz-=.22*l;q.arz-=.22*l;
+  q.f0p=q.f1p=.6*up*(1-abs(l));q.f0y=q.f1y=.13*up*(1-abs(l));
+  q.cL=q.cR=mez(.45,0,up);q.sp=.45*up;q.ola=.06+.3*sm((c-7.5)/.4);
+  if(c<2.2){A.apreta=up>.85?1:0;A.boca='dientes';A.abre=.6;A.nariz=up;A.oreja=-.7*up}
+  else if(c<7.3){A.ojo=.7;A.ceja=-.6*abs(l);A.boca='o';A.abre=.2+.5*abs(l);A.cachete=.1*abs(l);A.nariz=.6*abs(l);A.oreja=-.5}
+  else{A.feliz=1;A.boca='jadeo';A.abre=.9;A.ceja=-.9;A.oreja=1}},
  sniff:(q,A,g)=>{if(g<1.3){A.cr=1;A.mx=.7;A.my=-.6;A.grande=.3}else{A.feliz=1;A.ancha=1;A.ceja=-.7}},
  yawn:(q,A,g)=>{const e=sin(clamp(g/3.2,0,1)*PI);q.cL=q.cR=mez(.45,0,e);q.sp=.4*e;A.apreta=e>.8?1:0;A.ceja=-.8*e;
   if(g>2.6){A.ojo=.75;A.boca='sonrisa';A.torcida=.7;A.cl=.4}},
@@ -154,8 +161,10 @@ const G={
  guitar:(q,A,g,t)=>{if(g<3.5){q.cL=.95;q.cR=.55;q.ola=.55;q.mR=.35*sin(g*15);q.mL=.2;
    const c=g%1.6;if(c<.95){A.feliz=1;A.ceja=-.6;A.boca='jadeo';A.abre=.6+.4*abs(sin(g*7.5))}else{A.apreta=1;A.boca='dientes';A.abre=.8}}
   else{q.cR=0;q.sp=.4;q.cL=.9;A.grande=.5;A.ceja=-1;A.boca='jadeo';A.abre=1}},
- juggle:(q,A,g,t)=>{q.cL=.55+.5*sin(t*6.4);q.cR=.55-.5*sin(t*6.4);q.sp=.25;
-  if(g<4){A.mx=sin(t*3.2);A.my=.4+.6*cos(t*3.2);A.grande=.45;A.ceja=-.5;A.cachete=.06}else{A.feliz=1;A.boca='jadeo';A.abre=.9;A.ceja=-.9}},
+ juggle:(q,A,g,t)=>{const fin=sm((g-4.2)/.4),f=PI*(g-.5)/TB,a=sin(f)*(1-fin);
+  q.elfL+=.32*a;q.elfR-=.32*a;q.alx-=.12*a;q.arx+=.12*a;q.alz-=.75*fin;q.arz+=.75*fin;
+  q.cL=mez(.5-.3*a,.25,fin);q.cR=mez(.5+.3*a,.25,fin);q.sp=.2;q.ola=.03;q.rz=.045*a;q.hz=-.06*a;
+  if(g<4.2){A.mx=.9*sin(f);A.my=.75;A.grande=.55;A.ceja=-.7;A.boca='o';A.abre=.35;A.nariz=.4*abs(a);A.oreja=.8}else{A.feliz=1;A.boca='jadeo';A.abre=.9;A.ceja=-.9;A.oreja=1}},
  sneeze:(q,A,g)=>{if(g<1.6){const k=g/1.6;A.ceja=-1*k;A.ojo=.8*k;A.cl=.5*abs(sin(g*7));A.boca='o';A.abre=k;A.my=.8*k}
   else if(g<2.25){A.apreta=1;A.boca='jadeo';A.abre=1;q.cL=q.cR=1.2}
   else{A.ojo=.55;A.ceja=-.7;A.boca='sonrisa';A.triste=.9;A.mx=sin(g*3)*.6}},
@@ -191,6 +200,11 @@ const G={
   if(c<3.5){A.mx=-.9;A.my=-.6;A.ceja=.35;A.boca='sonrisa';A.torcida=-.6}
   else if(c<6.5){A.mx=-.7;A.my=.5*sin(t*4.2);A.grande=.5;A.ceja=-.7;A.boca='o';A.abre=.4}
   else{A.feliz=1;A.ceja=-.8;A.boca='jadeo';A.abre=.7}},
+ gafas:(q,A,g)=>{q.ola=.03;
+  if(g<.42){q.cR=.9;A.mx=.9;A.my=-.6;A.boca='sonrisa';A.torcida=1;A.oreja=.3}
+  else if(g<1.2){q.cR=.75;q.mR=.45*sin(g*7);A.mx=.95;A.cr=1.3;A.boca='sonrisa';A.torcida=1.2;A.oreja=.8}
+  else if(g<1.75){q.cR=.75;A.ojo=.6;A.ceja=-.6;A.boca='o';A.abre=.1;A.oreja=.2}
+  else{q.cR=g<2.3?.15:.4;q.sp=.2;A.cr=1.3;A.boca='sonrisa';A.torcida=1.3;A.nariz=.7*tramo(g,1.9,2.5,.2);A.oreja=1}},
  strut:(q,A,g,t)=>{q.cR=.2;q.cL=.3;q.ola=.2;A.cr=.9;A.ceja=-.3;A.boca='sonrisa';A.torcida=1},
  kiss:(q,A,g)=>{q.cR=g>1.5?0:.6;q.sp=g>1.5?.4:0;
   if(g<.7){A.cr=1;A.torcida=1}else if(g<2.4){A.ceja=-.6;A.boca='o';A.abre=g<1.5?.1:.5;A.cachete=g<1.5?.09:0}else{A.boca='sonrisa';A.torcida=1;A.cr=.7}},
@@ -506,9 +520,38 @@ export function montar({pig,M,clamp:_c,onReady}){
 
  /* ---------- estado por cuadro ---------- */
  const NOMBRES=Object.keys(base());
- let Q=null,desde=null,antes=null,fase=0,jy=0,jv=0,vyA=0,py=LIFT,suave={cachete:0,abre:0,ojo:0,ceja:0,grande:0,mx:0,my:0,cl:0,cr:0,torcida:0,triste:0,ancha:0},calor=0;
+ let Q=null,desde=null,antes=null,fase=0,jy=0,jv=0,vyA=0,py=LIFT,suave={cachete:0,abre:0,ojo:0,ceja:0,nariz:0,grande:0,mx:0,my:0,cl:0,cr:0,torcida:0,triste:0,ancha:0},calor=0;
  const hombros=[P.armL.position.clone(),P.armR.position.clone()],gorro={y:P.capG.position.y,x:P.capG.position.x,rx:P.capG.rotation.x,rz:P.capG.rotation.z};
  let hom=0,fuerza=0,lomo=0,bajoGorro=1;
+ const hocico={p:P.snout.position.clone(),r:P.snout.rotation.clone()};
+ let ore=0,atras=0;
+ // lentes: un solo objeto que viaja de la mano a la cara
+ const gafas=new THREE.Group(),puesta=P.shades[2].position.clone();gafas.position.copy(puesta);P.head.add(gafas);
+ P.shades.forEach(o=>{P.head.remove(o);o.position.sub(puesta);gafas.add(o)});
+ function lentes(g,T){
+  gafas.visible=!!T.shades;if(!gafas.visible)return;
+  P.shades.forEach(o=>{o.visible=true;o.scale.setScalar(1)});
+  root.updateWorldMatrix(true,true);
+  const mano=P.head.worldToLocal(P.foreR.localToWorld(new THREE.Vector3(-.16,-.78,.4)));
+  const k=sm((g-1.22)/.55),empuje=sm((g-1.88)/.16);
+  gafas.position.copy(mano).lerp(puesta,k);gafas.position.z+=.55*sin(PI*k);
+  gafas.position.y-=.13*k*(1-empuje);
+  gafas.rotation.set(.18*k*(1-empuje),-.5*(1-k),(1-k)*(.25*sin(g*7)-.2));
+  gafas.scale.setScalar(mez(.72,1,k));
+ }
+ const palma=(i)=>{const sx=i?1:-1;return root.worldToLocal((i?P.foreR:P.foreL).localToWorld(new THREE.Vector3(-sx*.22,-.62,.26)))};
+ function malabares(g){
+  root.updateWorldMatrix(true,true);
+  const H=[palma(0),palma(1)],tt=g-.5,F=2.15*TB,fin=sm((g-4.2)/.45);
+  P.balls.forEach((b,i)=>{
+   let p;
+   if(tt<i*TB){p=H[i%2].clone();if(i===2)p.y+=.34}
+   else{const n=Math.floor((tt-i*TB)/(3*TB)),k=i+3*n,dt_=tt-k*TB,de=k%2,a=1-de;
+    if(dt_<F){const u=dt_/F,arco=4*u*(1-u);p=H[de].clone().lerp(H[a],u);p.y+=1.75*arco;p.z+=.75*arco}
+    else p=H[a].clone();}
+   if(fin){const q=i<2?H[i].clone():P.capG.localToWorld(new THREE.Vector3(0,2.0,.1));if(i===2)root.worldToLocal(q);p.lerp(q,fin);p.y+=.9*sin(PI*fin)*(i===2?1:.3)}
+   b.position.copy(p);});
+ }
  const v3=new THREE.Vector3(),ABAJO=new THREE.Vector3(0,-1,0);
 
  function traduce(cur,o){
@@ -525,7 +568,7 @@ export function montar({pig,M,clamp:_c,onReady}){
  function cuadro({t,dt,g,mood,T,cur,f:cansa,bl}){
   const E=EJ[mood];
   if(mood!==antes){antes=mood;fase=0;desde=Q?{...Q}:null}
-  const A={ojo:0,apreta:0,feliz:0,mareo:0,rojo:0,ceja:0,boca:null,abre:.5,cachete:0,grande:0,mx:0,my:0,cl:0,cr:0,torcida:0,triste:0,ancha:0};
+  const A={ojo:0,apreta:0,feliz:0,mareo:0,rojo:0,nariz:0,oreja:0,ceja:0,boca:null,abre:.5,cachete:0,grande:0,mx:0,my:0,cl:0,cr:0,torcida:0,triste:0,ancha:0};
   let o=base();
   o.alx=P.armL.rotation.x;o.alz=P.armL.rotation.z;o.arx=P.armR.rotation.x;o.arz=P.armR.rotation.z;
   o.elfL=-P.foreL.rotation.x;o.elfR=-P.foreR.rotation.x;o.elbL=-P.foreL.rotation.z;o.elbR=P.foreR.rotation.z;
@@ -534,7 +577,7 @@ export function montar({pig,M,clamp:_c,onReady}){
    const gen={hx:0,hy:0,hz:0};o=base();
    fase+=dt*E[0]*(1-.35*cansa*cansa);
    E[1](o,fase,cansa,A,t,T);
-  }else{traduce(cur,o);if(G[mood])G[mood](o,A,g,t,cansa)}
+  }else{traduce(cur,o);const fn=g<2.45&&(mood==='strut'||mood==='pose'||mood==='hips')?G.gafas:G[mood];if(fn)fn(o,A,g,t,cansa)}
   const k=sm(g/.35);
   if(desde&&k<1)for(const n of NOMBRES)o[n]=mez(desde[n],o[n],k);
   Q=o;
@@ -623,14 +666,29 @@ export function montar({pig,M,clamp:_c,onReady}){
   const ap=clamp((1-b.scale.y)*1.3,0,.16)+clamp((LIFT-Q.y)*.3,0,.1);
   U_.uJ.value.set(ap*.6,jy,ap+abs(jy)*.3);U_.uJc.value=jy*.45;
 
-  // orejas: solo el rebote, la postura viene de la malla
-  const or=clamp(-vy*.14,-.55,.55);
-  // con el jockey puesto nacen por debajo del borde; si sale volando, se paran
+  if(mood==='juggle')malabares(g);
+  lentes(g,T);
+
+  // nariz: se arruga con la fuerza, sube con la risa, cae con el puchero, y de vez en cuando husmea sola
+  const tic=Math.pow(Math.max(0,sin(t*.9)),14)*sin(t*24);
+  const arr=clamp(suave.nariz+.8*Math.max(0,suave.ceja)+(cerrado?.9:0)+(A.boca==='dientes'?.5:0),0,1.2);
+  const sube=(contento?.6:0)+.5*suave.ancha-.7*suave.triste+(A.boca==='jadeo'?.5*suave.abre:0);
+  const sn=P.snout;
+  sn.scale.x*=1+.1*arr+.035*tic;sn.scale.y*=1-.15*arr+.06*tic;
+  sn.position.set(hocico.p.x+.05*suave.torcida,hocico.p.y+.06*arr+.055*sube+.02*tic,hocico.p.z);
+  sn.rotation.set(hocico.r.x-.16*arr-.1*sube,hocico.r.y,hocico.r.z+.13*suave.torcida+.11*(suave.cr-suave.cl)+.05*tic);
+
+  // orejas: se paran con la sorpresa y la alegría, se caen con la pena, se echan atrás con la fuerza
+  const quiere=clamp(A.oreja+.9*suave.grande+(contento?.7:0)+.4*suave.ancha-1.2*suave.triste-.5*suave.ojo,-1.2,1.2);
+  const echa=clamp(.9*Math.max(0,suave.ceja)+(cerrado?.9:0),0,1);
+  ore+=(quiere-ore)*(1-Math.exp(-dt*9));atras+=(echa-atras)*(1-Math.exp(-dt*9));
+  const or=clamp(-vy*.14,-.55,.55),aleteo=contento?.13*sin(t*13):0;
+  // con el jockey puesto salen por el costado; si sale volando, se paran
   const puesto=P.capG.visible&&P.capG.position.y-gorro.y<.25?1:0;
   bajoGorro+=(puesto-bajoGorro)*(1-Math.exp(-dt*14));
-  [P.earL,P.earR].forEach((e,i)=>{const sx=i?1:-1;
+  [P.earL,P.earR].forEach((e,i)=>{const sx=i?1:-1,tiron=Math.pow(Math.max(0,sin(t*.63+i*2.6)),30)*sin(t*30)*.22;
    e.position.set(sx*mez(.7,.97,bajoGorro),mez(1.5,1.3,bajoGorro),mez(.3,.22,bajoGorro));
-   e.rotation.set(or*.3,0,-sx*(.12*bajoGorro+or*.25+sin(t*1.7+i)*.03))});
+   e.rotation.set(or*.3-.22*atras,sx*.5*atras,-sx*(.12*bajoGorro+or*.25+sin(t*1.7+i)*.03-.34*ore+aleteo+tiron))});
  }
  return {cuadro,propio:m=>!!EJ[m]};
 }

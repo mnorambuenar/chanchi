@@ -322,9 +322,12 @@ const prevT={...DEF},bf={...DEF};let pvy=0,ayS=0,shK=0;
 // atuendo por contexto: colores objetivo de los materiales compartidos (sirve para el GLB y el modelo en codigo)
 const OC=o=>Object.fromEntries(Object.entries(o).map(([k,v])=>[k,new THREE.Color(v)]));
 const OUT={casa:OC({tank:0xf6f1e8,shorts:0x5f9d96,trim:0x3f8b83,band:0xffffff}),gym:OC({tank:0x2f9bd6,shorts:0x27323f,trim:0xd3ea5a,band:0xd3ea5a}),cocina:OC({tank:0xf6f1e8,shorts:0x5f9d96,trim:0x3f8b83,band:0xffffff})};
-const specs=g=>{const up=eo(g/.45)*(1-eo((g-.75)/.35)),w=clamp(1-(g-1)/.2,0,1)*up;T.shades=g>.55;
- if(w>0){T.arx+=(-1.5-T.arx)*w;T.arz+=(-.4-T.arz)*w;T.elfR+=(1.45-T.elfR)*w;T.elbR+=(0-T.elbR)*w;T.hx+=.08*w}};
 const sm01=x=>{x=clamp(x,0,1);return x*x*(3-2*x)};
+const specs=g=>{T.shades=g>.3; // los saca de atrás, los muestra, se los lleva a la cara y se los empuja
+ const K=[[0,.55,.3,.5,0],[.42,.55,.3,.5,0],[.85,-1.15,.75,.65,.04],[1.2,-1.15,.75,.65,.04],[1.7,-1.5,-.38,1.45,.14],[2.0,-1.62,-.42,1.55,-.16],[2.25,-1.6,-.42,1.5,.06]];
+ if(g>2.75)return;let i=0;while(i<K.length-2&&g>K[i+1][0])i++;
+ const a=K[i],b=K[i+1],k=sm01((g-a[0])/(b[0]-a[0])),v=j=>a[j]+(b[j]-a[j])*k,w=sm01(g/.25)*(1-sm01((g-2.3)/.45));
+ T.arx+=(v(1)-T.arx)*w;T.arz+=(v(2)-T.arz)*w;T.elfR+=(v(3)-T.elfR)*w;T.elbR*=1-w;T.hx+=v(4)*w};
 const MOODS={
 
  march:(t)=>{const w=sin(t*6);T.llx=-1.15*Math.max(0,w);T.lrx=-1.15*Math.max(0,-w);T.alx=w*.7;T.arx=-w*.7;T.by=abs(w)*.07;T.mouth='o';T.sweat=true;T.brow=.4;T.elfL=T.elfR=1.4},
@@ -349,7 +352,7 @@ const MOODS={
  guitar:(t,g)=>{const b=sin(g*7.5),f=sin(g*3.75);
   if(g<3.5){T.alx=-1.0;T.alz=-.9;T.elfL=.5;T.arx=-.6;T.arz=.1;T.elfR=1.2+sin(g*15)*.35;T.hx=.2+b*.15;T.rz=f*.08;T.mouth='big';T.eye=.15;T.llx=-.5*Math.max(0,f);T.by=abs(b)*.05;T.spark=g>2;T.say=g<1.5?'Guitarra invisible…':'¡Rock and roll!'}
   else{T.alz=-.5;T.arz=2.45;T.elbR=.5;T.hx=-.1;T.mouth='big';T.eye=.2;T.spark=true;T.by=.1;T.say='¡Gracias, Santiago!'}},
- juggle:(t,g)=>{T.balls=true;T.alx=T.arx=-.6;T.alz=-.6;T.arz=.6;T.elfL=T.elfR=1.5+sin(g*9)*.15;T.hx=-.12+sin(g*3)*.06;T.hz=sin(g*3)*.06;T.mouth='o';T.eye=.8;T.by=sin(g*6)*.02;T.say=g<4?'¡Malabares!':'¡Tachán!'},
+ juggle:(t,g)=>{T.balls=true;T.alx=T.arx=-.75;T.alz=-.22;T.arz=.22;T.elfL=T.elfR=1.15;T.hx=-.16;T.mouth='o';T.eye=.9;T.by=-.03+sin(g*7.5)*.025;T.say=g<4.3?'¡Malabares!':'¡Tachán!'},
  jog:(t)=>{const w=sin(t*5.2);T.llx=-.8*Math.max(0,w);T.lrx=-.8*Math.max(0,-w);T.alx=w*.6;T.arx=-w*.6;T.elfL=T.elfR=1.35;T.alz=-.32;T.arz=.32;T.by=abs(w)*.1;T.bx=.1;T.hx=.03;T.hz=w*.03;T.eye=.85;T.mouth='smile'},
  run:(t)=>{const w=sin(t*8.6);T.llx=-1.25*Math.max(0,w);T.lrx=-1.25*Math.max(0,-w);T.alx=w*.95;T.arx=-w*.95;T.elfL=T.elfR=1.55;T.alz=-.4;T.arz=.4;T.by=abs(w)*.17;T.bx=.24;T.rz=w*.03;T.eye=.55;T.brow=.45;T.mouth=w>0?'big':'o';T.sweat=true},
  winded:(t,g)=>{const [i,k]=ph(g,[.8,4.4,6.6]);
@@ -363,8 +366,8 @@ const MOODS={
   else if(i===1){const e=eo(k);T.arx=-.9-.65*e;T.arz=-.1-.55*e;T.elfR=.5+.45*e;T.hz=.14;T.wink=true;T.mouth='o';T.hx=.05;T.say='Mmm…'}
   else if(i===2){const e=eo(k);T.arx=-1.55+.35*e;T.arz=-.65+1.6*e;T.elfR=.95-.6*e;T.hz=.14;T.wink=true;T.spark=true;T.by=.06*sin(k*Math.PI);T.say='¡Muac!'}
   else{T.hz=.1;T.wink=(g-2.4)<.5;T.brow=.15;T.say=pv(['Para ti, con cariño.','No te enamores, po.','Es gratis, no más.'])}},
- pose:(t,g)=>{const gg=Math.max(0,g-1.1),e=eo(gg/.5);T.arz=.28+2.0*e;T.elbR=1.6*e;T.alz=-.28-.4*e;T.elfL=.1+1.5*e;T.rz=.12*e;T.hz=-.1*e;T.hx=-.16*e;T.bx=-.06*e;T.llx=-.1*e;T.lrx=.12*e;T.eye=1-.25*e;T.brow=.28-.16*e;T.by=sin(t*1.6)*.02;T.wink=gg>2.8;specs(g)},
- hips:(t,g)=>{const gg=Math.max(0,g-1.1),w=sin(gg*6.5);T.alz=-.7;T.arz=.7;T.elbL=T.elbR=-.9;T.elfL=T.elfR=.1;T.rz=w*.12;T.bx=cos(gg*6.5)*.05-.02;T.hz=-w*.1;T.by=abs(w)*.045;T.llx=w*.12;T.lrx=-w*.12;T.mouth='big';T.eye=.4;T.brow=.1;specs(g)},
+ pose:(t,g)=>{const gg=Math.max(0,g-2.3),e=eo(gg/.5);T.arz=.28+2.0*e;T.elbR=1.6*e;T.alz=-.28-.4*e;T.elfL=.1+1.5*e;T.rz=.12*e;T.hz=-.1*e;T.hx=-.16*e;T.bx=-.06*e;T.llx=-.1*e;T.lrx=.12*e;T.eye=1-.25*e;T.brow=.28-.16*e;T.by=sin(t*1.6)*.02;T.wink=gg>2.8;specs(g)},
+ hips:(t,g)=>{const gg=Math.max(0,g-2.3),w=sin(gg*6.5);T.alz=-.7;T.arz=.7;T.elbL=T.elbR=-.9;T.elfL=T.elfR=.1;T.rz=w*.12;T.bx=cos(gg*6.5)*.05-.02;T.hz=-w*.1;T.by=abs(w)*.045;T.llx=w*.12;T.lrx=-w*.12;T.mouth='big';T.eye=.4;T.brow=.1;specs(g)},
  idle:(t)=>{const ws=sin(t*.23)+.6*sin(t*.61+1);T.by=sin(t*2)*.035;T.hz=sin(t*.9)*.05+sin(t*2.3)*.02+sin(t*.31)*.03;T.alz=-.28-sin(t*2)*.03-ws*.02;T.arz=.28+sin(t*2)*.03-ws*.02;T.rz=sin(t*.7)*.012+sin(t*1.9)*.006+ws*.018;T.bx=sin(t*1.1)*.012;T.hy=sin(t*.5)*.08+sin(t*.17)*.1;T.hx=sin(t*.37)*.04-.03;T.llx=Math.max(0,ws-.5)*.08;T.lrx=Math.max(0,-ws-.5)*.08},
  hello:(t,g)=>{const amp=eo(g/.45)*(1-eo((g-2.5)/.5));T.arz=.28+amp*1.75;T.elbR=amp*(.9+sin(g*10)*.55);T.hz=.12*amp;T.by=sin(t*3)*.03;T.eye=1.05;T.mouth=amp>.5?'big':'smile';T.hx=-.05*amp},
  jump:(t)=>{const ph=t*7.2,h=Math.max(0,sin(ph));T.by=h*.95;T.bsy=h>0?1.03:.95;T.bsx=h>0?.985:1.03;T.llx=T.lrx=h*.55;T.alz=-.95;T.arz=.95;T.alx=T.arx=-.15;
@@ -442,12 +445,14 @@ const MOODS={
   else if(b===2){T.alz=-1.3;T.arz=1.3;T.alx=T.arx=-.9;T.legS=1-.12*bn;T.by=-.05+bn*.1;T.hz=sin(g*6)*.08}
   else{T.arz=2.4;T.alz=-.3;T.alx=-1.1;T.rz=.12*sin(f*Math.PI*2);T.hy=.4;T.llx=-.35*bn}},
  walk:(t)=>{const w=sin(t*9);T.llx=w*.55;T.lrx=-w*.55;T.alx=-w*.4;T.arx=w*.4;T.by=abs(w)*.08;T.hz=w*.04;T.rz=w*.055;T.bx=-.02;T.hx=-.07;T.alz=-.34;T.arz=.34},
- stretch:(t)=>{const s=sin(t*1.1);T.rz=.2+.2*s;T.arz=3.0-.15*s;T.alz=-1.0;T.hz=-.2*s;T.legS=1;T.by=-.02;T.eye=.35;T.brow=0;T.mouth='smile';T.llx=-.1;T.lrx=.12}
+ stretch:(t,g)=>{const c=g%9,up=sm01(c/.9)*(1-sm01((c-7.1)/.7)),fin=sm01((c-7.5)/.4),sac=sin(c*19)*.16*fin*(1-sm01((c-8.5)/.5));
+  T.alz=-.28-2.27*up+sac;T.arz=.28+2.27*up+sac;T.elbL=T.elbR=.55*up;T.elfL=T.elfR=.1;T.by=.06*up;T.bsy=1+.05*up;T.hx=-.14*up;T.eye=.5;T.brow=0;T.mouth='smile';
+  T.say=c<2.3?'Arriba, arriba…':c<4.7?'Para un lado…':c<7.1?'…y para el otro':'Ahhh, qué rico'}
 };
 let autoWait=2.2,autoActive=false,autoUntil=0,lastG='',wx=0,wtx=0,fy=0,lastMood='',mstart=0,sp=0,curSay='';
 const AUTO_OK=['idle','oh'],TAU=Math.PI*2;
 const GEST=['look','hello','stretch','sniff','yawn','hop','dance','drink','walk','moon','slip','snack','bubble','shiver','guitar','juggle','sneeze','spin','flex','hiccup','scratch','belly','peek','nap','karate','culturismo'];
-const DUR={culturismo:14.6,snack:4.6,bubble:4.2,shiver:3.6,guitar:4.4,juggle:5,look:3.4,hello:3.2,stretch:3.8,sniff:2.8,yawn:3.6,hop:2.3,dance:4.2,drink:4.6,walk:6,moon:6,slip:5.4,sneeze:3.6,spin:1.6,dizzy:2.6,flex:7,hiccup:3.4,scratch:3.2,belly:3.2,peek:3,nap:5.4,karate:5.2,strut:6,kiss:3.8,pose:4.9,hips:4.7,moonend:3.6,cook:4.6};
+const DUR={culturismo:14.6,snack:4.6,bubble:4.2,shiver:3.6,guitar:4.4,juggle:5,look:3.4,hello:3.2,stretch:9,sniff:2.8,yawn:3.6,hop:2.3,dance:4.2,drink:4.6,walk:6,moon:6,slip:5.4,sneeze:3.6,spin:1.6,dizzy:2.6,flex:7,hiccup:3.4,scratch:3.2,belly:3.2,peek:3,nap:5.4,karate:5.2,strut:6,kiss:3.8,pose:6.1,hips:5.9,moonend:3.6,cook:4.6};
 const NEXT={spin:'dizzy',moon:'moonend'},SWAG=['strut','kiss','pose','hips'];
 const SAY={"look": ["¿Qué habrá por ahí?", "¿Escuchaste eso?", "Ojo con las ardillas."], "hello": ["¡Hola, po!", "¡Eeeh, hola!", "¡Aquí estoy, aquí estoy!"], "stretch": ["Estirando… crac, crac", "Mi espalda dice hola", "Ahhh, qué rico."], "sniff": ["Mmm, huele a once…", "¿Sopaipillas?", "Huele a pan recién hecho."], "yawn": ["Uf, qué sueñito…", "Aaaah… me dormí con los ojos abiertos."], "hop": ["¡Salto porque sí!", "Estaba muy quieto.", "¡Hop, hop!"], "dance": ["¡Un bailecito!", "Esta canción la conozco.", "¡Que suene la cumbia!"], "drink": ["Una aguita, que se pasa."], "walk": ["Voy a dar una vuelta.", "Estiro las patitas.", "Ya vuelvo."], "moon": ["Moonwalk a la chilena"], "spin": ["¡Pirueta!", "¡Miren, no me caí!", "Triple giro, casi."], "flex": ["¡Mira estos músculos!"], "scratch": ["¿Dónde dejé las llaves?", "Me pica la oreja.", "Yo sé que tenía algo que hacer…"], "belly": ["¡Qué rico estuvo el almuerzo!", "Una sopaipilla más y reviento.", "Estoy lleno de felicidad."], "peek": ["¿Me estabas mirando?", "Te vi.", "¿Jugamos a las escondidas?"], "karate": ["¡Hiyaaa!", "Cinturón verde de ensaladas.", "Chanchi Ninja."], "hiccup": ["¡Hic!", "Me asusté solo.", "Tomé el agua muy rápido."], "nap": ["Zzz…", "¡Ya, ya, estoy despierto!", "No estaba durmiendo, estaba pensando."], "shiver": ["Brrr… qué frío", "¿Quién abrió la ventana?", "Necesito una chaqueta de chancho."], "guitar": ["¡Rock and roll!", "¡Gracias, Santiago!", "Esta es mi canción favorita."], "strut": ["Pasarela de Chanchi.", "Mírenme, mírenme.", "Camino así de natural."], "pose": ["Portada de revista.", "Mi lado bueno es este.", "Click, click… no se muevan."], "cook": ["¡Ya huele rico!", "Un salteadito rápido.", "Ojo con la sartén."], "hips": ["¡Con ritmo, po!", "Esto no se enseña, se nace.", "Mueve el esqueleto."]};
 let workEff=0,workPush=0,workSay='';
@@ -514,7 +519,7 @@ function frame(now){
  {const sg=t-mstart,on=mood==='slip';P.peel.visible=on;if(on){const k=Math.min(1,Math.max(0,(sg-.8)/.9)),h=sin(k*Math.PI);P.peel.position.set(.1+.7*k,-2.5+h*1.3,.95+.75*k);P.peel.rotation.set(0,k*9,h*1.2)}}
  P.apple.visible=T.apple;if(T.apple)P.apple.scale.setScalar(.4+1.0*T.appleK);
  P.bubble.visible=T.bubble>.02;if(P.bubble.visible)P.bubble.scale.setScalar(Math.max(.02,T.bubble)*(1+sin(t*14)*.03));
- P.balls.forEach((b,i)=>{b.visible=T.balls;if(T.balls){const a=t*3.2+i*2.094,c=cos(a);b.position.set(sin(a)*1.0,-.95+(c>0?c*1.9:-c*.4),1.3)}});
+ P.balls.forEach((b,i)=>{b.visible=T.balls;if(T.balls&&!P.vivo){const a=t*3.2+i*2.094,c=cos(a);b.position.set(sin(a)*1.0,-.95+(c>0?c*1.9:-c*.4),1.3)}});
  P.bellS.rotation.z=sin(t*20)*.5;P.panG.rotation.x=sin(t*9)*.06;
  // gota de sudor
  P.dr.forEach((d,i)=>{const on=T.eff>i*.16+.05;d.visible=on;if(on){const f=(t*(.8+T.eff*.9)+i*.37)%1,sd=i%2?1:-1;d.position.set(sd*(1.05+f*.3),.95-f*1.3+(i%3)*.1,.5);d.scale.setScalar(.9*(1-f*.5))}});P.blush.forEach(m=>m.scale.setScalar(1+.4*T.eff));

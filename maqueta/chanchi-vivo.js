@@ -240,9 +240,9 @@ const G={
   Object.assign(q,{alx:-.85-.6*up,arx:-.85-.6*up,alz:-.55,arz:.55,elfL:.8-.45*up,elfR:.8-.45*up,elbL:0,elbR:0,cL:1.35,cR:1.35,ola:0,y:LIFT-.1*(1-up),rx:.08-.16*up,hx:-.15*up,
    f0x:-.55,f1x:.55,f0o:.9,f1o:.9,x:.02*sin(t*27)*up});
   A.ceja=1;A.ojo=.5*up;A.boca='dientes';A.abre=.4+.6*up;A.cachete=.12*up;A.rojo=.6*up;A.apreta=up>.93?1:0},
- batir:(q,A,g,t)=>{const a=g*9;Object.assign(q,{arx:-.8+.12*sin(a),arz:.62+.12*cos(a),elfR:1.3,elbR:0,alx:-.55,alz:-.78,elfL:1.25,elbL:0});q.cL=.8;q.cR=1.35;q.ola=0;q.rz=.03*sin(g*9);q.hx=.16;A.my=-.8;A.mx=.4*sin(g*2);
+ batir:(q,A,g,t)=>{const a=g*9;Object.assign(q,{arx:-.8+.12*sin(a),arz:.62+.12*cos(a),elfR:1.3,elbR:0,alx:-.55,alz:-.78,elfL:1.25,elbL:0});q.cL=.8;q.cR=1.35;q.ola=0;q.rz=.03*sin(g*9);q.hx=.09;A.my=-.8;A.mx=.4*sin(g*2);
   if(g<3.6){A.boca='o';A.abre=.15+.15*abs(sin(g*4))}else{A.feliz=1;A.boca='sonrisa';A.ancha=1}},
- picar:(q,A,g,t)=>{const k=abs(sin(g*7.5))*(1-sm((g-4.3)/.3));Object.assign(q,{arx:-.6-.3*k,arz:.72,elfR:1.25+.2*k,elbR:0,alx:-.55,alz:-.78,elfL:1.2,elbL:0});q.cL=1.05;q.cR=1.35;q.ola=0;q.sp=0;q.hx=.2;q.y=LIFT+.03*abs(sin(g*7.5));
+ picar:(q,A,g,t)=>{const k=abs(sin(g*7.5))*(1-sm((g-4.3)/.3));Object.assign(q,{arx:-.6-.3*k,arz:.72,elfR:1.25+.2*k,elbR:0,alx:-.55,alz:-.78,elfL:1.2,elbL:0});q.cL=1.05;q.cR=1.35;q.ola=0;q.sp=0;q.hx=.11;q.y=LIFT+.03*abs(sin(g*7.5));
   if(g<4.3){A.ceja=.6;A.ojo=.3;A.my=-.8;A.boca='o';A.abre=.1}else{q.hx=-.05;A.cr=1;A.boca='sonrisa';A.torcida=1.1}},
  probar:(q,A,g,t)=>{const up=sm((g-2)/.7)*(1-sm((g-4.4)/.6));Object.assign(q,{arx:-.7-.55*up,arz:.68-.3*up,elfR:1.3+.55*up,elbR:0,alx:-.45,alz:-.78,elfL:1.1,elbL:0});q.cR=1.35;q.cL=.3;q.ola=.1;
   if(g<2){q.hx=.15;A.my=-.8;A.mx=-.6;A.ceja=-.3;A.boca='sonrisa';A.ancha=.6}

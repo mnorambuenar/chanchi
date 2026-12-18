@@ -287,7 +287,7 @@ try{
   const lens=sx=>{const g=new THREE.Group(),{p,n}=onHead(sx*.5,.1,.13);g.position.copy(p);g.lookAt(p.clone().add(n));g.add(sph(.25,M.dark,[0,0,0],[1.18,.86,.28],28));pig.head.add(g);return g};
   const br=new THREE.Group(),{p:bp,n:bn}=onHead(0,.14,.12);br.position.copy(bp);br.lookAt(bp.clone().add(bn));const bm=mesh(new THREE.CapsuleGeometry(.03,.26,6,10),M.dark);bm.rotation.z=Math.PI/2;br.add(bm);pig.head.add(br);
   pig.shades=[lens(-1),lens(1),br];pig.shades.forEach(o=>o.visible=false);
-  const apM=mat(0xb83a30,{roughness:.8,side:THREE.DoubleSide}),apr=new THREE.Group();apr.add(mesh(new THREE.SphereGeometry(1.07,40,24,Math.PI/2-.62,1.24,.7,1.45),apM,[0,-1,0],[1.04,1.08,.96]));
+  const apM=mat(0xb83a30,{roughness:.8,side:THREE.DoubleSide}),apr=new THREE.Group();apr.add(mesh(new THREE.SphereGeometry(1.07,40,24,Math.PI/2-.62,1.24,.82,1.33),apM,[0,-1,0],[1.04,1.08,.96]));
   const sp=mesh(new THREE.TorusGeometry(.53,.035,8,48),apM,[0,-.07,.02],[1.04,1,.96]);sp.rotation.x=Math.PI/2;apr.add(sp);apr.visible=false;pig.body.add(apr);pig.apron=apr}
  pig.dr=[0,1,2,3,4].map(()=>{const d=new THREE.Mesh(new THREE.SphereGeometry(.12,10,8),M.drop);d.visible=false;pig.head.add(d);return d});pig.blush=pig.head.children.filter(o=>o.userData&&o.userData.blush);
  if(!pig.bic){pig.bicS=1.35;pig.bic=[pig.armL,pig.armR].map((a,i)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(.2,24,18),M.skin);m.position.set(i?.15:-.15,-.4,.04);m.visible=false;m.castShadow=true;a.add(m);return m})}pig.root.traverse(o=>{if(o.isMesh&&!o.material.map){o.castShadow=true;o.receiveShadow=true}});

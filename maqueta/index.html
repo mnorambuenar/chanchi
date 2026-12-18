@@ -526,20 +526,10 @@ function toma(m,g,t){
  r.ax+=.012*ruido(.93,1);r.ay+=.009*ruido(.71,4);r.rl+=.006*ruido(1.31,2);r.tx+=.025*ruido(.57,3);r.dz*=1+.005*ruido(.43,5);
  return r}
 let fondosEl=null;
-function camara(dt,g0){
- if(mood!==camUlt){camUlt=mood;camLado=-camLado} // cada plano nuevo cambia de lado, como un corte
- const w=S.screen==='work'?{dz:1,ax:.03*sin(t*.23),ay:.02*sin(t*.31+1),v:2}:toma(mood,g0,t),k=1-Math.exp(-dt*(w.v||2.2));
- for(const n of ['dz','ax','ay','tx','ty','rl'])cam[n]+=((w[n]??0)-cam[n])*k;
- // lente: más abierta cuanto más cerca (más perspectiva), compensando la distancia para no cambiar el tamaño
- const fov=28+clamp((1-cam.dz)*60,0,11);
- if(abs(fov-camFov)>.05){camFov=fov;camera.fov=fov;camera.updateProjectionMatrix()}
- const R=camZ*cam.dz*Math.tan(THREE.MathUtils.degToRad(14))/Math.tan(THREE.MathUtils.degToRad(fov/2)),cy=cos(cam.ay),oy=-.2+cam.ty;
- camera.position.set(cam.tx+R*sin(cam.ax)*cy,oy+R*sin(cam.ay),R*cos(cam.ax)*cy);
- camera.up.set(sin(cam.rl),cos(cam.rl),0);camera.lookAt(cam.tx,oy,0);
- // el fondo se mueve menos que el chanchito (paralaje), se acerca con la cámara y se desenfoca más en los primeros planos
+function camara(){ // cámara fija (la cinematográfica se desactivó: marcaba destellos en Android y se sentía repetida)
  if(!fondosEl||!fondosEl.isConnected)fondosEl=document.querySelector('.fondos');
- if(fondosEl){fondosEl.style.transform=`translate(${clamp(-cam.ax*70-cam.tx*18,-42,42).toFixed(1)}px,${clamp(cam.ty*14+cam.ay*60,-30,30).toFixed(1)}px) scale(${(1.16+(1-cam.dz)*.3).toFixed(3)}) rotate(${(-cam.rl*.6).toFixed(3)}rad)`;
-  const b=Math.round(clamp((1-cam.dz)*40,0,5))*.8;if(b!==camBlur){camBlur=b;fondosEl.style.filter=b?`blur(${b}px)`:''}}}
+ if(fondosEl&&(fondosEl.style.transform||fondosEl.style.filter)){fondosEl.style.transform='';fondosEl.style.filter=''}
+ if(camera.position.x||camera.position.y||camera.fov!==28){camera.fov=28;camera.up.set(0,1,0);camera.position.set(0,0,camZ);camera.lookAt(0,-.2,0);camera.updateProjectionMatrix()}}
 
 function frame(now){
  requestAnimationFrame(frame);
